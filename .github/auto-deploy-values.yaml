@@ -21,6 +21,8 @@ ingress:
   path: "/"
   className: "traefik"
   annotations:
+    # required when not deployed to an `oeaw.ac.at` domain:
+    # cert-manager.io/cluster-issuer: "letsencrypt-prod"
     traefik.ingress.kubernetes.io/router.middlewares: kube-system-redirect-https@kubernetescrd,kube-system-compress@kubernetescrd
 livenessProbe:
   path: "/api/health/live"
