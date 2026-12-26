@@ -76,21 +76,19 @@ for (const [id, href] of Object.entries(meta.social)) {
 
 			<nav aria-label={t("navigation-social-media.label")}>
 				<ul class="flex flex-wrap items-center gap-x-6 gap-y-3" role="list">
-					{
-						socialMedia.map((link) => {
-							return (
-								<li class="shrink-0">
-									<Link
-										class="touch-target inline-block rounded-xs text-icon-neutral focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4"
-										href={link.href}
-									>
-										<Icon aria-hidden={true} class="size-6" name={link.icon} />
-										<span class="sr-only">{link.label}</span>
-									</Link>
-								</li>
-							);
-						})
-					}
+					{socialMedia.map((link) => {
+						return (
+							<li class="shrink-0">
+								<Link
+									class="touch-target inline-block rounded-xs text-icon-neutral focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4"
+									href={link.href}
+								>
+									<Icon aria-hidden={true} class="size-6" name={link.icon} />
+									<span class="sr-only">{link.label}</span>
+								</Link>
+							</li>
+						);
+					})}
 				</ul>
 			</nav>
 		</div>
@@ -101,24 +99,22 @@ for (const [id, href] of Object.entries(meta.social)) {
 					class="-mx-2 flex flex-wrap items-center gap-x-2 gap-y-3 text-sm text-text-weak"
 					role="list"
 				>
-					{
-						Object.entries(links).map(([id, link]) => {
-							if (id === "home") {
-								return null;
-							}
+					{Object.entries(links).map(([id, link]) => {
+						if (id === "home") {
+							return null;
+						}
 
-							return (
-								<li>
-									<Link
-										class="rounded-xs p-2 underline decoration-dotted underline-offset-4 transition hover:decoration-solid focus-visible:text-text-strong focus-visible:outline-offset-4"
-										href={link.href}
-									>
-										{link.label}
-									</Link>
-								</li>
-							);
-						})
-					}
+						return (
+							<li>
+								<Link
+									class="rounded-xs p-2 underline decoration-dotted underline-offset-4 transition hover:decoration-solid focus-visible:text-text-strong focus-visible:outline-offset-4"
+									href={link.href}
+								>
+									{link.label}
+								</Link>
+							</li>
+						);
+					})}
 				</ul>
 			</nav>
 

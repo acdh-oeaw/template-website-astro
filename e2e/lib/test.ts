@@ -11,7 +11,7 @@ import { ImprintPage } from "~/e2e/lib/fixtures/imprint-page";
 import { IndexPage } from "~/e2e/lib/fixtures/index-page";
 
 interface Fixtures {
-	// eslint-disable-next-line @typescript-eslint/no-invalid-void-type
+	// oxlint-disable-next-line typescript/no-invalid-void-type
 	beforeEachTest: void;
 
 	createAccessibilityScanner: () => Promise<AccessibilityScanner>;
@@ -40,7 +40,9 @@ export const test = base.extend<Fixtures>({
 				// 	return route.fulfill({ status: 200, body: "" });
 				// });
 
-				const baseUrl = String(createUrl({ baseUrl: env.PUBLIC_APP_MATOMO_BASE_URL, pathname: "/matomo.php?**" }));
+				const baseUrl = String(
+					createUrl({ baseUrl: env.PUBLIC_APP_MATOMO_BASE_URL, pathname: "/matomo.php?**" }),
+				);
 
 				await context.route(baseUrl, (route) => {
 					return route.fulfill({ status: 204, body: "" });

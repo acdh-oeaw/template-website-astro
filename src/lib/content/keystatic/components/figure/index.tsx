@@ -1,7 +1,6 @@
 /** @jsxRuntime automatic  */
 /** @jsxImportSource react */
 
-/* eslint-disable @eslint-react/prefer-read-only-props */
 
 import { createAssetOptions, createComponent } from "@acdh-oeaw/keystatic-lib";
 import { fields } from "@keystatic/core";

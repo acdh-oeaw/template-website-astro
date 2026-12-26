@@ -14,30 +14,45 @@ import { loadEnv } from "vite";
 import { defaultLocale } from "./src/lib/i18n/locales";
 import { localeToPrefix } from "./src/lib/i18n/routing";
 
-// eslint-disable-next-line no-restricted-syntax
+/* oxlint-disable no-restricted-properties */
 const env = loadEnv(process.env.NODE_ENV ?? "development", process.cwd(), "");
+/**
+ * Private environment variables are read from `process.env`, which astro does not populate from
+ * `.env` files. Variables which are already set take precedence.
+ */
+Object.assign(process.env, env);
+/* oxlint-enable no-restricted-properties */
 
 export default defineConfig({
 	adapter: node({
 		mode: "standalone",
 	}),
 	base: env.PUBLIC_APP_BASE_PATH,
-	experimental: {
-		fonts: [
-			{
-				provider: fontProviders.google(),
-				name: "Inter",
-				cssVariable: "--_font-body",
-				weights: ["100 900"],
-			},
-		],
-	},
+	fonts: [
+		{
+			provider: fontProviders.google(),
+			name: "Inter",
+			cssVariable: "--_font-body",
+			weights: ["100 900"],
+		},
+	],
 	integrations: [
 		icon({
 			iconDir: "./src/assets/icons",
 			/** @see https://www.astroicon.dev/reference/configuration/#include */
 			include: {
-				lucide: ["chevron-down", "globe", "laptop", "mail", "menu", "moon", "rss", "search", "sun", "x"],
+				lucide: [
+					"chevron-down",
+					"globe",
+					"laptop",
+					"mail",
+					"menu",
+					"moon",
+					"rss",
+					"search",
+					"sun",
+					"x",
+				],
 				simpleIcons: ["bluesky", "instagram", "linkedin", "mastodon", "twitter", "youtube"],
 			},
 			svgoOptions: {
@@ -59,7 +74,9 @@ export default defineConfig({
 		}),
 		sitemap({
 			filter(page) {
-				return page !== String(createUrl({ baseUrl: env.PUBLIC_APP_BASE_URL!, pathname: "/admin/" }));
+				return (
+					page !== String(createUrl({ baseUrl: env.PUBLIC_APP_BASE_URL!, pathname: "/admin/" }))
+				);
 			},
 			i18n: {
 				locales: localeToPrefix,

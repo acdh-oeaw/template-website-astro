@@ -15,6 +15,12 @@
 		"sortScripts": true
 	},
 	"ignorePatterns": ["*.mdx", "pnpm-workspace.yaml", "content/", "e2e/snapshots/", "public/"],
-	"printWidth": 120,
-	"useTabs": true
+	"printWidth": 100,
+	"useTabs": true,
+	"astro": true,
+	"svelte": true,
+	"sortTailwindcss": {
+		"functions": ["cn", "styles"],
+		"stylesheet": "./src/styles/index.css"
+	}
 }

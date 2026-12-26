@@ -1,0 +1,109 @@
+{
+	"$schema": "./node_modules/oxlint/configuration_schema.json",
+	"plugins": ["eslint", "typescript", "unicorn", "oxc", "import"],
+	"options": {
+		"typeAware": true
+	},
+	"ignorePatterns": ["content/**", "public/**"],
+	"categories": {
+		"correctness": "error"
+	},
+	"rules": {
+		"arrow-body-style": ["error", "always"],
+		"object-shorthand": [
+			"error",
+			"always",
+			{
+				"avoidExplicitReturnArrows": true
+			}
+		],
+		"preserve-caught-error": "error",
+		"typescript/explicit-module-boundary-types": [
+			"error",
+			{
+				"allowedNames": ["getStaticPaths"]
+			}
+		],
+		"typescript/require-array-sort-compare": "error",
+		"unicorn/catch-error-name": "error",
+		"unicorn/explicit-length-check": "error",
+		"unicorn/import-style": [
+			"error",
+			{
+				"extendDefaultStyles": false,
+				"styles": {
+					"fs": {
+						"namespace": true
+					},
+					"path": {
+						"namespace": true
+					}
+				}
+			}
+		],
+		"unicorn/switch-case-braces": "error",
+		"unicorn/text-encoding-identifier-case": [
+			"error",
+			{
+				"withDash": true
+			}
+		],
+		"no-restricted-properties": [
+			"error",
+			{
+				"object": "process",
+				"property": "env",
+				"message": "Please use `@/config/env.config` instead."
+			}
+		],
+		"typescript/no-explicit-any": "error",
+		"typescript/no-invalid-void-type": "error",
+		"typescript/no-misused-promises": "error",
+		"typescript/no-unnecessary-condition": "error",
+		"typescript/no-unsafe-assignment": "error",
+		"typescript/no-unsafe-call": "error",
+		"typescript/no-unsafe-member-access": "error",
+		"typescript/switch-exhaustiveness-check": "error",
+		"unicorn/prefer-module": "error",
+		"unicorn/prefer-ternary": "error",
+		"unicorn/no-array-sort": "error"
+	},
+	"overrides": [
+		{
+			"files": ["src/**/keystatic/**/*.tsx"],
+			"plugins": ["react", "jsx-a11y"],
+			"rules": {
+				"react/jsx-no-literals": [
+					"error",
+					{
+						"allowedStrings": [
+							"&amp;",
+							"&apos;",
+							"&bull;",
+							"&copy;",
+							"&gt;",
+							"&lt;",
+							"&nbsp;",
+							"&quot;",
+							"&rarr;",
+							"&larr;",
+							"&mdash;",
+							"&ndash;",
+							".",
+							"!",
+							":",
+							";",
+							",",
+							"-",
+							"(",
+							")",
+							"|",
+							"/"
+						]
+					}
+				],
+				"jsx-a11y/iframe-has-title": "error"
+			}
+		}
+	]
+}
