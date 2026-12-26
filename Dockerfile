@@ -22,7 +22,6 @@ COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 # COPY --chown=node:node ./patches ./patches
 
 ENV CI=true
-ENV SKIP_INSTALL_SIMPLE_GIT_HOOKS=1
 
 RUN pnpm fetch --prod
 RUN pnpm install --frozen-lockfile --ignore-scripts --offline --prod

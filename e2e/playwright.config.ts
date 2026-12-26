@@ -1,4 +1,4 @@
-/* eslint-disable no-restricted-syntax */
+/* oxlint-disable no-restricted-properties */
 
 import { existsSync } from "node:fs";
 import { join } from "node:path";

@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
+/* oxlint-disable typescript/explicit-module-boundary-types */
 
 import { typographyConfig, withFootnotes, withGfm } from "@acdh-oeaw/mdx-lib";
 import withTypographicQuotes from "remark-smartypants";
