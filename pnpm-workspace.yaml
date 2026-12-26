@@ -5,7 +5,13 @@ allowBuilds:
   simple-git-hooks: true
   unrs-resolver: true
 
+engineStrict: true
+
 minimumReleaseAge: 1440
+
+# https://github.com/microsoft/vscode-eslint/issues/1986
+publicHoistPattern:
+  - '*eslint*'
 
 shellEmulator: true
 

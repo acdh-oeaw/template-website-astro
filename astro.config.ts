@@ -14,24 +14,28 @@ import { loadEnv } from "vite";
 import { defaultLocale } from "./src/lib/i18n/locales";
 import { localeToPrefix } from "./src/lib/i18n/routing";
 
-// eslint-disable-next-line no-restricted-syntax
+/* eslint-disable no-restricted-syntax */
 const env = loadEnv(process.env.NODE_ENV ?? "development", process.cwd(), "");
+/**
+ * Private environment variables are read from `process.env`, which astro does not populate from
+ * `.env` files. Variables which are already set take precedence.
+ */
+Object.assign(process.env, env);
+/* eslint-enable no-restricted-syntax */
 
 export default defineConfig({
 	adapter: node({
 		mode: "standalone",
 	}),
 	base: env.PUBLIC_APP_BASE_PATH,
-	experimental: {
-		fonts: [
-			{
-				provider: fontProviders.google(),
-				name: "Inter",
-				cssVariable: "--_font-body",
-				weights: ["100 900"],
-			},
-		],
-	},
+	fonts: [
+		{
+			provider: fontProviders.google(),
+			name: "Inter",
+			cssVariable: "--_font-body",
+			weights: ["100 900"],
+		},
+	],
 	integrations: [
 		icon({
 			iconDir: "./src/assets/icons",

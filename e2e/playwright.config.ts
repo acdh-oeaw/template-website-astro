@@ -1,19 +1,22 @@
 /* eslint-disable no-restricted-syntax */
 
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 import { isNonEmptyString } from "@acdh-oeaw/lib";
 import { defineConfig, devices, type PlaywrightTestConfig } from "@playwright/test";
-import { config as dotenv } from "dotenv";
-import { expand } from "dotenv-expand";
 import isCI from "is-in-ci";
 
 /**
- * Reading `.env` files here instead of using `dotenv-cli` so environment variables are
- * available to the vs code plugin as well.
+ * Reading `.env` files here instead of using `node --env-file` so environment variables are
+ * available to the vs code plugin as well. Variables which are already set are not overwritten.
  */
 for (const envFilePath of [".env.test.local", ".env.local", ".env.test", ".env"]) {
-	expand(dotenv({ path: join(process.cwd(), envFilePath), quiet: true }));
+	const path = join(process.cwd(), envFilePath);
+
+	if (existsSync(path)) {
+		process.loadEnvFile(path);
+	}
 }
 
 function getConfig():
