@@ -1,6 +1,7 @@
 ---
 import type { WebSite, WithContext } from "schema-dts";
 
+import { env } from "@/config/env.config";
 import { getMetadata } from "@/lib/i18n/get-metadata";
 import { getUnprefixedPathname } from "@/lib/i18n/get-unprefixed-pathname";
 import { locales } from "@/lib/i18n/locales";
@@ -19,7 +20,13 @@ interface Props {
 const { locale } = Astro.locals;
 const meta = await getMetadata(locale);
 
-const { description, robots, title } = Astro.props;
+/**
+ * Disallowing crawlers in `robots.txt` does not prevent indexing, so a `noindex` directive is needed
+ * for deployments which should not show up in search results.
+ */
+const defaultRobots = env.PUBLIC_APP_BOTS !== "enabled" ? "noindex, nofollow" : undefined;
+
+const { description, robots = defaultRobots, title } = Astro.props;
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 const manifestUrl = createHref({
