@@ -59,6 +59,26 @@ test.describe("analytics service", () => {
 		expect(commands).toContainEqual(["setSiteId", String(env.PUBLIC_APP_MATOMO_ID)]);
 	});
 
+	test("should track links on element which persists client-side navigation", async ({
+		createIndexPage,
+	}) => {
+		const { indexPage } = await createIndexPage(defaultLocale);
+		const { page } = indexPage;
+		await indexPage.goto();
+
+		const targets = await page.evaluate(() => {
+			const commands = (window as { _paq?: Array<Array<unknown>> })._paq ?? [];
+			return commands
+				.filter(([name]) => {
+					return name === "addListener" || name === "enableLinkTracking";
+				})
+				.map(([name, element]) => {
+					return [name, element === document.documentElement];
+				});
+		});
+		expect(targets).toStrictEqual([["addListener", true]]);
+	});
+
 	test("should track page views", async ({ baseURL, createIndexPage }) => {
 		const { indexPage, i18n } = await createIndexPage(defaultLocale);
 		const { page } = indexPage;

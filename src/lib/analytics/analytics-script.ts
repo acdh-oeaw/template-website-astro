@@ -8,6 +8,11 @@ export function createAnalyticsScript(baseUrl: string, id: number): void {
 	const _paq = (window._paq = window._paq ?? []);
 	_paq.push(["disableCookies"]);
 	_paq.push(["enableHeartBeatTimer"]);
+	/**
+	 * Track outlinks and downloads. This replaces `enableLinkTracking`, which only adds a click listener to
+	 * `document.body` once, and stops working when `ClientRouter` replaces the `body` element.
+	 */
+	_paq.push(["addListener", document.documentElement]);
 	const u = baseUrl;
 	_paq.push(["setTrackerUrl", `${u}matomo.php`]);
 	_paq.push(["setSiteId", id]);
@@ -40,7 +45,6 @@ export function trackPageView(url: URL, title: string, locale: string): void {
 	window._paq?.push(["setCustomUrl", currentUrl.href]);
 	window._paq?.push(["setDocumentTitle", title]);
 	window._paq?.push(["trackPageView"]);
-	window._paq?.push(["enableLinkTracking"]);
 
 	previousUrl = currentUrl.href;
 }
