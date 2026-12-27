@@ -26,6 +26,7 @@ services:
       EMAIL_SERVICE_API_BASE_URL: http://email:8025
       EMAIL_SMTP_PORT: "1025"
       EMAIL_SMTP_SERVER: email
+      PUBLIC_APP_BASE_URL: http://localhost:3000
       PUBLIC_APP_BOTS: disabled
       PUBLIC_APP_IMPRINT_CUSTOM_CONFIG: disabled
       # forwarded from the shell when set, and read from `.env.local` otherwise.
