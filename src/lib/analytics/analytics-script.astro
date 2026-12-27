@@ -13,9 +13,6 @@ const { baseUrl, id } = Astro.props;
 
 <script>
 	import { initAnalytics } from "@/lib/analytics/analytics-script";
-	import type { IntlLocale } from "@/lib/i18n/locales";
 
-	const currentLocale = document.documentElement.getAttribute("lang") as IntlLocale;
-
-	initAnalytics(currentLocale);
+	initAnalytics();
 </script>
