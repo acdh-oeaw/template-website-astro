@@ -1,6 +1,3 @@
-/* stylelint-disable color-no-hex */
-/* stylelint-disable custom-property-empty-line-before */
-
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -119,15 +116,15 @@
 
 @layer base {
 	:root {
-		background-color: var(--color-background-base);
-		color: var(--color-text-strong);
 		font-family: var(--font-body);
+		color: var(--color-text-strong);
 		overflow-wrap: break-word;
 		font-synthesis: none;
 		text-rendering: optimizeLegibility;
 		-moz-osx-font-smoothing: grayscale;
 		-webkit-font-smoothing: antialiased;
 		text-size-adjust: none;
+		background-color: var(--color-background-base);
 		-webkit-tap-highlight-color: transparent;
 		interpolate-size: allow-keywords;
 	}
@@ -167,12 +164,7 @@
 		display: none !important;
 	}
 
-	/* stylelint-disable-next-line order/order */
 	@media (prefers-reduced-motion: reduce) {
-		@view-transition {
-			navigation: none;
-		}
-
 		*,
 		*::after,
 		*::before {
@@ -180,6 +172,10 @@
 			animation-duration: 0.01ms !important;
 			animation-iteration-count: 1 !important;
 			scroll-behavior: auto !important;
+		}
+
+		@view-transition {
+			navigation: none;
 		}
 	}
 
@@ -196,8 +192,8 @@
  * ============================================================================================= */
 
 @utility container {
-	width: 100%;
-	max-width: var(--breakpoint-lg);
+	inline-size: 100%;
+	max-inline-size: var(--breakpoint-lg);
 	margin-inline: auto;
 }
 
@@ -223,13 +219,13 @@
 		&::before {
 			content: "";
 			position: absolute;
-			top: 50%;
-			left: 50%;
+			inset-block-start: 50%;
+			inset-inline-start: 50%;
 			display: block;
-			width: 100%;
-			min-width: var(--touch-area);
-			height: 100%;
-			min-height: var(--touch-area);
+			inline-size: 100%;
+			min-inline-size: var(--touch-area);
+			block-size: 100%;
+			min-block-size: var(--touch-area);
 			transform: translate(-50%, -50%);
 		}
 	}
@@ -290,43 +286,41 @@
 	/** @see https://shiki.matsu.io/guide/dual-themes#class-based-dark-mode */
 	[data-ui-color-scheme="dark"] .shiki,
 	[data-ui-color-scheme="dark"] .shiki span {
-		background-color: var(--shiki-dark-bg) !important;
-		color: var(--shiki-dark) !important;
 		font-weight: var(--shiki-dark-font-weight) !important;
 		font-style: var(--shiki-dark-font-style) !important;
+		color: var(--shiki-dark) !important;
 		text-decoration: var(--shiki-dark-text-decoration) !important;
+		background-color: var(--shiki-dark-bg) !important;
 	}
 }
 
 @utility richtext {
-	color: var(--richtext-body);
 	font-size: 1rem;
 	line-height: 1.75;
+	color: var(--richtext-body);
 
 	:not(:where([class~="not-richtext"], [class~="not-richtext"] *)) {
 		&:where(p) {
-			margin-top: 1.25em;
-			margin-bottom: 1.25em;
+			margin-block: 1.25em;
 		}
 
 		&:where([class~="lead"]) {
-			margin-top: 1.2em;
-			margin-bottom: 1.2em;
-			color: var(--richtext-lead);
+			margin-block: 1.2em;
 			font-size: 1.25em;
 			line-height: 1.6;
+			color: var(--richtext-lead);
 		}
 
 		&:where(a) {
-			border-radius: var(--radius-xs);
-			color: var(--richtext-links);
 			font-weight: 500;
+			color: var(--richtext-links);
 			text-decoration: underline;
+			border-radius: var(--radius-xs);
 		}
 
 		&:where(strong) {
-			color: var(--richtext-bold);
 			font-weight: 600;
+			color: var(--richtext-bold);
 		}
 
 		&:where(a strong) {
@@ -342,9 +336,8 @@
 		}
 
 		&:where(ol) {
-			margin-top: 1.25em;
-			margin-bottom: 1.25em;
-			padding-left: 1.625em;
+			margin-block: 1.25em;
+			padding-inline-start: 1.625em;
 			list-style-type: decimal;
 		}
 
@@ -385,15 +378,14 @@
 		}
 
 		&:where(ul) {
-			margin-top: 1.25em;
-			margin-bottom: 1.25em;
-			padding-left: 1.625em;
+			margin-block: 1.25em;
+			padding-inline-start: 1.625em;
 			list-style-type: disc;
 		}
 
 		&:where(ol > li)::marker {
-			color: var(--richtext-counters);
 			font-weight: 400;
+			color: var(--richtext-counters);
 		}
 
 		&:where(ul > li)::marker {
@@ -401,28 +393,26 @@
 		}
 
 		&:where(dt) {
-			margin-top: 1.25em;
-			color: var(--richtext-headings);
+			margin-block-start: 1.25em;
 			font-weight: 600;
+			color: var(--richtext-headings);
 		}
 
 		&:where(hr) {
-			margin-top: 3em;
-			margin-bottom: 3em;
+			margin-block: 3em;
 			border-color: var(--richtext-hr);
-			border-top-width: 1px;
+			border-block-start-width: 1px;
 		}
 
 		&:where(blockquote) {
-			margin-top: 1.6em;
-			margin-bottom: 1.6em;
-			padding-left: 1em;
-			border-left-width: 0.25rem;
-			border-left-color: var(--richtext-quote-borders);
-			color: var(--richtext-quotes);
+			quotes: "\201C" "\201D" "\2018" "\2019";
+			margin-block: 1.6em;
+			padding-inline-start: 1em;
 			font-weight: 500;
 			font-style: italic;
-			quotes: "\201C" "\201D" "\2018" "\2019";
+			color: var(--richtext-quotes);
+			border-inline-start-color: var(--richtext-quote-borders);
+			border-inline-start-width: 0.25rem;
 		}
 
 		&:where(blockquote p:first-of-type)::before {
@@ -434,87 +424,82 @@
 		}
 
 		&:where(h1) {
-			margin-top: 0;
-			margin-bottom: 0.8888889em;
-			color: var(--richtext-headings);
-			font-weight: 800;
+			margin-block: 0 0.8888889em;
 			font-size: 2.25em;
 			line-height: 1.1111111;
+			font-weight: 800;
+			color: var(--richtext-headings);
 		}
 
 		&:where(h1 strong) {
-			color: inherit;
 			font-weight: 900;
+			color: inherit;
 		}
 
 		&:where(h2) {
-			margin-top: 2em;
-			margin-bottom: 1em;
-			color: var(--richtext-headings);
-			font-weight: 700;
+			margin-block: 2em 1em;
 			font-size: 1.5em;
 			line-height: 1.3333333;
+			font-weight: 700;
+			color: var(--richtext-headings);
 		}
 
 		&:where(h2 strong) {
-			color: inherit;
 			font-weight: 800;
+			color: inherit;
 		}
 
 		&:where(h3) {
-			margin-top: 1.6em;
-			margin-bottom: 0.6em;
-			color: var(--richtext-headings);
-			font-weight: 600;
+			margin-block: 1.6em 0.6em;
 			font-size: 1.25em;
 			line-height: 1.6;
+			font-weight: 600;
+			color: var(--richtext-headings);
 		}
 
 		&:where(h3 strong) {
-			color: inherit;
 			font-weight: 700;
+			color: inherit;
 		}
 
 		&:where(h4) {
-			margin-top: 1.5em;
-			margin-bottom: 0.5em;
-			color: var(--richtext-headings);
-			font-weight: 600;
+			margin-block: 1.5em 0.5em;
 			line-height: 1.5;
+			font-weight: 600;
+			color: var(--richtext-headings);
 		}
 
 		&:where(h4 strong) {
-			color: inherit;
 			font-weight: 700;
+			color: inherit;
 		}
 
 		&:where(img) {
-			margin-top: 2em;
-			margin-bottom: 2em;
+			margin-block: 2em;
 		}
 
 		&:where(picture) {
 			display: block;
-			margin-top: 2em;
-			margin-bottom: 2em;
+			margin-block: 2em;
 		}
 
 		&:where(kbd) {
-			padding: 0.1875em 0.375em;
-			border-radius: 0.3125rem;
+			padding-block: 0.1875em;
+			padding-inline: 0.375em;
+			font-family: inherit;
+			font-size: 0.875em;
+			font-weight: 500;
 			color: var(--richtext-kbd);
+			border-radius: 0.3125rem;
 			box-shadow:
 				0 0 0 1px --alpha(var(--richtext-kbd-shadows) / 10%),
 				0 3px 0 --alpha(var(--richtext-kbd-shadows) / 10%);
-			font-weight: 500;
-			font-size: 0.875em;
-			font-family: inherit;
 		}
 
 		&:where(code) {
-			color: var(--richtext-code);
-			font-weight: 600;
 			font-size: 0.875em;
+			font-weight: 600;
+			color: var(--richtext-code);
 		}
 
 		&:where(code)::before,
@@ -531,13 +516,13 @@
 		}
 
 		&:where(h2 code) {
-			color: inherit;
 			font-size: 0.875em;
+			color: inherit;
 		}
 
 		&:where(h3 code) {
-			color: inherit;
 			font-size: 0.9em;
+			color: inherit;
 		}
 
 		&:where(h4 code) {
@@ -553,28 +538,29 @@
 		}
 
 		&:where(pre) {
+			margin-block: 1.7142857em;
+			padding-block: 0.8571429em;
+			padding-inline: 1.1428571em;
+			/* stylelint-disable-next-line property-layout-mappings -- `overflow-inline` is not widely supported. */
 			overflow-x: auto;
-			margin-top: 1.7142857em;
-			margin-bottom: 1.7142857em;
-			padding: 0.8571429em 1.1428571em;
-			border-radius: 0.375rem;
-			background-color: var(--richtext-pre-bg);
-			color: var(--richtext-pre-code);
-			font-weight: 400;
 			font-size: 0.875em;
 			line-height: 1.7142857;
+			font-weight: 400;
+			color: var(--richtext-pre-code);
+			background-color: var(--richtext-pre-bg);
+			border-radius: 0.375rem;
 		}
 
 		&:where(pre code) {
 			padding: 0;
+			font-family: inherit;
+			font-size: inherit;
+			line-height: inherit;
+			font-weight: inherit;
+			color: inherit;
+			background-color: transparent;
 			border-width: 0;
 			border-radius: 0;
-			background-color: transparent;
-			color: inherit;
-			font-weight: inherit;
-			font-size: inherit;
-			font-family: inherit;
-			line-height: inherit;
 		}
 
 		&:where(pre code)::before {
@@ -586,36 +572,34 @@
 		}
 
 		&:where(table) {
-			width: 100%;
-			margin-top: 2em;
-			margin-bottom: 2em;
-			table-layout: auto;
+			inline-size: 100%;
+			margin-block: 2em;
 			font-size: 0.875em;
 			line-height: 1.7142857;
-			text-align: left;
+			text-align: start;
+			table-layout: auto;
 		}
 
 		&:where(thead) {
-			border-bottom-width: 1px;
-			border-bottom-color: var(--richtext-th-borders);
+			border-block-end-color: var(--richtext-th-borders);
+			border-block-end-width: 1px;
 		}
 
 		&:where(thead th) {
-			vertical-align: bottom;
-			padding-right: 0.5714286em;
-			padding-bottom: 0.5714286em;
-			padding-left: 0.5714286em;
-			color: var(--richtext-headings);
+			padding-block-end: 0.5714286em;
+			padding-inline: 0.5714286em;
 			font-weight: 600;
+			color: var(--richtext-headings);
+			vertical-align: bottom;
 		}
 
 		&:where(tbody tr) {
-			border-bottom-width: 1px;
-			border-bottom-color: var(--richtext-td-borders);
+			border-block-end-color: var(--richtext-td-borders);
+			border-block-end-width: 1px;
 		}
 
 		&:where(tbody tr:last-child) {
-			border-bottom-width: 0;
+			border-block-end-width: 0;
 		}
 
 		&:where(tbody td) {
@@ -623,8 +607,8 @@
 		}
 
 		&:where(tfoot) {
-			border-top-width: 1px;
-			border-top-color: var(--richtext-th-borders);
+			border-block-start-color: var(--richtext-th-borders);
+			border-block-start-width: 1px;
 		}
 
 		&:where(tfoot td) {
@@ -632,106 +616,99 @@
 		}
 
 		&:where(figure > *) {
-			margin-top: 0;
-			margin-bottom: 0;
+			margin-block: 0;
 		}
 
 		&:where(figcaption) {
-			margin-top: 0.8571429em;
-			color: var(--richtext-captions);
+			margin-block-start: 0.8571429em;
 			font-size: 0.875em;
 			line-height: 1.4285714;
+			color: var(--richtext-captions);
 
 			& :first-child {
-				margin-top: 0;
+				margin-block-start: 0;
 			}
 
 			& :last-child {
-				margin-bottom: 0;
+				margin-block-end: 0;
 			}
 		}
 
 		&:where(picture > img) {
-			margin-top: 0;
-			margin-bottom: 0;
+			margin-block: 0;
 		}
 
 		&:where(video) {
-			margin-top: 2em;
-			margin-bottom: 2em;
+			margin-block: 2em;
 		}
 
 		&:where(li) {
-			margin-top: 0.5em;
-			margin-bottom: 0.5em;
+			margin-block: 0.5em;
 		}
 
 		&:where(ol > li) {
-			padding-left: 0.375em;
+			padding-inline-start: 0.375em;
 		}
 
 		&:where(ul > li) {
-			padding-left: 0.375em;
+			padding-inline-start: 0.375em;
 		}
 
 		&:where(.richtext > ul > li p) {
-			margin-top: 0.75em;
-			margin-bottom: 0.75em;
+			margin-block: 0.75em;
 		}
 
 		&:where(.richtext > ul > li > *:first-child) {
-			margin-top: 1.25em;
+			margin-block-start: 1.25em;
 		}
 
 		&:where(.richtext > ul > li > *:last-child) {
-			margin-bottom: 1.25em;
+			margin-block-end: 1.25em;
 		}
 
 		&:where(.richtext > ol > li > *:first-child) {
-			margin-top: 1.25em;
+			margin-block-start: 1.25em;
 		}
 
 		&:where(.richtext > ol > li > *:last-child) {
-			margin-bottom: 1.25em;
+			margin-block-end: 1.25em;
 		}
 
 		&:where(ul ul, ul ol, ol ul, ol ol) {
-			margin-top: 0.75em;
-			margin-bottom: 0.75em;
+			margin-block: 0.75em;
 		}
 
 		&:where(dl) {
-			margin-top: 1.25em;
-			margin-bottom: 1.25em;
+			margin-block: 1.25em;
 		}
 
 		&:where(dd) {
-			margin-top: 0.5em;
-			padding-left: 1.625em;
+			margin-block-start: 0.5em;
+			padding-inline-start: 1.625em;
 		}
 
 		&:where(hr + *) {
-			margin-top: 0;
+			margin-block-start: 0;
 		}
 
 		&:where(h2 + *) {
-			margin-top: 0;
+			margin-block-start: 0;
 		}
 
 		&:where(h3 + *) {
-			margin-top: 0;
+			margin-block-start: 0;
 		}
 
 		&:where(h4 + *) {
-			margin-top: 0;
+			margin-block-start: 0;
 		}
 
 		&:where(thead th:first-child) {
-			padding-left: 0;
+			padding-inline-start: 0;
 		}
 
 		&:where(thead th:last-child) {
-			padding-right: 0;
+			padding-inline-end: 0;
 		}
 
 		&:where(tbody td, tfoot td) {
@@ -739,24 +716,23 @@
 		}
 
 		&:where(tbody td:first-child, tfoot td:first-child) {
-			padding-left: 0;
+			padding-inline-start: 0;
 		}
 
 		&:where(tbody td:last-child, tfoot td:last-child) {
-			padding-right: 0;
+			padding-inline-end: 0;
 		}
 
 		&:where(figure) {
-			margin-top: 2em;
-			margin-bottom: 2em;
+			margin-block: 2em;
 		}
 
 		&:where(.richtext > :first-child) {
-			margin-top: 0;
+			margin-block-start: 0;
 		}
 
 		&:where(.richtext > :last-child) {
-			margin-bottom: 0;
+			margin-block-end: 0;
 		}
 	}
 }
@@ -767,76 +743,64 @@
 
 	:not(:where([class~="not-richtext"], [class~="not-richtext"] *)) {
 		&:where(p) {
-			margin-top: 1.1428571em;
-			margin-bottom: 1.1428571em;
+			margin-block: 1.1428571em;
 		}
 
 		&:where([class~="lead"]) {
-			margin-top: 0.8888889em;
-			margin-bottom: 0.8888889em;
+			margin-block: 0.8888889em;
 			font-size: 1.2857143em;
 			line-height: 1.5555556;
 		}
 
 		&:where(blockquote) {
-			margin-top: 1.3333333em;
-			margin-bottom: 1.3333333em;
+			margin-block: 1.3333333em;
 			padding-inline-start: 1.1111111em;
 		}
 
 		&:where(h1) {
-			margin-top: 0;
-			margin-bottom: 0.8em;
+			margin-block: 0 0.8em;
 			font-size: 2.1428571em;
 			line-height: 1.2;
 		}
 
 		&:where(h2) {
-			margin-top: 1.6em;
-			margin-bottom: 0.8em;
+			margin-block: 1.6em 0.8em;
 			font-size: 1.4285714em;
 			line-height: 1.4;
 		}
 
 		&:where(h3) {
-			margin-top: 1.5555556em;
-			margin-bottom: 0.4444444em;
+			margin-block: 1.5555556em 0.4444444em;
 			font-size: 1.2857143em;
 			line-height: 1.5555556;
 		}
 
 		&:where(h4) {
-			margin-top: 1.4285714em;
-			margin-bottom: 0.5714286em;
+			margin-block: 1.4285714em 0.5714286em;
 			line-height: 1.4285714;
 		}
 
 		&:where(img) {
-			margin-top: 1.7142857em;
-			margin-bottom: 1.7142857em;
+			margin-block: 1.7142857em;
 		}
 
 		&:where(picture) {
-			margin-top: 1.7142857em;
-			margin-bottom: 1.7142857em;
+			margin-block: 1.7142857em;
 		}
 
 		&:where(picture > img) {
-			margin-top: 0;
-			margin-bottom: 0;
+			margin-block: 0;
 		}
 
 		&:where(video) {
-			margin-top: 1.7142857em;
-			margin-bottom: 1.7142857em;
+			margin-block: 1.7142857em;
 		}
 
 		&:where(kbd) {
+			padding-block: 0.1428571em;
 			padding-inline: 0.3571429em;
-			padding-top: 0.1428571em;
-			padding-bottom: 0.1428571em;
-			border-radius: 0.3125rem;
 			font-size: 0.8571429em;
+			border-radius: 0.3125rem;
 		}
 
 		&:where(code) {
@@ -852,31 +816,26 @@
 		}
 
 		&:where(pre) {
-			margin-top: 1.6666667em;
-			margin-bottom: 1.6666667em;
+			margin-block: 1.6666667em;
+			padding-block: 0.6666667em;
 			padding-inline: 1em;
-			padding-top: 0.6666667em;
-			padding-bottom: 0.6666667em;
-			border-radius: 0.25rem;
 			font-size: 0.8571429em;
 			line-height: 1.6666667;
+			border-radius: 0.25rem;
 		}
 
 		&:where(ol) {
-			margin-top: 1.1428571em;
-			margin-bottom: 1.1428571em;
+			margin-block: 1.1428571em;
 			padding-inline-start: 1.5714286em;
 		}
 
 		&:where(ul) {
-			margin-top: 1.1428571em;
-			margin-bottom: 1.1428571em;
+			margin-block: 1.1428571em;
 			padding-inline-start: 1.5714286em;
 		}
 
 		&:where(li) {
-			margin-top: 0.2857143em;
-			margin-bottom: 0.2857143em;
+			margin-block: 0.2857143em;
 		}
 
 		&:where(ol > li) {
@@ -888,64 +847,60 @@
 		}
 
 		&:where(.richtext-sm > ul > li p) {
-			margin-top: 0.5714286em;
-			margin-bottom: 0.5714286em;
+			margin-block: 0.5714286em;
 		}
 
 		&:where(.richtext-sm > ul > li > p:first-child) {
-			margin-top: 1.1428571em;
+			margin-block-start: 1.1428571em;
 		}
 
 		&:where(.richtext-sm > ul > li > p:last-child) {
-			margin-bottom: 1.1428571em;
+			margin-block-end: 1.1428571em;
 		}
 
 		&:where(.richtext-sm > ol > li > p:first-child) {
-			margin-top: 1.1428571em;
+			margin-block-start: 1.1428571em;
 		}
 
 		&:where(.richtext-sm > ol > li > p:last-child) {
-			margin-bottom: 1.1428571em;
+			margin-block-end: 1.1428571em;
 		}
 
 		&:where(ul ul, ul ol, ol ul, ol ol) {
-			margin-top: 0.5714286em;
-			margin-bottom: 0.5714286em;
+			margin-block: 0.5714286em;
 		}
 
 		&:where(dl) {
-			margin-top: 1.1428571em;
-			margin-bottom: 1.1428571em;
+			margin-block: 1.1428571em;
 		}
 
 		&:where(dt) {
-			margin-top: 1.1428571em;
+			margin-block-start: 1.1428571em;
 		}
 
 		&:where(dd) {
-			margin-top: 0.2857143em;
+			margin-block-start: 0.2857143em;
 			padding-inline-start: 1.5714286em;
 		}
 
 		&:where(hr) {
-			margin-top: 2.8571429em;
-			margin-bottom: 2.8571429em;
+			margin-block: 2.8571429em;
 		}
 
 		&:where(hr + *) {
-			margin-top: 0;
+			margin-block-start: 0;
 		}
 
 		&:where(h2 + *) {
-			margin-top: 0;
+			margin-block-start: 0;
 		}
 
 		&:where(h3 + *) {
-			margin-top: 0;
+			margin-block-start: 0;
 		}
 
 		&:where(h4 + *) {
-			margin-top: 0;
+			margin-block-start: 0;
 		}
 
 		&:where(table) {
@@ -954,8 +909,8 @@
 		}
 
 		&:where(thead th) {
+			padding-block-end: 0.6666667em;
 			padding-inline: 1em;
-			padding-bottom: 0.6666667em;
 		}
 
 		&:where(thead th:first-child) {
@@ -967,9 +922,8 @@
 		}
 
 		&:where(tbody td, tfoot td) {
+			padding-block: 0.6666667em;
 			padding-inline: 1em;
-			padding-top: 0.6666667em;
-			padding-bottom: 0.6666667em;
 		}
 
 		&:where(tbody td:first-child, tfoot td:first-child) {
@@ -981,27 +935,25 @@
 		}
 
 		&:where(figure) {
-			margin-top: 1.7142857em;
-			margin-bottom: 1.7142857em;
+			margin-block: 1.7142857em;
 		}
 
 		&:where(figure > *) {
-			margin-top: 0;
-			margin-bottom: 0;
+			margin-block: 0;
 		}
 
 		&:where(figcaption) {
-			margin-top: 0.6666667em;
+			margin-block-start: 0.6666667em;
 			font-size: 0.8571429em;
 			line-height: 1.3333333;
 		}
 
 		&:where(.richtext-sm > :first-child) {
-			margin-top: 0;
+			margin-block-start: 0;
 		}
 
 		&:where(.richtext-sm > :last-child) {
-			margin-bottom: 0;
+			margin-block-end: 0;
 		}
 	}
 }
@@ -1012,76 +964,64 @@
 
 	:not(:where([class~="not-richtext"], [class~="not-richtext"] *)) {
 		&:where(p) {
-			margin-top: 1.25em;
-			margin-bottom: 1.25em;
+			margin-block: 1.25em;
 		}
 
 		&:where([class~="lead"]) {
-			margin-top: 1.2em;
-			margin-bottom: 1.2em;
+			margin-block: 1.2em;
 			font-size: 1.25em;
 			line-height: 1.6;
 		}
 
 		&:where(blockquote) {
-			margin-top: 1.6em;
-			margin-bottom: 1.6em;
+			margin-block: 1.6em;
 			padding-inline-start: 1em;
 		}
 
 		&:where(h1) {
-			margin-top: 0;
-			margin-bottom: 0.8888889em;
+			margin-block: 0 0.8888889em;
 			font-size: 2.25em;
 			line-height: 1.1111111;
 		}
 
 		&:where(h2) {
-			margin-top: 2em;
-			margin-bottom: 1em;
+			margin-block: 2em 1em;
 			font-size: 1.5em;
 			line-height: 1.3333333;
 		}
 
 		&:where(h3) {
-			margin-top: 1.6em;
-			margin-bottom: 0.6em;
+			margin-block: 1.6em 0.6em;
 			font-size: 1.25em;
 			line-height: 1.6;
 		}
 
 		&:where(h4) {
-			margin-top: 1.5em;
-			margin-bottom: 0.5em;
+			margin-block: 1.5em 0.5em;
 			line-height: 1.5;
 		}
 
 		&:where(img) {
-			margin-top: 2em;
-			margin-bottom: 2em;
+			margin-block: 2em;
 		}
 
 		&:where(picture) {
-			margin-top: 2em;
-			margin-bottom: 2em;
+			margin-block: 2em;
 		}
 
 		&:where(picture > img) {
-			margin-top: 0;
-			margin-bottom: 0;
+			margin-block: 0;
 		}
 
 		&:where(video) {
-			margin-top: 2em;
-			margin-bottom: 2em;
+			margin-block: 2em;
 		}
 
 		&:where(kbd) {
+			padding-block: 0.1875em;
 			padding-inline: 0.375em;
-			padding-top: 0.1875em;
-			padding-bottom: 0.1875em;
-			border-radius: 0.3125rem;
 			font-size: 0.875em;
+			border-radius: 0.3125rem;
 		}
 
 		&:where(code) {
@@ -1097,31 +1037,26 @@
 		}
 
 		&:where(pre) {
-			margin-top: 1.7142857em;
-			margin-bottom: 1.7142857em;
+			margin-block: 1.7142857em;
+			padding-block: 0.8571429em;
 			padding-inline: 1.1428571em;
-			padding-top: 0.8571429em;
-			padding-bottom: 0.8571429em;
-			border-radius: 0.375rem;
 			font-size: 0.875em;
 			line-height: 1.7142857;
+			border-radius: 0.375rem;
 		}
 
 		&:where(ol) {
-			margin-top: 1.25em;
-			margin-bottom: 1.25em;
+			margin-block: 1.25em;
 			padding-inline-start: 1.625em;
 		}
 
 		&:where(ul) {
-			margin-top: 1.25em;
-			margin-bottom: 1.25em;
+			margin-block: 1.25em;
 			padding-inline-start: 1.625em;
 		}
 
 		&:where(li) {
-			margin-top: 0.5em;
-			margin-bottom: 0.5em;
+			margin-block: 0.5em;
 		}
 
 		&:where(ol > li) {
@@ -1132,80 +1067,81 @@
 			padding-inline-start: 0.375em;
 		}
 
-		.richtext-base :where(.richtext-base > ul > li p) {
-			margin-top: 0.75em;
-			margin-bottom: 0.75em;
+		& .richtext-base :where(.richtext-base > ul > li p) {
+			margin-block: 0.75em;
 		}
 
-		.richtext-base
+		&
+			.richtext-base
 			:where(.richtext-base > ul > li > p:first-child):not(
 				:where([class~="not-richtext"], [class~="not-richtext"] *)
 			) {
-			margin-top: 1.25em;
+			margin-block-start: 1.25em;
 		}
 
-		.richtext-base
+		&
+			.richtext-base
 			:where(.richtext-base > ul > li > p:last-child):not(
 				:where([class~="not-richtext"], [class~="not-richtext"] *)
 			) {
-			margin-bottom: 1.25em;
+			margin-block-end: 1.25em;
 		}
 
-		.richtext-base
+		&
+			.richtext-base
 			:where(.richtext-base > ol > li > p:first-child):not(
 				:where([class~="not-richtext"], [class~="not-richtext"] *)
 			) {
-			margin-top: 1.25em;
+			margin-block-start: 1.25em;
 		}
 
-		.richtext-base
+		&
+			.richtext-base
 			:where(.richtext-base > ol > li > p:last-child):not(
 				:where([class~="not-richtext"], [class~="not-richtext"] *)
 			) {
-			margin-bottom: 1.25em;
+			margin-block-end: 1.25em;
 		}
 
-		.richtext-base
+		&
+			.richtext-base
 			:where(ul ul, ul ol, ol ul, ol ol):not(
 				:where([class~="not-richtext"], [class~="not-richtext"] *)
 			) {
-			margin-top: 0.75em;
-			margin-bottom: 0.75em;
+			margin-block: 0.75em;
 		}
 
 		&:where(dl):not(:where([class~="not-richtext"], [class~="not-richtext"] *)) {
-			margin-top: 1.25em;
-			margin-bottom: 1.25em;
+			margin-block: 1.25em;
 		}
 
 		&:where(dt):not(:where([class~="not-richtext"], [class~="not-richtext"] *)) {
-			margin-top: 1.25em;
+			margin-block-start: 1.25em;
 		}
 
 		&:where(dd):not(:where([class~="not-richtext"], [class~="not-richtext"] *)) {
-			margin-top: 0.5em;
+			margin-block-start: 0.5em;
 			padding-inline-start: 1.625em;
 		}
 
 		&:where(hr):not(:where([class~="not-richtext"], [class~="not-richtext"] *)) {
-			margin-top: 3em;
-			margin-bottom: 3em;
+			margin-block: 3em;
 		}
 
 		&:where(hr + *):not(:where([class~="not-richtext"], [class~="not-richtext"] *)) {
-			margin-top: 0;
+			margin-block-start: 0;
 		}
 
 		&:where(h2 + *):not(:where([class~="not-richtext"], [class~="not-richtext"] *)) {
-			margin-top: 0;
+			margin-block-start: 0;
 		}
 
 		&:where(h3 + *):not(:where([class~="not-richtext"], [class~="not-richtext"] *)) {
-			margin-top: 0;
+			margin-block-start: 0;
 		}
 
 		&:where(h4 + *):not(:where([class~="not-richtext"], [class~="not-richtext"] *)) {
-			margin-top: 0;
+			margin-block-start: 0;
 		}
 
 		&:where(table):not(:where([class~="not-richtext"], [class~="not-richtext"] *)) {
@@ -1214,35 +1150,39 @@
 		}
 
 		&:where(thead th):not(:where([class~="not-richtext"], [class~="not-richtext"] *)) {
+			padding-block-end: 0.5714286em;
 			padding-inline: 0.5714286em;
-			padding-bottom: 0.5714286em;
 		}
 
-		.richtext-base
+		&
+			.richtext-base
 			:where(thead th:first-child):not(:where([class~="not-richtext"], [class~="not-richtext"] *)) {
 			padding-inline-start: 0;
 		}
 
-		.richtext-base
+		&
+			.richtext-base
 			:where(thead th:last-child):not(:where([class~="not-richtext"], [class~="not-richtext"] *)) {
 			padding-inline-end: 0;
 		}
 
-		.richtext-base
+		&
+			.richtext-base
 			:where(tbody td, tfoot td):not(:where([class~="not-richtext"], [class~="not-richtext"] *)) {
+			padding-block: 0.5714286em;
 			padding-inline: 0.5714286em;
-			padding-top: 0.5714286em;
-			padding-bottom: 0.5714286em;
 		}
 
-		.richtext-base
+		&
+			.richtext-base
 			:where(tbody td:first-child, tfoot td:first-child):not(
 				:where([class~="not-richtext"], [class~="not-richtext"] *)
 			) {
 			padding-inline-start: 0;
 		}
 
-		.richtext-base
+		&
+			.richtext-base
 			:where(tbody td:last-child, tfoot td:last-child):not(
 				:where([class~="not-richtext"], [class~="not-richtext"] *)
 			) {
@@ -1250,33 +1190,33 @@
 		}
 
 		&:where(figure):not(:where([class~="not-richtext"], [class~="not-richtext"] *)) {
-			margin-top: 2em;
-			margin-bottom: 2em;
+			margin-block: 2em;
 		}
 
 		&:where(figure > *):not(:where([class~="not-richtext"], [class~="not-richtext"] *)) {
-			margin-top: 0;
-			margin-bottom: 0;
+			margin-block: 0;
 		}
 
 		&:where(figcaption):not(:where([class~="not-richtext"], [class~="not-richtext"] *)) {
-			margin-top: 0.8571429em;
+			margin-block-start: 0.8571429em;
 			font-size: 0.875em;
 			line-height: 1.4285714;
 		}
 
-		.richtext-base
+		&
+			.richtext-base
 			:where(.richtext-base > :first-child):not(
 				:where([class~="not-richtext"], [class~="not-richtext"] *)
 			) {
-			margin-top: 0;
+			margin-block-start: 0;
 		}
 
-		.richtext-base
+		&
+			.richtext-base
 			:where(.richtext-base > :last-child):not(
 				:where([class~="not-richtext"], [class~="not-richtext"] *)
 			) {
-			margin-bottom: 0;
+			margin-block-end: 0;
 		}
 	}
 }
@@ -1287,76 +1227,64 @@
 
 	:not(:where([class~="not-richtext"], [class~="not-richtext"] *)) {
 		&:where(p) {
-			margin-top: 1.3333333em;
-			margin-bottom: 1.3333333em;
+			margin-block: 1.3333333em;
 		}
 
 		&:where([class~="lead"]) {
-			margin-top: 1.0909091em;
-			margin-bottom: 1.0909091em;
+			margin-block: 1.0909091em;
 			font-size: 1.2222222em;
 			line-height: 1.4545455;
 		}
 
 		&:where(blockquote) {
-			margin-top: 1.6666667em;
-			margin-bottom: 1.6666667em;
+			margin-block: 1.6666667em;
 			padding-inline-start: 1em;
 		}
 
 		&:where(h1) {
-			margin-top: 0;
-			margin-bottom: 0.8333333em;
+			margin-block: 0 0.8333333em;
 			font-size: 2.6666667em;
 			line-height: 1;
 		}
 
 		&:where(h2) {
-			margin-top: 1.8666667em;
-			margin-bottom: 1.0666667em;
+			margin-block: 1.8666667em 1.0666667em;
 			font-size: 1.6666667em;
 			line-height: 1.3333333;
 		}
 
 		&:where(h3) {
-			margin-top: 1.6666667em;
-			margin-bottom: 0.6666667em;
+			margin-block: 1.6666667em 0.6666667em;
 			font-size: 1.3333333em;
 			line-height: 1.5;
 		}
 
 		&:where(h4) {
-			margin-top: 1.7777778em;
-			margin-bottom: 0.4444444em;
+			margin-block: 1.7777778em 0.4444444em;
 			line-height: 1.5555556;
 		}
 
 		&:where(img) {
-			margin-top: 1.7777778em;
-			margin-bottom: 1.7777778em;
+			margin-block: 1.7777778em;
 		}
 
 		&:where(picture) {
-			margin-top: 1.7777778em;
-			margin-bottom: 1.7777778em;
+			margin-block: 1.7777778em;
 		}
 
 		&:where(picture > img) {
-			margin-top: 0;
-			margin-bottom: 0;
+			margin-block: 0;
 		}
 
 		&:where(video) {
-			margin-top: 1.7777778em;
-			margin-bottom: 1.7777778em;
+			margin-block: 1.7777778em;
 		}
 
 		&:where(kbd) {
+			padding-block: 0.2222222em;
 			padding-inline: 0.4444444em;
-			padding-top: 0.2222222em;
-			padding-bottom: 0.2222222em;
-			border-radius: 0.3125rem;
 			font-size: 0.8888889em;
+			border-radius: 0.3125rem;
 		}
 
 		&:where(code) {
@@ -1372,31 +1300,26 @@
 		}
 
 		&:where(pre) {
-			margin-top: 2em;
-			margin-bottom: 2em;
+			margin-block: 2em;
+			padding-block: 1em;
 			padding-inline: 1.5em;
-			padding-top: 1em;
-			padding-bottom: 1em;
-			border-radius: 0.375rem;
 			font-size: 0.8888889em;
 			line-height: 1.75;
+			border-radius: 0.375rem;
 		}
 
 		&:where(ol) {
-			margin-top: 1.3333333em;
-			margin-bottom: 1.3333333em;
+			margin-block: 1.3333333em;
 			padding-inline-start: 1.5555556em;
 		}
 
 		&:where(ul) {
-			margin-top: 1.3333333em;
-			margin-bottom: 1.3333333em;
+			margin-block: 1.3333333em;
 			padding-inline-start: 1.5555556em;
 		}
 
 		&:where(li) {
-			margin-top: 0.6666667em;
-			margin-bottom: 0.6666667em;
+			margin-block: 0.6666667em;
 		}
 
 		&:where(ol > li) {
@@ -1407,77 +1330,77 @@
 			padding-inline-start: 0.4444444em;
 		}
 
-		.richtext-lg :where(.richtext-lg > ul > li p) {
-			margin-top: 0.8888889em;
-			margin-bottom: 0.8888889em;
+		& .richtext-lg :where(.richtext-lg > ul > li p) {
+			margin-block: 0.8888889em;
 		}
 
-		.richtext-lg
+		&
+			.richtext-lg
 			:where(.richtext-lg > ul > li > p:first-child):not(
 				:where([class~="not-richtext"], [class~="not-richtext"] *)
 			) {
-			margin-top: 1.3333333em;
+			margin-block-start: 1.3333333em;
 		}
 
-		.richtext-lg
+		&
+			.richtext-lg
 			:where(.richtext-lg > ul > li > p:last-child):not(
 				:where([class~="not-richtext"], [class~="not-richtext"] *)
 			) {
-			margin-bottom: 1.3333333em;
+			margin-block-end: 1.3333333em;
 		}
 
-		.richtext-lg
+		&
+			.richtext-lg
 			:where(.richtext-lg > ol > li > p:first-child):not(
 				:where([class~="not-richtext"], [class~="not-richtext"] *)
 			) {
-			margin-top: 1.3333333em;
+			margin-block-start: 1.3333333em;
 		}
 
-		.richtext-lg
+		&
+			.richtext-lg
 			:where(.richtext-lg > ol > li > p:last-child):not(
 				:where([class~="not-richtext"], [class~="not-richtext"] *)
 			) {
-			margin-bottom: 1.3333333em;
+			margin-block-end: 1.3333333em;
 		}
 
-		.richtext-lg :where(ul ul, ul ol, ol ul, ol ol) {
-			margin-top: 0.8888889em;
-			margin-bottom: 0.8888889em;
+		& .richtext-lg :where(ul ul, ul ol, ol ul, ol ol) {
+			margin-block: 0.8888889em;
 		}
 
 		&:where(dl) {
-			margin-top: 1.3333333em;
-			margin-bottom: 1.3333333em;
+			margin-block: 1.3333333em;
 		}
 
 		&:where(dt) {
-			margin-top: 1.3333333em;
+			margin-block-start: 1.3333333em;
 		}
 
 		&:where(dd) {
-			margin-top: 0.6666667em;
+			margin-block-start: 0.6666667em;
 			padding-inline-start: 1.5555556em;
 		}
 
 		&:where(hr) {
-			margin-top: 3.1111111em;
-			margin-bottom: 3.1111111em;
+			margin-block: 3.1111111em;
 		}
 
 		&:where(hr + *) {
-			margin-top: 0;
+			margin-block-start: 0;
 		}
 
 		&:where(h2 + *) {
-			margin-top: 0;
+			margin-block-start: 0;
 		}
 
 		&:where(h3 + *) {
-			margin-top: 0;
+			margin-block-start: 0;
 		}
 
 		&:where(h4 + *) {
-			margin-top: 0;
+			margin-block-start: 0;
 		}
 
 		&:where(table) {
@@ -1486,32 +1409,33 @@
 		}
 
 		&:where(thead th) {
+			padding-block-end: 0.75em;
 			padding-inline: 0.75em;
-			padding-bottom: 0.75em;
 		}
 
-		.richtext-lg :where(thead th:first-child) {
+		& .richtext-lg :where(thead th:first-child) {
 			padding-inline-start: 0;
 		}
 
-		.richtext-lg :where(thead th:last-child) {
+		& .richtext-lg :where(thead th:last-child) {
 			padding-inline-end: 0;
 		}
 
 		&:where(tbody td, tfoot td) {
+			padding-block: 0.75em;
 			padding-inline: 0.75em;
-			padding-top: 0.75em;
-			padding-bottom: 0.75em;
 		}
 
-		.richtext-lg
+		&
+			.richtext-lg
 			:where(tbody td:first-child, tfoot td:first-child):not(
 				:where([class~="not-richtext"], [class~="not-richtext"] *)
 			) {
 			padding-inline-start: 0;
 		}
 
-		.richtext-lg
+		&
+			.richtext-lg
 			:where(tbody td:last-child, tfoot td:last-child):not(
 				:where([class~="not-richtext"], [class~="not-richtext"] *)
 			) {
@@ -1519,33 +1443,33 @@
 		}
 
 		&:where(figure):not(:where([class~="not-richtext"], [class~="not-richtext"] *)) {
-			margin-top: 1.7777778em;
-			margin-bottom: 1.7777778em;
+			margin-block: 1.7777778em;
 		}
 
 		&:where(figure > *):not(:where([class~="not-richtext"], [class~="not-richtext"] *)) {
-			margin-top: 0;
-			margin-bottom: 0;
+			margin-block: 0;
 		}
 
 		&:where(figcaption):not(:where([class~="not-richtext"], [class~="not-richtext"] *)) {
-			margin-top: 1em;
+			margin-block-start: 1em;
 			font-size: 0.8888889em;
 			line-height: 1.5;
 		}
 
-		.richtext-lg
+		&
+			.richtext-lg
 			:where(.richtext-lg > :first-child):not(
 				:where([class~="not-richtext"], [class~="not-richtext"] *)
 			) {
-			margin-top: 0;
+			margin-block-start: 0;
 		}
 
-		.richtext-lg
+		&
+			.richtext-lg
 			:where(.richtext-lg > :last-child):not(
 				:where([class~="not-richtext"], [class~="not-richtext"] *)
 			) {
-			margin-bottom: 0;
+			margin-block-end: 0;
 		}
 	}
 }

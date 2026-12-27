@@ -103,7 +103,7 @@ test.describe("i18n", () => {
 					});
 				});
 
-			expect(links).toEqual(
+			expect(links).toStrictEqual(
 				expect.arrayContaining([
 					`<link href="${createAbsoluteUrl(`/de/`)}" hreflang="de-AT" rel="alternate">`,
 					`<link href="${createAbsoluteUrl(`/en/`)}" hreflang="en-GB" rel="alternate">`,
@@ -124,7 +124,7 @@ test.describe("i18n", () => {
 					});
 				});
 
-			expect(links).toEqual(
+			expect(links).toStrictEqual(
 				expect.arrayContaining([
 					`<link href="${createAbsoluteUrl(`/de/imprint/`)}" hreflang="de-AT" rel="alternate">`,
 					`<link href="${createAbsoluteUrl(`/en/imprint/`)}" hreflang="en-GB" rel="alternate">`,

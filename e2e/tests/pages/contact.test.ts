@@ -26,10 +26,11 @@ test.describe("contact page", () => {
 			await contactPage.goto();
 
 			const { getViolations } = await createAccessibilityScanner();
-			expect(await getViolations()).toEqual([]);
+			expect(await getViolations()).toStrictEqual([]);
 		}
 	});
 
+	// oxlint-disable-next-line playwright/no-skipped-test
 	test.describe.skip("should not have visible changes", () => {
 		test.use({ colorScheme: "light" });
 
@@ -43,6 +44,7 @@ test.describe("contact page", () => {
 		});
 	});
 
+	// oxlint-disable-next-line playwright/no-skipped-test
 	test.describe.skip("should not have visible changes", () => {
 		test.use({ colorScheme: "dark" });
 

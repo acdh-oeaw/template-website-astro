@@ -12,6 +12,8 @@ function getPathname({ href, locale }: { href: { pathname: string }; locale: Int
 	return localeToPrefix[locale] + href.pathname;
 }
 
+const expectedRobots = env.PUBLIC_APP_BOTS === "enabled" ? [] : ["noindex, nofollow"];
+
 test.describe("metadata", () => {
 	test("should set a canonical url", async ({ createIndexPage }) => {
 		for (const locale of locales) {
@@ -59,11 +61,13 @@ test.describe("metadata", () => {
 			const { indexPage } = await createIndexPage(locale);
 			await indexPage.goto();
 
-			const robots = indexPage.page.locator('meta[name="robots"]');
+			const robots = await indexPage.page.locator('meta[name="robots"]').evaluateAll((elements) => {
+				return elements.map((element) => {
+					return element.getAttribute("content");
+				});
+			});
 
-			await (env.PUBLIC_APP_BOTS === "enabled"
-				? expect(robots).toHaveCount(0)
-				: expect(robots).toHaveAttribute("content", "noindex, nofollow"));
+			expect(robots).toStrictEqual(expectedRobots);
 		}
 	});
 
@@ -135,6 +139,8 @@ test.describe("metadata", () => {
 
 			const json = await indexPage.page.locator('script[type="application/ld+json"]').textContent();
 
+			/** `toHaveText` does not see the content of script elements. */
+			// oxlint-disable-next-line playwright/prefer-web-first-assertions
 			expect(json).toBe(
 				JSON.stringify({
 					"@context": "https://schema.org",
