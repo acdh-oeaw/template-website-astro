@@ -87,6 +87,9 @@ jobs:
       - name: Typecheck
         run: pnpm run types:check
 
+      - name: Test
+        run: pnpm run test
+
       - name: Run e2e tests
         run: pnpm run test:e2e:docker
 

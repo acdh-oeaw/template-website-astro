@@ -97,6 +97,10 @@ the real one. a server which is already running on port 3000 is reused, and must
 the settings in [`e2e/lib/environment.ts`](../e2e/lib/environment.ts). set `PORT` to use a different
 port.
 
+## unit tests
+
+`pnpm test` checks that the [list of optional features](../config/features.ts) matches the repository.
+
 ## content processing pipeline
 
 TODO
@@ -148,8 +152,7 @@ a working setup.
 > [!NOTE]
 >
 > by default, this will deploy a `node` server, which will serve pre-rendered pages, assets, and api
-> routes. if you prefer a truly static build, which uses `caddy` as a fileserver, remove the `node`
-> adapter from `astro.config.ts`, and use `Dockerfile.static` for deployment.
+> routes. see [static hosting](./static-hosting/readme.md) for a fully static build.
 
 ## production deployment checklist
 

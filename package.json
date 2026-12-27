@@ -26,6 +26,7 @@
 		"setup": "is-in-ci || lefthook install",
 		"start": "astro preview",
 		"sync": "astro sync",
+		"test": "node --test \"tests/**/*.test.ts\"",
 		"test:e2e": "playwright test --config ./e2e/playwright.config.ts",
 		"test:e2e:codegen": "playwright codegen",
 		"test:e2e:docker": "node ./scripts/e2e/run-in-docker.ts",
