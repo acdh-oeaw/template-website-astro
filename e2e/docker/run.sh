@@ -17,7 +17,8 @@ tar -C /source \
 
 cd "$workdir"
 ln -s /snapshots e2e/snapshots
-pnpm install --frozen-lockfile
+# node.js is provided by the docker image.
+pnpm install --frozen-lockfile --no-runtime
 
 # reuse optimized images.
 mkdir -p node_modules/.astro
