@@ -1,0 +1,40 @@
+name: website-e2e
+
+services:
+  email:
+    image: axllent/mailpit:latest
+
+  e2e:
+    build:
+      context: .
+      args:
+        - NODE_VERSION
+        - PNPM_VERSION
+        - PLAYWRIGHT_VERSION
+    depends_on:
+      email:
+        condition: service_healthy
+    # match the architecture of the github-hosted runner, including on apple silicon.
+    platform: linux/amd64
+    init: true
+    ipc: host
+    user: "${DOCKER_UID:-1000}:${DOCKER_GID:-1000}"
+    environment:
+      CI: "true"
+      HOME: /tmp
+      EMAIL_ADDRESS: acdh@example.org
+      EMAIL_SERVICE_API_BASE_URL: http://email:8025
+      EMAIL_SMTP_PORT: "1025"
+      EMAIL_SMTP_SERVER: email
+      PUBLIC_APP_BOTS: disabled
+      PUBLIC_APP_IMPRINT_CUSTOM_CONFIG: disabled
+      # forwarded from the shell when set, and read from `.env.local` otherwise.
+      PUBLIC_APP_IMPRINT_SERVICE_BASE_URL:
+      PUBLIC_APP_SERVICE_ID:
+    volumes:
+      - ../..:/source:ro
+      - ../snapshots:/snapshots
+      - ../../node_modules/.astro/assets:/astro-assets
+      - ../../playwright-report:/playwright-report
+      - ../../test-results:/test-results
+    entrypoint: ["sh", "/source/e2e/docker/run.sh"]

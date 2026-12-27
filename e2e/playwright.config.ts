@@ -1,56 +1,17 @@
-/* oxlint-disable no-restricted-properties */
-
-import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-import { isNonEmptyString } from "@acdh-oeaw/lib";
-import { defineConfig, devices, type PlaywrightTestConfig } from "@playwright/test";
+import { defineConfig, devices } from "@playwright/test";
 import isCI from "is-in-ci";
 
-/**
- * Reading `.env` files here instead of using `node --env-file` so environment variables are
- * available to the vs code plugin as well. Variables which are already set are not overwritten.
- */
-for (const envFilePath of [".env.test.local", ".env.local", ".env.test", ".env"]) {
-	const path = join(process.cwd(), envFilePath);
+import { baseUrl, isRemote, matomoBaseUrl, matomoPort, port } from "~/e2e/lib/environment";
 
-	if (existsSync(path)) {
-		process.loadEnvFile(path);
-	}
-}
-
-function getConfig():
-	| { kind: "remote"; baseUrl: string; webServer: undefined }
-	| { kind: "local"; baseUrl: string; webServer: PlaywrightTestConfig["webServer"] } {
-	const remoteBaseUrl = process.env.PLAYWRIGHT_TEST_APP_BASE_URL;
-
-	if (isNonEmptyString(remoteBaseUrl)) {
-		return {
-			kind: "remote",
-			baseUrl: remoteBaseUrl,
-			webServer: undefined,
-		};
-	}
-
-	const port = Number(process.env.PORT) || 3000;
-	const baseUrl = `http://localhost:${String(port)}`;
-
-	return {
-		kind: "local",
-		baseUrl,
-		webServer: {
-			command: `pnpm run start --port ${String(port)}`,
-			url: baseUrl,
-			reuseExistingServer: !isCI,
-		},
-	};
-}
-
-const config = getConfig();
+const projectRoot = join(import.meta.dirname, "..");
 
 export default defineConfig({
 	testDir: "../e2e",
 	snapshotDir: "../e2e/snapshots",
+	/** Use `pnpm run test:e2e:update-snapshots`. */
+	updateSnapshots: "none",
 	fullyParallel: true,
 	forbidOnly: isCI,
 	retries: isCI ? 2 : 0,
@@ -58,7 +19,7 @@ export default defineConfig({
 	workers: isCI ? 1 : undefined,
 	reporter: isCI ? [["github"], ["html", { open: "never" }]] : [["html"]],
 	use: {
-		baseURL: config.baseUrl,
+		baseURL: baseUrl,
 		screenshot: "on-first-failure",
 		trace: "on-first-retry",
 	},
@@ -94,5 +55,23 @@ export default defineConfig({
 		//     use: { ...devices["Desktop Chrome"], channel: "chrome" },
 		// },
 	],
-	webServer: config.webServer,
+	webServer: isRemote
+		? undefined
+		: [
+				{
+					command: `node ./e2e/lib/matomo-server.ts ${String(matomoPort)}`,
+					cwd: projectRoot,
+					url: `${matomoBaseUrl}/matomo.js`,
+					reuseExistingServer: !isCI,
+				},
+				{
+					command: `pnpm run build && pnpm run start --port ${String(port)}`,
+					cwd: projectRoot,
+					/** Playwright sets `NODE_ENV` to "test". */
+					env: { NODE_ENV: "production" },
+					url: baseUrl,
+					timeout: 5 * 60 * 1000,
+					reuseExistingServer: !isCI,
+				},
+			],
 });

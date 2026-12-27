@@ -3,6 +3,7 @@ import { test as base } from "@playwright/test";
 
 import { env } from "@/config/env.config";
 import { defaultLocale, type IntlLocale } from "@/lib/i18n/locales";
+import { isRemote } from "~/e2e/lib/environment";
 import { type AccessibilityScanner, createAccessibilityScanner } from "~/e2e/lib/fixtures/a11y";
 import { ContactPage } from "~/e2e/lib/fixtures/contact-page";
 import { createEmailService, type EmailService } from "~/e2e/lib/fixtures/email-service";
@@ -26,20 +27,8 @@ export const test = base.extend<Fixtures>({
 	/** @see {@link https://playwright.dev/docs/test-fixtures#adding-global-beforeeachaftereach-hooks} */
 	beforeEachTest: [
 		async ({ context }, use) => {
-			if (env.PUBLIC_APP_MATOMO_BASE_URL != null) {
-				/**
-				 * Serve an empty matomo script, so tests don't depend on the matomo server, and commands stay
-				 * in `window._paq`, where they can be inspected.
-				 */
-				const scriptUrl = String(
-					createUrl({ baseUrl: env.PUBLIC_APP_MATOMO_BASE_URL, pathname: "/matomo.js" }),
-				);
-
-				await context.route(scriptUrl, (route) => {
-					return route.fulfill({ status: 200, body: "", contentType: "text/javascript" });
-				});
-
-				/** Ensure no page views are ever sent to the matomo server. */
+			/** Local builds use `e2e/lib/matomo-server.ts`, but deployments use the real matomo server. */
+			if (isRemote && env.PUBLIC_APP_MATOMO_BASE_URL != null) {
 				const trackerUrl = String(
 					createUrl({ baseUrl: env.PUBLIC_APP_MATOMO_BASE_URL, pathname: "/matomo.php**" }),
 				);
