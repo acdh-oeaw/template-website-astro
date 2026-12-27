@@ -5,35 +5,18 @@ import { createEnv, ValidationError } from "@acdh-oeaw/validate-env/astro";
 import * as v from "valibot";
 
 /**
- * Public variables are inlined at build time, so each one must be accessed by its full name, and must
- * be added here as well when extending the schema below. Private variables are read at runtime.
+ * Public variables are inlined at build time by `astro.config.ts`, and private variables are read from
+ * `process.env` at runtime.
  *
- * Do not use the env object itself, or optional chaining on it, because `astro` inlines the whole
- * object in that case.
+ * Do not use the env object which `vite` provides on `import.meta` in this file: `astro` inlines the
+ * values of private variables as well, and even mentioning it in a comment is enough to trigger that.
  */
 function getEnvironment(): Record<string, unknown> {
-	try {
-		const publicEnvironment: Record<string, unknown> = {
-			PUBLIC_APP_BASE_PATH: import.meta.env.PUBLIC_APP_BASE_PATH,
-			PUBLIC_APP_BASE_URL: import.meta.env.PUBLIC_APP_BASE_URL,
-			PUBLIC_APP_BOTS: import.meta.env.PUBLIC_APP_BOTS,
-			PUBLIC_APP_GOOGLE_SITE_VERIFICATION: import.meta.env.PUBLIC_APP_GOOGLE_SITE_VERIFICATION,
-			PUBLIC_APP_IMPRINT_CUSTOM_CONFIG: import.meta.env.PUBLIC_APP_IMPRINT_CUSTOM_CONFIG,
-			PUBLIC_APP_IMPRINT_SERVICE_BASE_URL: import.meta.env.PUBLIC_APP_IMPRINT_SERVICE_BASE_URL,
-			PUBLIC_APP_MATOMO_BASE_URL: import.meta.env.PUBLIC_APP_MATOMO_BASE_URL,
-			PUBLIC_APP_MATOMO_ID: import.meta.env.PUBLIC_APP_MATOMO_ID,
-			PUBLIC_APP_SERVICE_ID: import.meta.env.PUBLIC_APP_SERVICE_ID,
-			PUBLIC_KEYSTATIC_GITHUB_APP_SLUG: import.meta.env.PUBLIC_KEYSTATIC_GITHUB_APP_SLUG,
-			PUBLIC_KEYSTATIC_GITHUB_REPO_NAME: import.meta.env.PUBLIC_KEYSTATIC_GITHUB_REPO_NAME,
-			PUBLIC_KEYSTATIC_GITHUB_REPO_OWNER: import.meta.env.PUBLIC_KEYSTATIC_GITHUB_REPO_OWNER,
-			PUBLIC_KEYSTATIC_MODE: import.meta.env.PUBLIC_KEYSTATIC_MODE,
-		};
+	/** Scripts and e2e tests don't run in `vite`, so public variables are not inlined. */
+	const publicEnv = typeof __PUBLIC_ENV__ === "undefined" ? {} : __PUBLIC_ENV__;
+	const isServer = typeof document === "undefined";
 
-		return import.meta.env.SSR ? { ...process.env, ...publicEnvironment } : publicEnvironment;
-	} catch {
-		/** Scripts and e2e tests don't run in `vite`, so there is no env object on `import.meta`. */
-		return { ...process.env };
-	}
+	return isServer ? { ...process.env, ...publicEnv } : { ...publicEnv };
 }
 
 const environment = getEnvironment();

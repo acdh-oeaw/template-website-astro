@@ -16,11 +16,17 @@ import { localeToPrefix } from "./src/lib/i18n/routing";
 
 /* oxlint-disable no-restricted-properties */
 const env = loadEnv(process.env.NODE_ENV ?? "development", process.cwd(), "");
+
 /**
- * Private environment variables are read from `process.env`, which astro does not populate from
- * `.env` files. Variables which are already set take precedence.
+ * Private variables are read from `process.env`, which astro does not populate from `.env` files.
+ * Public variables must not be added, because they would take precedence over changed `.env` files
+ * when the dev server restarts.
  */
-Object.assign(process.env, env);
+for (const [key, value] of Object.entries(env)) {
+	if (!key.startsWith("PUBLIC_")) {
+		process.env[key] = value;
+	}
+}
 /* oxlint-enable no-restricted-properties */
 
 export default defineConfig({
@@ -100,7 +106,18 @@ export default defineConfig({
 	},
 	site: env.PUBLIC_APP_BASE_URL!,
 	vite: {
-		plugins: [tailwindcss()],
+		plugins: [
+			tailwindcss(),
+			{
+				name: "public-env",
+				/** Runs again when `.env` files change, unlike the rest of this file. */
+				config(_config, { mode }) {
+					const publicEnv = loadEnv(mode, process.cwd(), "PUBLIC_");
+
+					return { define: { __PUBLIC_ENV__: JSON.stringify(publicEnv) } };
+				},
+			},
+		],
 		resolve: {
 			alias: {
 				"@content": path.resolve(".content/generated"),
