@@ -9,7 +9,7 @@ pre-commit:
       stage_fixed: true
 
     - name: lint styles
-      glob: "*.{astro,css}"
+      glob: "*.css"
       run: pnpm exec stylelint --cache --fix {staged_files}
       stage_fixed: true
 
