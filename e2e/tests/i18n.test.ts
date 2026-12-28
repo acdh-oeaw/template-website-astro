@@ -10,7 +10,7 @@ test.describe("i18n", () => {
 
 		test("with default locale", async ({ page }) => {
 			await page.goto("/");
-			await expect(page).toHaveURL("/en");
+			await expect(page).toHaveURL("/en/");
 		});
 	});
 
@@ -19,7 +19,7 @@ test.describe("i18n", () => {
 
 		test("with supported locale", async ({ page }) => {
 			await page.goto("/");
-			await expect(page).toHaveURL("/de");
+			await expect(page).toHaveURL("/de/");
 		});
 	});
 
@@ -28,7 +28,7 @@ test.describe("i18n", () => {
 
 		test("with unsupported locale", async ({ page }) => {
 			await page.goto("/");
-			await expect(page).toHaveURL("/en");
+			await expect(page).toHaveURL("/en/");
 		});
 	});
 

@@ -1,4 +1,5 @@
 import { env } from "@/config/env.config";
+import { createFullUrl } from "@/lib/navigation/create-full-url";
 
 /**
  * Crawlers are always allowed, because they would not see the `noindex` directive on pages otherwise.
@@ -8,7 +9,7 @@ import { env } from "@/config/env.config";
 const lines = ["User-Agent: *", "Allow: /", "", `Host: ${import.meta.env.SITE}`];
 
 if (env.PUBLIC_APP_BOTS === "enabled") {
-	lines.push(`Sitemap: ${String(new URL("/sitemap-index.xml", import.meta.env.SITE))}`);
+	lines.push(`Sitemap: ${String(createFullUrl("/sitemap-index.xml"))}`);
 }
 
 const robots = lines.join("\n");

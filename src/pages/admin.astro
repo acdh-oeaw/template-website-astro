@@ -1,6 +1,6 @@
 ---
 import { isKeystaticEnabled } from "@/lib/content/keystatic/is-keystatic-enabled";
-import { withBasePath } from "@/lib/navigation/with-base-path";
+import { createHref } from "@/lib/navigation/create-href";
 
 export const prerender = false;
 
@@ -10,5 +10,5 @@ if (!isKeystaticEnabled) {
 }
 
 // oxlint-disable-next-line unicorn/prefer-module
-return Astro.redirect(withBasePath("/keystatic"), 307);
+return Astro.redirect(createHref("/keystatic"), 307);
 ---
