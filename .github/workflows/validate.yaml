@@ -13,10 +13,16 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   changes:
     name: Check changed files
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
 
     outputs:
       src: ${{ steps.filter.outputs.src }}
@@ -41,15 +47,12 @@ jobs:
 
     env:
       EMAIL_ADDRESS: "acdh@example.org"
-      EMAIL_SERVICE_API_BASE_URL: "http://localhost:8025"
       EMAIL_SMTP_PORT: "1025"
       EMAIL_SMTP_SERVER: "localhost"
       PUBLIC_APP_BASE_URL: "http://localhost:3000"
       PUBLIC_APP_BOTS: "disabled"
       PUBLIC_APP_IMPRINT_CUSTOM_CONFIG: "disabled"
       PUBLIC_APP_IMPRINT_SERVICE_BASE_URL: "${{ vars.PUBLIC_APP_IMPRINT_SERVICE_BASE_URL }}"
-      PUBLIC_APP_MATOMO_BASE_URL: "${{ vars.PUBLIC_APP_MATOMO_BASE_URL }}"
-      PUBLIC_APP_MATOMO_ID: "${{ vars.PUBLIC_APP_MATOMO_ID }}"
       PUBLIC_APP_SERVICE_ID: "${{ vars.SERVICE_ID }}"
 
     steps:
@@ -85,38 +88,8 @@ jobs:
       - name: Typecheck
         run: pnpm run types:check
 
-      - name: Get playwright version
-        run: |
-          PLAYWRIGHT_VERSION=$(pnpm ls @playwright/test --json | jq --raw-output '.[0].devDependencies["@playwright/test"].version')
-          echo "PLAYWRIGHT_VERSION=$PLAYWRIGHT_VERSION" >> $GITHUB_ENV
-
-      - name: Cache playwright browsers
-        uses: actions/cache@v5
-        id: cache-playwright-browsers
-        with:
-          path: "~/.cache/ms-playwright"
-          key: "${{ runner.os }}-playwright-browsers-${{ env.PLAYWRIGHT_VERSION }}"
-
-      - name: Install playwright browsers
-        if: steps.cache-playwright-browsers.outputs.cache-hit != 'true'
-        run: pnpm exec playwright install --with-deps
-      - name: Install playwright browsers (operating system dependencies)
-        if: steps.cache-playwright-browsers.outputs.cache-hit == 'true'
-        run: pnpm exec playwright install-deps
-
-      - name: Start email service
-        run: |
-          touch .env.local
-          pnpm run dev:services:email:up
-
-      - name: Build app
-        run: pnpm run build
-
       - name: Run e2e tests
-        run: pnpm run test:e2e
-
-      - name: Stop email service
-        run: pnpm run dev:services:email:down
+        run: pnpm run test:e2e:docker
 
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}

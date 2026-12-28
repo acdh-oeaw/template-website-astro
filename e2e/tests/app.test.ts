@@ -2,11 +2,16 @@ import { env } from "@/config/env.config";
 import { expect, test } from "~/e2e/lib/test";
 
 test.describe("app", () => {
-	test("should serve a robots.txt", async ({ request }) => {
+	test("should allow all crawlers in robots.txt", async ({ request }) => {
 		const response = await request.get("/robots.txt");
-		const body = await response.body();
 
-		expect(body.toString()).toMatchSnapshot(`robots.bots-${env.PUBLIC_APP_BOTS}.txt`);
+		const lines = ["User-Agent: *", "Allow: /", "", `Host: ${env.PUBLIC_APP_BASE_URL}`];
+
+		if (env.PUBLIC_APP_BOTS === "enabled") {
+			lines.push(`Sitemap: ${env.PUBLIC_APP_BASE_URL}/sitemap-index.xml`);
+		}
+
+		expect(await response.text()).toBe(lines.join("\n"));
 	});
 
 	test("should serve a webmanifest", async ({ request }) => {

@@ -54,6 +54,19 @@ test.describe("metadata", () => {
 		}
 	});
 
+	test("should only allow indexing when enabled", async ({ createIndexPage }) => {
+		for (const locale of locales) {
+			const { indexPage } = await createIndexPage(locale);
+			await indexPage.goto();
+
+			const robots = indexPage.page.locator('meta[name="robots"]');
+
+			await (env.PUBLIC_APP_BOTS === "enabled"
+				? expect(robots).toHaveCount(0)
+				: expect(robots).toHaveAttribute("content", "noindex, nofollow"));
+		}
+	});
+
 	test("should set page metadata", async ({ createIndexPage }) => {
 		for (const locale of locales) {
 			const { indexPage, i18n } = await createIndexPage(locale);

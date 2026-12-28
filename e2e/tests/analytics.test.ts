@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 
 import { env } from "@/config/env.config";
 import { defaultLocale } from "@/lib/i18n/locales";
+import { isRemote } from "~/e2e/lib/environment";
 import { expect, test } from "~/e2e/lib/test";
 
 interface PageView {
@@ -11,7 +12,7 @@ interface PageView {
 	url: unknown;
 }
 
-/** Commands stay in `window._paq`, because the test fixture serves an empty matomo script. */
+/** Commands stay in `window._paq`, because `e2e/lib/matomo-server.ts` serves an empty matomo script. */
 function getCommands(page: Page): Promise<Array<Array<unknown>>> {
 	return page.evaluate(() => {
 		return (window as { _paq?: Array<Array<unknown>> })._paq ?? [];
@@ -41,9 +42,7 @@ async function getPageViews(page: Page): Promise<Array<PageView>> {
 }
 
 test.describe("analytics service", () => {
-	test.skip(() => {
-		return env.PUBLIC_APP_MATOMO_BASE_URL == null || env.PUBLIC_APP_MATOMO_ID == null;
-	}, "Analytics service disabled.");
+	test.skip(isRemote, "Requires a build which uses `e2e/lib/matomo-server.ts`.");
 
 	test("should configure tracker without cookies", async ({ createIndexPage }) => {
 		const { indexPage } = await createIndexPage(defaultLocale);

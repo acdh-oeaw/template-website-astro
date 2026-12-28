@@ -73,19 +73,29 @@ pnpm run dev
 
 ## e2e tests
 
-generate a production build and run end-to-end tests with:
+run end-to-end tests in the same docker container as in ci, so screenshots match:
 
 ```bash
-pnpm run build
-pnpm run test:e2e
+pnpm run test:e2e:docker
 ```
 
-visual snapshot tests should be run in the template's devcontainer - or a comparable debian bookworm
-based linux environment -, and can be updated with:
+update changed and missing snapshots with:
 
 ```bash
 pnpm run test:e2e:update-snapshots
 ```
+
+both commands accept `playwright` options, e.g. `--project chromium`.
+
+to run tests without docker, install browsers with `pnpm run test:e2e:install`, start the email
+service with `pnpm run dev:services:email:up`, and run `pnpm run test:e2e`. visual tests may fail,
+because fonts differ between operating systems.
+
+tests create their own production build, which replaces the `dist` folder when not using docker. they
+use a [stand-in for the matomo server](../e2e/lib/matomo-server.ts), so page views are never sent to
+the real one. a server which is already running on port 3000 is reused, and must have been built with
+the settings in [`e2e/lib/environment.ts`](../e2e/lib/environment.ts). set `PORT` to use a different
+port.
 
 ## content processing pipeline
 
@@ -100,7 +110,8 @@ TODO
   deployment in the above namespace.
 - set the `PUBLIC_URL` github variable to the application's public url (e.g.
   "https://my-app.acdh-dev.oeaw.ac.at"), and set the `KUBE_INGRESS_BASE_DOMAIN` to the public url's
-  base domain (e.g. "acdh-dev.oeaw.ac.at"). `PUBLIC_URL` should match `PUBLIC_APP_BASE_URL`.
+  base domain (e.g. "acdh-dev.oeaw.ac.at"). `PUBLIC_URL` is required, and used as
+  `PUBLIC_APP_BASE_URL` in the deployment.
 - when deploying to a production domain (i.e. a domain not ending in "acdh-dev.oeaw.ac.at"), set
   `HELM_UPGRADE_EXTRA_ARGS` to
   `--set 'ingress.annotations.cert-manager\.io/cluster-issuer=acdh-prod'` for "acdh.oeaw.ac.at"
@@ -124,8 +135,9 @@ TODO
   [package registry](https://github.com/orgs/acdh-oeaw/packages/container/my-app/settings) is set to
   public.
 - the `PUBLIC_APP_BOTS` variable defaults to "disabled", which signals to web crawlers that the
-  website should not be indexed. when deploying to a production domain (i.e. a domain not ending in
-  "acdh-dev.oeaw.ac.at") this should be set to "enabled".
+  website should not be indexed, via a `noindex` meta tag on every page. crawlers are still allowed in
+  `robots.txt`, because they would not see the meta tag otherwise. when deploying to a production
+  domain (i.e. a domain not ending in "acdh-dev.oeaw.ac.at") this should be set to "enabled".
 
 if everything is set up correctly, every git push to the `main` branch will create a new deployment
 if the validation pipeline passes.
@@ -145,7 +157,7 @@ a working setup.
       [github variables](https://github.com/acdh-oeaw/template-website-astro/settings/variables/actions).
 - [ ] get a matomo id for the app, and set both `PUBLIC_APP_MATOMO_BASE_URL` and
       `PUBLIC_APP_MATOMO_ID`.
-- [ ] set `NEXT_PUBLIC_APP_BOTS` to "enabled".
+- [ ] set `PUBLIC_APP_BOTS` to "enabled".
 - [ ] ensure sitemap includes entries for dynamic pages.
 - [ ] optionally, create a google search console property, and provide the verification token as
       `PUBLIC_APP_GOOGLE_SITE_VERIFICATION`. once verfied, submit `sitemap.xml` in the search
