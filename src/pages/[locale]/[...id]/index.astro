@@ -58,13 +58,11 @@ const tableOfContents = page.tableOfContents;
 			<section class="richtext max-w-(--breakpoint-md)">
 				<h1>{title}</h1>
 				<div class="lead">{lead}</div>
-				{
-					image != null ? (
-						<div>
-							<Image alt="" class="rounded-sm" layout="constrained" loading="eager" src={image} />
-						</div>
-					) : null
-				}
+				{image != null ? (
+					<div>
+						<Image alt="" class="rounded-sm" layout="constrained" loading="eager" src={image} />
+					</div>
+				) : null}
 				<TableOfContents tableOfContents={tableOfContents} title={tr("tableOfContents")} />
 				<div>
 					<Content />

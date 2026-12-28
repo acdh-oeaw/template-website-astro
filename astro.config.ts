@@ -14,30 +14,51 @@ import { loadEnv } from "vite";
 import { defaultLocale } from "./src/lib/i18n/locales";
 import { localeToPrefix } from "./src/lib/i18n/routing";
 
-// eslint-disable-next-line no-restricted-syntax
+/* oxlint-disable no-restricted-properties */
 const env = loadEnv(process.env.NODE_ENV ?? "development", process.cwd(), "");
+
+/**
+ * Private variables are read from `process.env`, which astro does not populate from `.env` files.
+ * Public variables must not be added, because they would take precedence over changed `.env` files
+ * when the dev server restarts.
+ */
+for (const [key, value] of Object.entries(env)) {
+	if (!key.startsWith("PUBLIC_")) {
+		process.env[key] = value;
+	}
+}
+/* oxlint-enable no-restricted-properties */
 
 export default defineConfig({
 	adapter: node({
 		mode: "standalone",
 	}),
 	base: env.PUBLIC_APP_BASE_PATH,
-	experimental: {
-		fonts: [
-			{
-				provider: fontProviders.google(),
-				name: "Inter",
-				cssVariable: "--_font-body",
-				weights: ["100 900"],
-			},
-		],
-	},
+	fonts: [
+		{
+			provider: fontProviders.google(),
+			name: "Inter",
+			cssVariable: "--_font-body",
+			weights: ["100 900"],
+		},
+	],
 	integrations: [
 		icon({
 			iconDir: "./src/assets/icons",
 			/** @see https://www.astroicon.dev/reference/configuration/#include */
 			include: {
-				lucide: ["chevron-down", "globe", "laptop", "mail", "menu", "moon", "rss", "search", "sun", "x"],
+				lucide: [
+					"chevron-down",
+					"globe",
+					"laptop",
+					"mail",
+					"menu",
+					"moon",
+					"rss",
+					"search",
+					"sun",
+					"x",
+				],
 				simpleIcons: ["bluesky", "instagram", "linkedin", "mastodon", "twitter", "youtube"],
 			},
 			svgoOptions: {
@@ -59,7 +80,9 @@ export default defineConfig({
 		}),
 		sitemap({
 			filter(page) {
-				return page !== String(createUrl({ baseUrl: env.PUBLIC_APP_BASE_URL!, pathname: "/admin/" }));
+				return (
+					page !== String(createUrl({ baseUrl: env.PUBLIC_APP_BASE_URL!, pathname: "/admin/" }))
+				);
 			},
 			i18n: {
 				locales: localeToPrefix,
@@ -83,7 +106,18 @@ export default defineConfig({
 	},
 	site: env.PUBLIC_APP_BASE_URL!,
 	vite: {
-		plugins: [tailwindcss()],
+		plugins: [
+			tailwindcss(),
+			{
+				name: "public-env",
+				/** Runs again when `.env` files change, unlike the rest of this file. */
+				config(_config, { mode }) {
+					const publicEnv = loadEnv(mode, process.cwd(), "PUBLIC_");
+
+					return { define: { __PUBLIC_ENV__: JSON.stringify(publicEnv) } };
+				},
+			},
+		],
 		resolve: {
 			alias: {
 				"@content": path.resolve(".content/generated"),

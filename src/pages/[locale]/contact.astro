@@ -104,7 +104,8 @@ if (Astro.request.method === "POST") {
 							class="rounded-sm border border-stroke-strong px-4 py-1.5 focus-outline"
 							name="message"
 							required={true}
-							rows={5}></textarea>
+							rows={5}
+						></textarea>
 					</label>
 
 					<div>
@@ -119,11 +120,13 @@ if (Astro.request.method === "POST") {
 					<div
 						aria-atomic="true"
 						aria-live="polite"
-						class={status.kind === "error"
-							? "text-text-negative"
-							: status.kind === "success"
-								? "text-text-positive"
-								: undefined}
+						class={
+							status.kind === "error"
+								? "text-text-negative"
+								: status.kind === "success"
+									? "text-text-positive"
+									: undefined
+						}
 						role="status"
 					>
 						{status.kind !== "initial" ? status.message : null}

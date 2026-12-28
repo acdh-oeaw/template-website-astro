@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* oxlint-disable typescript/no-unsafe-assignment */
 
 import Embed from "@/components/content/embed.astro";
 import Figure from "@/components/content/figure.astro";

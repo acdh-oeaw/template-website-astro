@@ -1,29 +1,112 @@
-import { createUrl } from "@acdh-oeaw/lib";
+import type { Page } from "@playwright/test";
 
 import { env } from "@/config/env.config";
 import { defaultLocale } from "@/lib/i18n/locales";
 import { expect, test } from "~/e2e/lib/test";
 
+interface PageView {
+	locale: unknown;
+	referrer: unknown;
+	title: unknown;
+	url: unknown;
+}
+
+/** Commands stay in `window._paq`, because the test fixture serves an empty matomo script. */
+function getCommands(page: Page): Promise<Array<Array<unknown>>> {
+	return page.evaluate(() => {
+		return (window as { _paq?: Array<Array<unknown>> })._paq ?? [];
+	});
+}
+
+async function getPageViews(page: Page): Promise<Array<PageView>> {
+	const pageViews: Array<PageView> = [];
+	let current: PageView = { locale: null, referrer: null, title: null, url: null };
+
+	for (const [name, ...args] of await getCommands(page)) {
+		if (name === "setCustomVariable") {
+			current.locale = args[2];
+		} else if (name === "setReferrerUrl") {
+			current.referrer = args[0];
+		} else if (name === "setDocumentTitle") {
+			current.title = args[0];
+		} else if (name === "setCustomUrl") {
+			current.url = args[0];
+		} else if (name === "trackPageView") {
+			pageViews.push(current);
+			current = { locale: null, referrer: null, title: null, url: null };
+		}
+	}
+
+	return pageViews;
+}
+
 test.describe("analytics service", () => {
-	// eslint-disable-next-line playwright/no-skipped-test
 	test.skip(() => {
 		return env.PUBLIC_APP_MATOMO_BASE_URL == null || env.PUBLIC_APP_MATOMO_ID == null;
 	}, "Analytics service disabled.");
 
-	const baseUrl = String(createUrl({ baseUrl: env.PUBLIC_APP_MATOMO_BASE_URL!, pathname: "/matomo.php?**" }));
+	test("should configure tracker without cookies", async ({ createIndexPage }) => {
+		const { indexPage } = await createIndexPage(defaultLocale);
+		const { page } = indexPage;
+		await indexPage.goto();
 
-	test("should track page views", async ({ createIndexPage }) => {
+		const commands = await getCommands(page);
+		expect(commands).toContainEqual(["disableCookies"]);
+		expect(commands).toContainEqual([
+			"setTrackerUrl",
+			`${env.PUBLIC_APP_MATOMO_BASE_URL!}matomo.php`,
+		]);
+		expect(commands).toContainEqual(["setSiteId", String(env.PUBLIC_APP_MATOMO_ID)]);
+	});
+
+	test("should track links on element which persists client-side navigation", async ({
+		createIndexPage,
+	}) => {
+		const { indexPage } = await createIndexPage(defaultLocale);
+		const { page } = indexPage;
+		await indexPage.goto();
+
+		const targets = await page.evaluate(() => {
+			const commands = (window as { _paq?: Array<Array<unknown>> })._paq ?? [];
+			return commands
+				.filter(([name]) => {
+					return name === "addListener" || name === "enableLinkTracking";
+				})
+				.map(([name, element]) => {
+					return [name, element === document.documentElement];
+				});
+		});
+		expect(targets).toStrictEqual([["addListener", true]]);
+	});
+
+	test("should track page views", async ({ baseURL, createIndexPage }) => {
 		const { indexPage, i18n } = await createIndexPage(defaultLocale);
 		const { page } = indexPage;
 
-		const initialResponsePromise = page.waitForResponse(baseUrl);
-		await indexPage.goto();
-		const initialResponse = await initialResponsePromise;
-		expect(initialResponse.status()).toBe(204);
+		await page.goto(`${indexPage.url}?q=test#main-content`);
+		const indexUrl = String(new URL(`${indexPage.url}?q=test`, baseURL));
+		const indexTitle = await page.title();
 
-		const responsePromise = page.waitForResponse(baseUrl);
-		await page.getByRole("link", { name: i18n.t("DefaultFooter.navigation.items.imprint") }).click();
-		const response = await responsePromise;
-		expect(response.status()).toBe(204);
+		await expect
+			.poll(() => {
+				return getPageViews(page);
+			})
+			.toStrictEqual([{ locale: "en-GB", referrer: null, title: indexTitle, url: indexUrl }]);
+
+		await page
+			.getByRole("link", { name: i18n.t("DefaultFooter.navigation.items.imprint") })
+			.click();
+		await expect(page).toHaveURL(/\/en\/imprint/);
+		await expect(page).not.toHaveTitle(indexTitle);
+		const imprintUrl = page.url();
+		const imprintTitle = await page.title();
+
+		await expect
+			.poll(async () => {
+				return (await getPageViews(page)).slice(1);
+			})
+			.toStrictEqual([
+				{ locale: "en-GB", referrer: indexUrl, title: imprintTitle, url: imprintUrl },
+			]);
 	});
 });

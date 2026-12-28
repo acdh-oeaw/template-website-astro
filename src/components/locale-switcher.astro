@@ -17,53 +17,51 @@ const currentPathname = getUnprefixedPathname(Astro.url.pathname);
 ---
 
 <div class="flex items-center text-sm">
-	{
-		locales.map((locale, index) => {
-			const language = getIntlLanguage(locale);
+	{locales.map((locale, index) => {
+		const language = getIntlLanguage(locale);
 
-			const isCurrent = locale === currentLocale;
+		const isCurrent = locale === currentLocale;
 
-			const separator =
-				index !== 0 ? (
-					<span aria-hidden={true} class="cursor-default text-text-weak">
-						|
-					</span>
-				) : null;
+		const separator =
+			index !== 0 ? (
+				<span aria-hidden={true} class="cursor-default text-text-weak">
+					|
+				</span>
+			) : null;
 
-			if (isCurrent) {
-				return (
-					<Fragment>
-						{separator}
-
-						<span class="cursor-default p-2 font-medium text-text-weak underline underline-offset-4">
-							<span aria-hidden={true}>{language.toUpperCase()}</span>
-							<span class="sr-only">
-								{t("current-locale", { locale: labels[currentLocale].of(language)! })}
-							</span>
-						</span>
-					</Fragment>
-				);
-			}
-
+		if (isCurrent) {
 			return (
 				<Fragment>
 					{separator}
 
-					<Link
-						class="touch-target rounded-xs p-2 text-text-weak focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4"
-						href={currentPathname}
-						hreflang={locale}
-						locale={locale}
-						reload={true}
-					>
+					<span class="cursor-default p-2 font-medium text-text-weak underline underline-offset-4">
 						<span aria-hidden={true}>{language.toUpperCase()}</span>
 						<span class="sr-only">
-							{t("switch-locale-to", { locale: labels[currentLocale].of(language)! })}
-							<span lang={locale}> ({labels[locale].of(language)})</span>
+							{t("current-locale", { locale: labels[currentLocale].of(language)! })}
 						</span>
-					</Link>
+					</span>
 				</Fragment>
 			);
-		})
-	}
+		}
+
+		return (
+			<Fragment>
+				{separator}
+
+				<Link
+					class="touch-target rounded-xs p-2 text-text-weak focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4"
+					href={currentPathname}
+					hreflang={locale}
+					locale={locale}
+					reload={true}
+				>
+					<span aria-hidden={true}>{language.toUpperCase()}</span>
+					<span class="sr-only">
+						{t("switch-locale-to", { locale: labels[currentLocale].of(language)! })}
+						<span lang={locale}> ({labels[locale].of(language)})</span>
+					</span>
+				</Link>
+			</Fragment>
+		);
+	})}
 </div>

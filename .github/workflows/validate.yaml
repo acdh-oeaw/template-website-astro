@@ -36,14 +36,8 @@ jobs:
     name: Validate
     needs: [changes]
     if: ${{ needs.changes.outputs.src == 'true' }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
-
-    strategy:
-      fail-fast: true
-      matrix:
-        node-version: [24.x]
-        os: [ubuntu-24.04]
 
     env:
       EMAIL_ADDRESS: "acdh@example.org"
@@ -62,21 +56,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-
-      - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v6
+      - name: Install pnpm and node.js
+        uses: pnpm/setup@v3
         with:
-          node-version: ${{ matrix.node-version }}
-          cache: "pnpm"
+          runtime: node@26.x
+          cache: true
+          install: false
 
       - name: Cache astro build artefacts
         uses: actions/cache@v5
         with:
           path: node_modules/.astro/
-          key: ${{ runner.os }}-astro-${{ matrix.node-version }}-${{ github.run_id }}
-          restore-keys: ${{ runner.os }}-astro-${{ matrix.node-version }}
+          key: ${{ runner.os }}-astro-26.x-${{ github.run_id }}
+          restore-keys: ${{ runner.os }}-astro-26.x
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -103,7 +95,7 @@ jobs:
         id: cache-playwright-browsers
         with:
           path: "~/.cache/ms-playwright"
-          key: "${{ matrix.os }}-playwright-browsers-${{ env.PLAYWRIGHT_VERSION }}"
+          key: "${{ runner.os }}-playwright-browsers-${{ env.PLAYWRIGHT_VERSION }}"
 
       - name: Install playwright browsers
         if: steps.cache-playwright-browsers.outputs.cache-hit != 'true'

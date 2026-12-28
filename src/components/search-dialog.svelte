@@ -12,7 +12,6 @@
 		children?: Snippet;
 	}
 
-	// eslint-disable-next-line svelte/no-unused-props
 	const { closeLabel, label, search, x }: Props = $props();
 
 	let dialogElement = $state<HTMLDialogElement | null>(null);
@@ -25,19 +24,15 @@
 		}
 
 		const onIdle =
-			// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
 			window.requestIdleCallback ||
 			((callback) => {
 				return setTimeout(callback, 1);
 			});
 
-		// eslint-disable-next-line @typescript-eslint/no-misused-promises
 		return onIdle(async () => {
 			// @ts-expect-error — Missing types for `@pagefind/default-ui` package.
-			// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
 			const { PagefindUI } = await import("@pagefind/default-ui");
 
-			// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call
 			const ui = new PagefindUI({
 				element: pagefindElement,
 				baseUrl: import.meta.env.BASE_URL,
@@ -47,7 +42,6 @@
 			});
 
 			return () => {
-				// eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
 				ui.destroy();
 			};
 		});

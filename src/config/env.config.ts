@@ -1,31 +1,51 @@
-/* eslint-disable no-restricted-syntax */
+/* oxlint-disable no-restricted-properties */
 
-import { addTrailingSlash, err, isErr, ok, removeTrailingSlash } from "@acdh-oeaw/lib";
+import { addTrailingSlash, removeTrailingSlash } from "@acdh-oeaw/lib";
 import { createEnv, ValidationError } from "@acdh-oeaw/validate-env/astro";
 import * as v from "valibot";
 
-const environment =
-	// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-	import.meta.env === undefined
-		? process.env
-		: import.meta.env.SSR
-			? Object.assign({}, process.env, import.meta.env)
-			: import.meta.env;
+/**
+ * Public variables are inlined at build time by `astro.config.ts`, and private variables are read from
+ * `process.env` at runtime.
+ *
+ * Do not use the env object which `vite` provides on `import.meta` in this file: `astro` inlines the
+ * values of private variables as well, and even mentioning it in a comment is enough to trigger that.
+ */
+function getEnvironment(): Record<string, unknown> {
+	/** Scripts and e2e tests don't run in `vite`, so public variables are not inlined. */
+	const publicEnv = typeof __PUBLIC_ENV__ === "undefined" ? {} : __PUBLIC_ENV__;
+	const isServer = typeof document === "undefined";
 
-const result = createEnv({
+	return isServer ? { ...process.env, ...publicEnv } : { ...publicEnv };
+}
+
+const environment = getEnvironment();
+
+function validate<TSchema extends v.GenericSchema>(
+	schema: TSchema,
+	environment: unknown,
+): v.InferOutput<TSchema> {
+	const result = v.safeParse(schema, environment);
+
+	if (!result.success) {
+		const error = new ValidationError(
+			`Invalid or missing environment variables.\n${v.summarize(result.issues)}`,
+		);
+		delete error.stack;
+		throw error;
+	}
+
+	return result.output;
+}
+
+export const env = createEnv({
 	schemas: {
 		system(environment) {
 			const schema = v.object({
 				NODE_ENV: v.optional(v.picklist(["development", "production", "test"]), "production"),
 			});
 
-			const result = v.safeParse(schema, environment);
-
-			if (!result.success) {
-				return err(new ValidationError(`Invalid or missing environment variables.\n${v.summarize(result.issues)}`));
-			}
-
-			return ok(result.output);
+			return validate(schema, environment);
 		},
 		private(environment) {
 			const schema = v.object({
@@ -33,7 +53,13 @@ const result = createEnv({
 				EMAIL_ADDRESS: v.pipe(v.string(), v.email()),
 				EMAIL_SERVICE_API_BASE_URL: v.optional(v.pipe(v.string(), v.url())),
 				EMAIL_SMTP_PASSWORD: v.optional(v.pipe(v.string(), v.nonEmpty())),
-				EMAIL_SMTP_PORT: v.pipe(v.string(), v.transform(Number), v.number(), v.integer(), v.minValue(1)),
+				EMAIL_SMTP_PORT: v.pipe(
+					v.string(),
+					v.transform(Number),
+					v.number(),
+					v.integer(),
+					v.minValue(1),
+				),
 				EMAIL_SMTP_SERVER: v.pipe(v.string(), v.nonEmpty()),
 				EMAIL_SMTP_USERNAME: v.optional(v.pipe(v.string(), v.nonEmpty())),
 				KEYSTATIC_GITHUB_CLIENT_ID: v.optional(v.pipe(v.string(), v.nonEmpty())),
@@ -41,13 +67,7 @@ const result = createEnv({
 				KEYSTATIC_SECRET: v.optional(v.pipe(v.string(), v.nonEmpty())),
 			});
 
-			const result = v.safeParse(schema, environment);
-
-			if (!result.success) {
-				return err(new ValidationError(`Invalid or missing environment variables.\n${v.summarize(result.issues)}`));
-			}
-
-			return ok(result.output);
+			return validate(schema, environment);
 		},
 		public(environment) {
 			const schema = v.object({
@@ -55,35 +75,40 @@ const result = createEnv({
 				PUBLIC_APP_BASE_URL: v.pipe(v.string(), v.url(), v.transform(removeTrailingSlash)),
 				PUBLIC_APP_BOTS: v.optional(v.picklist(["disabled", "enabled"]), "disabled"),
 				PUBLIC_APP_GOOGLE_SITE_VERIFICATION: v.optional(v.pipe(v.string(), v.nonEmpty())),
-				PUBLIC_APP_IMPRINT_CUSTOM_CONFIG: v.optional(v.picklist(["disabled", "enabled"]), "enabled"),
-				PUBLIC_APP_IMPRINT_SERVICE_BASE_URL: v.pipe(v.string(), v.url(), v.transform(removeTrailingSlash)),
-				PUBLIC_APP_MATOMO_BASE_URL: v.optional(v.pipe(v.string(), v.url(), v.transform(addTrailingSlash))),
+				PUBLIC_APP_IMPRINT_CUSTOM_CONFIG: v.optional(
+					v.picklist(["disabled", "enabled"]),
+					"enabled",
+				),
+				PUBLIC_APP_IMPRINT_SERVICE_BASE_URL: v.pipe(
+					v.string(),
+					v.url(),
+					v.transform(removeTrailingSlash),
+				),
+				PUBLIC_APP_MATOMO_BASE_URL: v.optional(
+					v.pipe(v.string(), v.url(), v.transform(addTrailingSlash)),
+				),
 				PUBLIC_APP_MATOMO_ID: v.optional(
 					v.pipe(v.string(), v.transform(Number), v.number(), v.integer(), v.minValue(1)),
 				),
-				PUBLIC_APP_SERVICE_ID: v.pipe(v.string(), v.transform(Number), v.number(), v.integer(), v.minValue(1)),
+				PUBLIC_APP_SERVICE_ID: v.pipe(
+					v.string(),
+					v.transform(Number),
+					v.number(),
+					v.integer(),
+					v.minValue(1),
+				),
 				PUBLIC_KEYSTATIC_GITHUB_APP_SLUG: v.optional(v.pipe(v.string(), v.nonEmpty())),
 				PUBLIC_KEYSTATIC_GITHUB_REPO_NAME: v.optional(v.pipe(v.string(), v.nonEmpty())),
 				PUBLIC_KEYSTATIC_GITHUB_REPO_OWNER: v.optional(v.pipe(v.string(), v.nonEmpty())),
 				PUBLIC_KEYSTATIC_MODE: v.optional(v.picklist(["github", "local"]), "local"),
 			});
 
-			const result = v.safeParse(schema, environment);
-
-			if (!result.success) {
-				return err(new ValidationError(`Invalid or missing environment variables.\n${v.summarize(result.issues)}`));
-			}
-
-			return ok(result.output);
+			return validate(schema, environment);
 		},
 	},
 	environment,
-	validation: v.parse(v.optional(v.picklist(["disabled", "enabled", "public"]), "enabled"), environment.ENV_VALIDATION),
+	validation: v.parse(
+		v.optional(v.picklist(["disabled", "enabled", "public"]), "enabled"),
+		environment.ENV_VALIDATION,
+	),
 });
-
-if (isErr(result)) {
-	delete result.error.stack;
-	throw result.error;
-}
-
-export const env = result.value;
