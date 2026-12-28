@@ -7,7 +7,6 @@ import Logo from "@/components/logo.astro";
 import type { SocialMediaKind } from "@/lib/content/options";
 import { getMetadata } from "@/lib/i18n/get-metadata";
 import { getTranslations } from "@/lib/i18n/get-translations";
-import { createHref } from "@/lib/navigation/create-href";
 import type { NavigationLink } from "@/lib/navigation/navigation";
 
 const { locale } = Astro.locals;
@@ -17,17 +16,17 @@ const meta = await getMetadata(locale);
 const links = {
 	home: {
 		type: "link",
-		href: createHref({ pathname: "/" }),
+		href: "/",
 		label: t("navigation.items.home"),
 	},
 	contact: {
 		type: "link",
-		href: createHref({ pathname: "/contact" }),
+		href: "/contact",
 		label: t("navigation.items.contact"),
 	},
 	imprint: {
 		type: "link",
-		href: createHref({ pathname: "/imprint" }),
+		href: "/imprint",
 		label: t("navigation.items.imprint"),
 	},
 } satisfies Record<string, NavigationLink | { type: "text"; label: string }>;

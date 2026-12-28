@@ -1,10 +1,9 @@
 ---
-import { addTrailingSlash, removeTrailingSlash } from "@acdh-oeaw/lib";
+import { removeTrailingSlash } from "@acdh-oeaw/lib";
 import type { HTMLAttributes } from "astro/types";
 
 import type { IntlLocale } from "@/lib/i18n/locales";
-import { localeToPrefix } from "@/lib/i18n/routing";
-import { withBasePath } from "@/lib/navigation/with-base-path";
+import { createHref } from "@/lib/navigation/create-href";
 
 interface Props extends HTMLAttributes<"a"> {
 	locale?: IntlLocale;
@@ -15,22 +14,8 @@ const { locale: currentLocale } = Astro.locals;
 
 const { download, href, locale = currentLocale, reload, ...rest } = Astro.props;
 
-function getPrefixedHref(href: string) {
-	const prefix = `/${localeToPrefix[locale]}`;
-
-	if (href.split("/").at(-1)?.includes(".")) {
-		return withBasePath(prefix + href);
-	}
-
-	return withBasePath(addTrailingSlash(prefix + href));
-}
-
-const prefixedHref =
-	download != null
-		? href
-		: typeof href === "string" && href.startsWith("/")
-			? getPrefixedHref(href)
-			: href;
+/** Internal links are written without locale prefix and base path. */
+const prefixedHref = download == null && typeof href === "string" ? createHref(href, locale) : href;
 
 const prefixedUrl = new URL(prefixedHref ?? "", Astro.url.origin);
 

@@ -1,29 +1,8 @@
-import {
-	createUrl,
-	type CreateUrlParams,
-	createUrlSearchParams,
-	type CreateUrlSearchParamsParams,
-} from "@acdh-oeaw/lib";
-
 import { env } from "@/config/env.config";
+import type { IntlLocale } from "@/lib/i18n/locales";
+import { createHref } from "@/lib/navigation/create-href";
 
-export interface CreateFullUrlParams extends Omit<CreateUrlParams, "baseUrl" | "searchParams"> {
-	baseUrl?: CreateUrlParams["baseUrl"];
-	searchParams?: CreateUrlSearchParamsParams;
-}
-
-export function createFullUrl(params: CreateFullUrlParams): URL {
-	const { baseUrl = env.PUBLIC_APP_BASE_URL, pathname, searchParams, hash } = params;
-
-	return createUrl({
-		baseUrl,
-		pathname,
-		searchParams:
-			searchParams != null
-				? searchParams instanceof URLSearchParams
-					? searchParams
-					: createUrlSearchParams(searchParams)
-				: undefined,
-		hash,
-	});
+/** Same as `createHref`, but returns an absolute url, for example for metadata. */
+export function createFullUrl(href: string, locale?: IntlLocale): URL {
+	return new URL(createHref(href, locale), env.PUBLIC_APP_BASE_URL);
 }

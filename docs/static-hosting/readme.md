@@ -25,11 +25,10 @@ a static website has these limitations:
   ```astro
   ---
   import { defaultLocale } from "@/lib/i18n/locales";
-  import { localeToPrefix } from "@/lib/i18n/routing";
-  import { withBasePath } from "@/lib/navigation/with-base-path";
+  import { createHref } from "@/lib/navigation/create-href";
 
   // oxlint-disable-next-line unicorn/prefer-module
-  return Astro.redirect(withBasePath(`/${localeToPrefix[defaultLocale]}`), 307);
+  return Astro.redirect(createHref("/", defaultLocale), 307);
   ---
   ```
 
