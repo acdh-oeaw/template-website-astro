@@ -5,13 +5,17 @@
 # using alpine base image to avoid `sharp` memory leaks.
 # @see https://sharp.pixelplumbing.com/install#linux-memory-allocator
 
-# base
-FROM node:26-alpine AS base
+# exact versions, resolved from the `devEngines` ranges in `package.json`.
+ARG NODE_VERSION
+ARG PNPM_VERSION
 
-# node.js no longer bundles `corepack`, so install the version pinned in `devEngines.packageManager`.
-COPY package.json /tmp/package.json
-RUN npm install --global "pnpm@$(node -p "require('/tmp/package.json').devEngines.packageManager.version")" \
-	&& rm /tmp/package.json
+# base
+FROM node:${NODE_VERSION:?required}-alpine AS base
+
+ARG PNPM_VERSION
+
+# node.js no longer bundles `corepack`.
+RUN npm install --global "pnpm@${PNPM_VERSION:?required}"
 
 RUN mkdir /app && chown -R node:node /app
 WORKDIR /app
@@ -22,6 +26,9 @@ COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 # COPY --chown=node:node ./patches ./patches
 
 ENV CI=true
+
+# node.js is provided by the base image.
+ENV PNPM_CONFIG_RUNTIME=false
 
 RUN pnpm fetch --prod
 RUN pnpm install --frozen-lockfile --ignore-scripts --offline --prod
@@ -68,7 +75,7 @@ RUN --mount=type=secret,id=KEYSTATIC_GITHUB_CLIENT_ID,uid=1000 \
 		pnpm run build
 
 # serve
-FROM node:26-alpine AS serve
+FROM node:${NODE_VERSION}-alpine AS serve
 
 RUN mkdir /app && chown -R node:node /app
 WORKDIR /app

@@ -2,7 +2,8 @@
 	"css.validate": false,
 	"debug.toolBarLocation": "docked",
 	"editor.codeActionsOnSave": {
-		"source.fixAll": "explicit"
+		"source.fixAll.oxc": "explicit",
+		"source.fixAll.stylelint": "explicit"
 	},
 	"editor.defaultFormatter": "oxc.oxc-vscode",
 	"editor.detectIndentation": false,
@@ -36,6 +37,11 @@
 	"i18n-ally.tabStyle": "tab",
 	"less.validate": false,
 	"mdx.server.enable": true,
+	"oxc.enable.oxfmt": true,
+	"oxc.enable.oxlint": true,
+	"oxc.requireConfig": true,
+	"oxc.typeAware": true,
+	"oxc.unusedDisableDirectives": "deny",
 	"scss.validate": false,
 	"search.exclude": {
 		".astro/**": true,

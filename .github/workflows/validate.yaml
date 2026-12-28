@@ -19,7 +19,7 @@ permissions:
 jobs:
   changes:
     name: Check changed files
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       pull-requests: read
@@ -29,9 +29,9 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
-      - uses: dorny/paths-filter@v3
+      - uses: dorny/paths-filter@v4
         id: filter
         with:
           filters: |
@@ -42,7 +42,7 @@ jobs:
     name: Validate
     needs: [changes]
     if: ${{ needs.changes.outputs.src == 'true' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 60
 
     env:
@@ -57,24 +57,23 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Install pnpm and node.js
         uses: pnpm/setup@v3
         with:
-          runtime: node@26.x
           cache: true
           install: false
 
       - name: Cache astro build artefacts
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: node_modules/.astro/
           key: ${{ runner.os }}-astro-26.x-${{ github.run_id }}
           restore-keys: ${{ runner.os }}-astro-26.x
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --no-runtime
 
       - name: Format
         run: pnpm run format:check
@@ -91,7 +90,7 @@ jobs:
       - name: Run e2e tests
         run: pnpm run test:e2e:docker
 
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: playwright-report

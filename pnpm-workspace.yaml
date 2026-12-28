@@ -5,7 +5,12 @@ allowBuilds:
   lefthook: false
   sharp: true
 
+autoDedupe: true
+
 engineStrict: true
+
+lockfile:
+  includeResolutionSettings: true
 
 minimumReleaseAge: 1440
 
