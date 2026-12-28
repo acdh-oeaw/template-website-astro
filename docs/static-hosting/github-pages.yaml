@@ -1,0 +1,68 @@
+name: Build and deploy
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}-build-deploy"
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-26.04
+
+    env:
+      # remove the base path, and adjust the base url, when using a custom domain.
+      PUBLIC_APP_BASE_PATH: "/${{ github.event.repository.name }}"
+      PUBLIC_APP_BASE_URL: "https://${{ github.repository_owner }}.github.io"
+      PUBLIC_APP_BOTS: "${{ vars.PUBLIC_APP_BOTS }}"
+      PUBLIC_APP_GOOGLE_SITE_VERIFICATION: "${{ vars.PUBLIC_APP_GOOGLE_SITE_VERIFICATION }}"
+      PUBLIC_APP_IMPRINT_CUSTOM_CONFIG: "${{ vars.PUBLIC_APP_IMPRINT_CUSTOM_CONFIG }}"
+      PUBLIC_APP_IMPRINT_SERVICE_BASE_URL: "${{ vars.PUBLIC_APP_IMPRINT_SERVICE_BASE_URL }}"
+      PUBLIC_APP_MATOMO_BASE_URL: "${{ vars.PUBLIC_APP_MATOMO_BASE_URL }}"
+      PUBLIC_APP_MATOMO_ID: "${{ vars.PUBLIC_APP_MATOMO_ID }}"
+      PUBLIC_APP_SERVICE_ID: "${{ vars.SERVICE_ID }}"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install pnpm and node.js
+        uses: pnpm/setup@v3
+        with:
+          cache: true
+          install: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --no-runtime
+
+      - name: Build app
+        run: pnpm run build
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./dist
+
+  deploy:
+    name: Deploy
+    needs: [build]
+    runs-on: ubuntu-26.04
+
+    permissions:
+      id-token: write
+      pages: write
+
+    environment:
+      name: github-pages
+      url: "${{ steps.deployment.outputs.page_url }}"
+
+    steps:
+      - name: Deploy to github pages
+        id: deployment
+        uses: actions/deploy-pages@v5

@@ -15,15 +15,15 @@ to the local filesystem).
 
 see [docs/contributing.md](./docs/contributing.md).
 
-## template variants
+## how to use this template
 
-- [`variant/static`](https://github.com/acdh-oeaw/template-website-astro/tree/variant/static)
-  branch: removes keystatic cms, contact form, and email service, serves site with caddy
-- [`variant/github-pages`](https://github.com/acdh-oeaw/template-website-astro/tree/variant/github-pages)
-  branch: generates a static build and deploys to github pages. requires enabling "github pages" in
-  the [repository settings](https://github.com/acdh-oeaw/template-website-astro/settings/pages)
-  (choose "github actions" as source, and "main" as branch).
-- [`variant/without-rss`](https://github.com/acdh-oeaw/template-website-astro/tree/variant/without-rss)
-  branch: removes rss feed.
-- [`variant/without-site-search`](https://github.com/acdh-oeaw/template-website-astro/tree/variant/without-site-search)
-  branch: removes site search with `pagefind`.
+create a new repository from this template, and ask an agent to set it up, which follows the
+[`template-setup` skill](./.claude/skills/template-setup/SKILL.md), or follow the steps there by hand.
+
+features which not every website needs, like the contact form, the cms, the rss feed, or site search,
+are listed in [`config/features.ts`](./config/features.ts), with the files, dependencies and
+environment variables they use. to remove one, use the
+[`remove-feature` skill](./.claude/skills/remove-feature/SKILL.md).
+
+the template is deployed as a node.js server. to host a fully static website with caddy or github
+pages instead, see [docs/static-hosting/readme.md](./docs/static-hosting/readme.md).
