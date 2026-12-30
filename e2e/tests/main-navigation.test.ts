@@ -50,6 +50,12 @@ test.describe("main navigation", () => {
 
 			const menuButton = indexPage.page.getByRole("navigation").getByRole("button");
 
+			/** Clicks have no effect before the menu button is hydrated. */
+			const menuButtonIsland = indexPage.page.locator("astro-island[ssr]", {
+				has: page.getByRole("button", { name: i18n.t("DefaultHeader.navigation.menu.open") }),
+			});
+			await expect(menuButtonIsland).toHaveCount(0);
+
 			await expect(menuButton).toHaveAttribute("aria-expanded", "false");
 			await menuButton.click();
 			await expect(menuButton).toHaveAttribute("aria-expanded", "true");
