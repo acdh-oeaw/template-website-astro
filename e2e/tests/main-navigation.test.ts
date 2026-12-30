@@ -48,7 +48,11 @@ test.describe("main navigation", () => {
 			const { indexPage, i18n } = await createIndexPage(defaultLocale);
 			await indexPage.goto();
 
-			await indexPage.page.getByRole("navigation").getByRole("button").click();
+			const menuButton = indexPage.page.getByRole("navigation").getByRole("button");
+
+			await expect(menuButton).toHaveAttribute("aria-expanded", "false");
+			await menuButton.click();
+			await expect(menuButton).toHaveAttribute("aria-expanded", "true");
 
 			/**
 			 * Check that mobile nav menu is open.
