@@ -45,6 +45,7 @@ const navigation = await client.singletons.navigation.get();
 								<li>
 									<Link
 										class="inline-flex rounded-xs p-2 font-medium text-text-weak focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4"
+										download={item.download}
 										href={item.href}
 									>
 										{item.label}
@@ -76,6 +77,7 @@ const navigation = await client.singletons.navigation.get();
 														return (
 															<Link
 																class="flex rounded-xs p-2 font-medium text-text-weak focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4"
+																download={item.download}
 																href={item.href}
 															>
 																{item.label}
@@ -131,6 +133,7 @@ const navigation = await client.singletons.navigation.get();
 							<li>
 								<Link
 									class="flex rounded-xs p-2 font-medium text-text-weak focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4"
+									download={item.download}
 									href={item.href}
 								>
 									{item.label}
@@ -159,6 +162,7 @@ const navigation = await client.singletons.navigation.get();
 														<li>
 															<Link
 																class="flex rounded-xs p-2 font-medium text-text-weak focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4"
+																download={item.download}
 																href={item.href}
 															>
 																{item.label}
