@@ -22,7 +22,7 @@ cp .env.local.example .env.local
 
 | environment variable                | required | default    | description                    |
 | ----------------------------------- | -------- | ---------- | ------------------------------ |
-| EMAIL_ADDRESS                       | true     |            | contact email address          |
+| EMAIL_ADDRESS                       | true     |            | contact form recipient, sender |
 | EMAIL_SERVICE_API_BASE_URL          | false    |            | development email service api  |
 | EMAIL_SMTP_PASSWORD                 | false    |            |                                |
 | EMAIL_SMTP_PORT                     | true     |            | email server port              |
@@ -33,8 +33,9 @@ cp .env.local.example .env.local
 | KEYSTATIC_SECRET                    | false    |            |                                |
 | PUBLIC_APP_BASE_PATH                | false    | "/"        | optional base path             |
 | PUBLIC_APP_BASE_URL                 | true     |            | deployment base url            |
-| PUBLIC_APP_BOTS                     | true     | "disabled" | indexing by web crawlers       |
+| PUBLIC_APP_BOTS                     | false    | "disabled" | indexing by web crawlers       |
 | PUBLIC_APP_GOOGLE_SITE_VERIFICATION | false    |            | google search console property |
+| PUBLIC_APP_IMPRINT_CUSTOM_CONFIG    | false    | "enabled"  | use imprint text from redmine  |
 | PUBLIC_APP_IMPRINT_SERVICE_BASE_URL | true     |            | acdh imprint service base url  |
 | PUBLIC_APP_MATOMO_BASE_URL          | false    |            | acdh matomo analytics base url |
 | PUBLIC_APP_MATOMO_ID                | false    |            | acdh matomo analytics id       |
@@ -48,9 +49,9 @@ in "local" mode, the keystatic cms (`/admin`, `/keystatic`, `/api/keystatic`) is
 the development server, because the local-mode api is unauthenticated and writes directly to the
 file system. production builds only serve these routes when "github" mode is configured.
 
-environment variables are validated in [`config/env.config.ts`](./config/env.config.ts). when adding
-new environment variables, don't forget to add them to [`.env.local.example`](./.env.local.example)
-and [`config/env.config.ts`](./config/env.config.ts) as well.
+environment variables are validated in [`src/config/env.config.ts`](../src/config/env.config.ts). when adding
+new environment variables, don't forget to add them to [`.env.local.example`](../.env.local.example)
+and [`src/config/env.config.ts`](../src/config/env.config.ts) as well.
 
 ## development
 
@@ -103,14 +104,31 @@ port.
 
 ## content processing pipeline
 
-TODO
+content is stored as `json` and `mdx` files in `content/<language>/`, and images and downloads in
+`public/assets/content/`. these can be edited in the cms, or by hand.
+
+- the [keystatic config](../src/lib/content/keystatic/config.ts) defines the schema for all
+  collections and singletons. it is used by the cms, and to validate content when it is read.
+- `pnpm run content:build` transforms content, for example compiles `mdx` to javascript, and writes the
+  result to `.content/generated/`. how each collection is transformed is defined in
+  [`src/lib/content/collections/`](../src/lib/content/collections/) and
+  [`src/lib/content/singletons/`](../src/lib/content/singletons/). `pnpm run dev` does this whenever
+  content changes.
+- pages read the generated content with [`createClient`](../src/lib/content/create-client.ts).
+
+metadata, like the title of the website, is an exception: it is not transformed, but imported directly
+in [`src/lib/i18n/messages.ts`](../src/lib/i18n/messages.ts).
+
+to add a collection, add its schema to the keystatic config, its transformation to
+[`src/lib/content/config.ts`](../src/lib/content/config.ts), and a client to
+[`src/lib/content/client/`](../src/lib/content/client/).
 
 ## deployment
 
 - ask a sysadmin to create a new acdh kubernetes project.
 - create a new namespace in that project via [rancher](https://rancher.acdh-dev.oeaw.ac.at), and set
   the `KUBE_NAMESPACE` github variable to that namespace.
-- adjust the [`app_name`](./.github/workflows/build-deploy.yml#L36), which will be the name of the
+- adjust the [`app_name`](../.github/workflows/build-deploy.yaml), which will be the name of the
   deployment in the above namespace.
 - set the `PUBLIC_URL` github variable to the application's public url (e.g.
   "https://my-app.acdh-dev.oeaw.ac.at"), and set the `KUBE_INGRESS_BASE_DOMAIN` to the public url's
@@ -125,12 +143,12 @@ TODO
   issue tracker, and set the `SERVICE_ID` github variable to the issue number. this should match the
   `PUBLIC_APP_SERVICE_ID` variable in your `.env.local` file.
 - ensure required build args (prefixed with `PUBLIC_`) are referenced in both the
-  [`Dockerfile`](./Dockerfile), as well as the [validation](./.github/workflows/validate.yml) and
-  [deployment](./.github/workflows/build-deploy.yml) pipelines, and set as
+  [`Dockerfile`](../Dockerfile), as well as the [validation](../.github/workflows/validate.yaml) and
+  [deployment](../.github/workflows/build-deploy.yaml) pipelines, and set as
   [github variables](https://github.com/acdh-oeaw/template-website-astro/settings/variables/actions).
 - ensure required runtime environment variables are referenced in the
-  [validation](./.github/workflows/validate.yml) and
-  [deployment](./.github/workflows/build-deploy.yml) pipelines, and set as
+  [validation](../.github/workflows/validate.yaml) and
+  [deployment](../.github/workflows/build-deploy.yaml) pipelines, and set as
   [github secrets](https://github.com/acdh-oeaw/template-website-astro/settings/secrets/actions).
   github secrets need to be prefixed with `K8S_SECRET_` to be automatically copied to the runtime
   environment. in case you need secrets in the docker build context, you can
@@ -163,9 +181,9 @@ a working setup.
 - [ ] set `PUBLIC_APP_BOTS` to "enabled".
 - [ ] ensure sitemap includes entries for dynamic pages.
 - [ ] optionally, create a google search console property, and provide the verification token as
-      `PUBLIC_APP_GOOGLE_SITE_VERIFICATION`. once verfied, submit `sitemap.xml` in the search
+      `PUBLIC_APP_GOOGLE_SITE_VERIFICATION`. once verified, submit `sitemap-index.xml` in the search
       console settings.
-- [ ] ensure [`src/pages/[locale]/rss.xml.ts`](./src/pages/[locale]/rss.xml.ts) generates feed
+- [ ] ensure [`src/pages/[locale]/rss.xml.ts`](../src/pages/[locale]/rss.xml.ts) generates feed
       entries.
 - [ ] set up keystatic cms by following [the official guide](https://keystatic.com/docs/github-mode)
       and provide the generated github app configuration via github (
