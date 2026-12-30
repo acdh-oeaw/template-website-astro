@@ -7,12 +7,11 @@ import { createHref } from "@/lib/navigation/create-href";
 
 interface Props extends HTMLAttributes<"a"> {
 	locale?: IntlLocale;
-	reload?: boolean;
 }
 
 const { locale: currentLocale } = Astro.locals;
 
-const { download, href, locale = currentLocale, reload, ...rest } = Astro.props;
+const { download, href, locale = currentLocale, ...rest } = Astro.props;
 
 /** Internal links are written without locale prefix and base path. */
 const prefixedHref = download == null && typeof href === "string" ? createHref(href, locale) : href;
@@ -24,12 +23,6 @@ const isCurrent =
 	removeTrailingSlash(prefixedUrl.pathname) === removeTrailingSlash(Astro.url.pathname);
 ---
 
-<a
-	aria-current={isCurrent ? "page" : undefined}
-	{...rest}
-	data-astro-reload={reload}
-	download={download}
-	href={prefixedHref}
->
+<a aria-current={isCurrent ? "page" : undefined} {...rest} download={download} href={prefixedHref}>
 	<slot />
 </a>

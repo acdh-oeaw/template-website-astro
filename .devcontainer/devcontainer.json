@@ -14,7 +14,6 @@
 				"mikestead.dotenv",
 				"ms-playwright.playwright",
 				"stylelint.vscode-stylelint",
-				"svelte.svelte-vscode",
 				"unifiedjs.vscode-mdx"
 			]
 		}

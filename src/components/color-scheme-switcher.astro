@@ -1,35 +1,86 @@
 ---
 import { Icon } from "astro-icon/components";
 
-import ColorSchemeRadioGroup from "@/components/color-scheme-radio-group.svelte";
 import { getTranslations } from "@/lib/i18n/get-translations";
 
 const { locale } = Astro.locals;
-
 const t = await getTranslations(locale, "ColorSchemeSwitcher");
 
-const colorSchemes = {
-	system: t("color-schemes.system"),
-	light: t("color-schemes.light"),
-	dark: t("color-schemes.dark"),
-};
-
-const label = t("label");
+const colorSchemes = [
+	{ value: "system", label: t("color-schemes.system"), icon: "lucide:monitor" },
+	{ value: "light", label: t("color-schemes.light"), icon: "lucide:sun" },
+	{ value: "dark", label: t("color-schemes.dark"), icon: "lucide:moon" },
+];
 ---
 
-<ColorSchemeRadioGroup client:only="svelte" {colorSchemes} {label}>
-	<Fragment slot="system">
-		<Icon aria-hidden={true} class="size-4" name="lucide:monitor" />
-	</Fragment>
+{/* The stored color scheme is only known in the browser, so this is invisible until it is set. */}
+<color-scheme-switcher class="block w-fit [&:not(:defined)]:invisible">
+	<div
+		aria-label={t("label")}
+		class="flex w-fit gap-x-0.5 rounded-full bg-neutral-950/5 p-0.75 dark:bg-white/10"
+		role="radiogroup"
+	>
+		{/* Forced colors remove rings and replace backgrounds, except for system colors. */}
+		{colorSchemes.map(({ icon, label, value }) => {
+			return (
+				<label
+					class="relative rounded-full p-1.5 outline-offset-2 outline-focus-outline has-checked:bg-white has-checked:ring has-checked:ring-neutral-500 has-focus-visible:outline-2 dark:has-checked:bg-neutral-700 dark:has-checked:ring-neutral-400 forced-colors:has-checked:bg-[SelectedItem] forced-colors:has-checked:text-[SelectedItemText]"
+					title={label}
+				>
+					<input
+						autocomplete="off"
+						class="sr-only"
+						name="color-scheme"
+						type="radio"
+						value={value}
+					/>
+					<Icon aria-hidden={true} class="size-4" name={icon} />
+					<span class="sr-only">{label}</span>
+				</label>
+			);
+		})}
+	</div>
+</color-scheme-switcher>
 
-	<Fragment slot="dark">
-		<Icon aria-hidden={true} class="size-4" name="lucide:moon" />
-	</Fragment>
+<script>
+	import type { ColorScheme } from "@acdh-oeaw/color-schemes";
 
-	<Fragment slot="light">
-		<Icon aria-hidden={true} class="size-4" name="lucide:sun" />
-	</Fragment>
+	class ColorSchemeSwitcher extends HTMLElement {
+		#controller: AbortController | null = null;
 
-	{/* The stored color scheme is only known in the browser. The placeholder has the size of the switcher, so the footer does not shift. */}
-	<div class="h-8.5 w-23.5" slot="fallback"></div>
-</ColorSchemeRadioGroup>
+		connectedCallback() {
+			this.#controller = new AbortController();
+			const { signal } = this.#controller;
+
+			const inputs = this.querySelectorAll("input");
+
+			function update() {
+				const colorScheme = window.__colorScheme.get();
+
+				for (const input of inputs) {
+					input.checked = input.value === colorScheme;
+				}
+			}
+
+			this.addEventListener(
+				"change",
+				(event) => {
+					const input = event.target as HTMLInputElement;
+					window.__colorScheme.set(input.value as ColorScheme);
+				},
+				{ signal },
+			);
+
+			const unsubscribe = window.__colorScheme.subscribe(update);
+			signal.addEventListener("abort", unsubscribe, { once: true });
+
+			update();
+		}
+
+		disconnectedCallback() {
+			this.#controller?.abort();
+		}
+	}
+
+	customElements.define("color-scheme-switcher", ColorSchemeSwitcher);
+</script>

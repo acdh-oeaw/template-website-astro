@@ -134,9 +134,7 @@ test.describe("color scheme", () => {
 			await expect(otherPage.locator("html")).not.toHaveAttribute(attribute);
 		});
 
-		test("should keep choice when navigating, even if it cannot be stored", async ({
-			createIndexPage,
-		}) => {
+		test("should apply choice, even if it cannot be stored", async ({ createIndexPage }) => {
 			const { indexPage, i18n } = await createIndexPage(defaultLocale);
 			const { page } = indexPage;
 			await page.addInitScript(() => {
@@ -149,13 +147,6 @@ test.describe("color scheme", () => {
 			await indexPage.goto();
 
 			await getRadio(page, i18n, "dark").press("Space");
-			await expect(page.locator("html")).toHaveAttribute(attribute, "dark");
-
-			await page
-				.getByRole("contentinfo")
-				.getByRole("link", { name: i18n.t("DefaultFooter.navigation.items.contact") })
-				.click();
-			await expect(page).toHaveURL(/\/contact\/$/);
 			await expect(page.locator("html")).toHaveAttribute(attribute, "dark");
 			await expect(getRadio(page, i18n, "dark")).toBeChecked();
 		});

@@ -4,7 +4,7 @@ pre-commit:
   piped: true
   jobs:
     - name: lint code
-      glob: "*.{astro,js,svelte,ts,tsx}"
+      glob: "*.{astro,js,ts,tsx}"
       run: pnpm exec oxlint --fix {staged_files}
       stage_fixed: true
 

@@ -1,22 +1,170 @@
 ---
+import "@pagefind/default-ui/css/ui.css";
+
 import { Icon } from "astro-icon/components";
 
-import SearchDialog from "@/components/search-dialog.svelte";
 import { getTranslations } from "@/lib/i18n/get-translations";
 
 const { locale } = Astro.locals;
 const t = await getTranslations(locale, "SearchDialog");
 
 const label = t("trigger");
-const closeLabel = t("close");
 ---
 
-<SearchDialog client:idle {closeLabel} {label} transition:persist>
-	<Fragment slot="search">
+<search-dialog>
+	{/* Pagefind assets are only generated on build. */}
+	<button
+		class="inline-flex items-center gap-x-2 rounded-xs p-2 text-text-weak focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4 disabled:opacity-50"
+		data-trigger
+		disabled={import.meta.env.DEV}
+		type="button"
+	>
 		<Icon aria-hidden={true} class="size-4 shrink-0" name="lucide:search" />
-	</Fragment>
+		{label}
+	</button>
 
-	<Fragment slot="x">
-		<Icon aria-hidden={true} class="size-6 shrink-0" name="lucide:x" />
-	</Fragment>
-</SearchDialog>
+	<dialog
+		aria-label={label}
+		class="fixed mx-auto min-h-full w-full max-w-(--breakpoint-md) border border-stroke-weak bg-background-base backdrop:bg-black/50 backdrop:backdrop-blur-sm focus-visible:outline-hidden sm:mt-20 sm:max-h-[calc(100%-10rem)] sm:min-h-64 sm:rounded-sm sm:shadow-lg"
+	>
+		<div class="flex size-full flex-col gap-y-4 px-8 py-6">
+			<form method="dialog">
+				<button class="touch-target absolute top-4 right-4 inline-block rounded-xs text-icon-neutral focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4">
+					<Icon aria-hidden={true} class="size-6 shrink-0" name="lucide:x" />
+					<span class="sr-only">{t("close")}</span>
+				</button>
+			</form>
+			<div class="relative mt-8">
+				<div data-pagefind></div>
+				<div class="sr-only" data-status role="status"></div>
+			</div>
+		</div>
+	</dialog>
+</search-dialog>
+
+<style is:global>
+	:root:has(dialog[open]) {
+		overflow: hidden;
+	}
+
+	.pagefind-ui {
+		--pagefind-ui-text: var(--color-text-strong);
+		--pagefind-ui-background: var(--color-background-base);
+		--pagefind-ui-border: var(--color-stroke-weak);
+		--pagefind-ui-font: var(--font-body);
+	}
+
+	.pagefind-ui :focus-visible {
+		outline: 2px solid var(--color-focus-outline);
+		outline-offset: 0;
+	}
+
+	/* stylelint-disable-next-line selector-class-pattern */
+	.pagefind-ui .pagefind-ui__search-input {
+		--pagefind-ui-border: var(--color-stroke-strong);
+	}
+
+	/* stylelint-disable-next-line selector-class-pattern */
+	.pagefind-ui .pagefind-ui__search-clear {
+		padding-inline: 12px;
+	}
+
+	/* stylelint-disable-next-line selector-class-pattern */
+	.pagefind-ui .pagefind-ui__result-link:focus-visible {
+		padding: 2px;
+		border-radius: var(--radius-xs);
+		outline-offset: 2px;
+		margin-inline-start: -2px;
+	}
+
+	.pagefind-ui mark {
+		background-color: var(--color-text-strong);
+		color: var(--color-background-base);
+		font-weight: 500;
+	}
+</style>
+
+<script>
+	import { assert } from "@acdh-oeaw/lib";
+
+	class SearchDialog extends HTMLElement {
+		#controller: AbortController | null = null;
+		#isLoaded = false;
+
+		connectedCallback() {
+			this.#controller = new AbortController();
+			const { signal } = this.#controller;
+
+			const trigger = this.querySelector<HTMLButtonElement>("button[data-trigger]");
+			const dialog = this.querySelector("dialog");
+			const container = this.querySelector<HTMLElement>("[data-pagefind]");
+			const status = this.querySelector<HTMLElement>("[data-status]");
+			assert(trigger);
+			assert(dialog);
+			assert(container);
+			assert(status);
+
+			trigger.addEventListener(
+				"click",
+				() => {
+					dialog.showModal();
+
+					void this.#load(container, status).then(() => {
+						if (dialog.open) {
+							container.querySelector("input")?.focus();
+						}
+					});
+				},
+				{ signal },
+			);
+
+			/** Pages can be restored from the back/forward cache with the dialog still open. */
+			window.addEventListener(
+				"pagehide",
+				() => {
+					dialog.close();
+				},
+				{ signal },
+			);
+		}
+
+		disconnectedCallback() {
+			this.#controller?.abort();
+		}
+
+		/** The search ui is only downloaded when the dialog is first opened. */
+		async #load(element: HTMLElement, status: HTMLElement) {
+			// @ts-expect-error -- Missing types for `@pagefind/default-ui` package.
+			const { PagefindUI } = await import("@pagefind/default-ui");
+
+			if (this.#isLoaded) {
+				return;
+			}
+
+			this.#isLoaded = true;
+
+			new PagefindUI({
+				element,
+				baseUrl: import.meta.env.BASE_URL,
+				bundlePath: `${import.meta.env.BASE_URL.replace(/\/$/, "")}/pagefind/`,
+				showImages: false,
+				showSubResults: true,
+			});
+
+			/** The input is only labelled by its placeholder and title. */
+			const input = element.querySelector("input");
+			input?.setAttribute("aria-label", input.title);
+
+			/** Announces the number of results, which pagefind only shows visually. */
+			new MutationObserver(() => {
+				const message = element.querySelector(".pagefind-ui__message")?.textContent.trim() ?? "";
+
+				if (status.textContent !== message) {
+					status.textContent = message;
+				}
+			}).observe(element, { characterData: true, childList: true, subtree: true });
+		}
+	}
+
+	customElements.define("search-dialog", SearchDialog);
+</script>

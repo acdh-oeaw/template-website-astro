@@ -18,7 +18,6 @@
 	"printWidth": 100,
 	"useTabs": true,
 	"astro": true,
-	"svelte": true,
 	"sortTailwindcss": {
 		"functions": ["cn", "styles"],
 		"stylesheet": "./src/styles/index.css"

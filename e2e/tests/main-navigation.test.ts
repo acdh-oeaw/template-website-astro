@@ -1,3 +1,5 @@
+import type { Page } from "@playwright/test";
+
 import { defaultLocale } from "@/lib/i18n/locales";
 import { expect, test } from "~/e2e/lib/test";
 
@@ -50,12 +52,6 @@ test.describe("main navigation", () => {
 
 			const menuButton = indexPage.page.getByRole("navigation").getByRole("button");
 
-			/** Clicks have no effect before the menu button is hydrated. */
-			const menuButtonIsland = indexPage.page.locator("astro-island[ssr]", {
-				has: page.getByRole("button", { name: i18n.t("DefaultHeader.navigation.menu.open") }),
-			});
-			await expect(menuButtonIsland).toHaveCount(0);
-
 			await expect(menuButton).toHaveAttribute("aria-expanded", "false");
 			await menuButton.click();
 			await expect(menuButton).toHaveAttribute("aria-expanded", "true");
@@ -79,6 +75,127 @@ test.describe("main navigation", () => {
 
 			await expect(homeLink).not.toHaveAttribute("aria-current", "page");
 			await expect(imprintLink).toHaveAttribute("aria-current", "page");
+		});
+	});
+
+	test.describe("mobile menu", () => {
+		test.use({ viewport: { width: 393, height: 852 } });
+
+		test("should not have accessibility violations when open", async ({
+			createAccessibilityScanner,
+			createIndexPage,
+		}) => {
+			const { indexPage, i18n } = await createIndexPage(defaultLocale);
+			await indexPage.goto();
+			const { page } = indexPage;
+			const label = i18n.t("DefaultHeader.navigation.menu.label");
+
+			await page.getByRole("button", { name: label }).click();
+			const navigation = page.getByRole("navigation", { name: label });
+			await expect(navigation).toBeVisible();
+			await navigation.locator("summary").first().click();
+
+			const { getViolations } = await createAccessibilityScanner();
+			expect(await getViolations()).toStrictEqual([]);
+		});
+	});
+
+	test.describe("menu", () => {
+		test.use({ viewport: { width: 1440, height: 1024 } });
+
+		function getMenu(page: Page) {
+			const menu = page.locator("navigation-menu").first();
+
+			return {
+				button: menu.getByRole("button"),
+				links: menu.getByRole("link"),
+				popover: menu.locator("[popover]"),
+			};
+		}
+
+		/** Also covers the polyfill, in browsers without support for css anchor positioning. */
+		test("should open below the button", async ({ createIndexPage }) => {
+			const { indexPage } = await createIndexPage(defaultLocale);
+			await indexPage.goto();
+			const { button, popover } = getMenu(indexPage.page);
+
+			await expect(popover).toBeHidden();
+			await button.click();
+			await expect(popover).toBeVisible();
+
+			await expect
+				.poll(async () => {
+					const anchor = (await button.boundingBox())!;
+					const box = (await popover.boundingBox())!;
+					return {
+						x: Math.round(Math.abs(box.x - anchor.x)),
+						y: Math.round(Math.abs(box.y - (anchor.y + anchor.height))),
+					};
+				})
+				.toStrictEqual({ x: 0, y: 0 });
+
+			await button.click();
+			await expect(popover).toBeHidden();
+		});
+
+		test("should not have accessibility violations when open", async ({
+			createAccessibilityScanner,
+			createIndexPage,
+		}) => {
+			const { indexPage } = await createIndexPage(defaultLocale);
+			await indexPage.goto();
+			const { button, popover } = getMenu(indexPage.page);
+
+			await button.click();
+			await expect(popover.getByRole("list")).toBeVisible();
+
+			const { getViolations } = await createAccessibilityScanner();
+			expect(await getViolations()).toStrictEqual([]);
+		});
+
+		test("should close with escape, and when clicking outside", async ({ createIndexPage }) => {
+			const { indexPage } = await createIndexPage(defaultLocale);
+			await indexPage.goto();
+			const { button, popover } = getMenu(indexPage.page);
+
+			await button.press("Enter");
+			await expect(popover).toBeVisible();
+			await indexPage.page.keyboard.press("Escape");
+			await expect(popover).toBeHidden();
+			await expect(button).toBeFocused();
+
+			await button.click();
+			await expect(popover).toBeVisible();
+			await indexPage.title.click();
+			await expect(popover).toBeHidden();
+		});
+
+		test("should close when focus moves elsewhere", async ({ createIndexPage }) => {
+			const { indexPage } = await createIndexPage(defaultLocale);
+			await indexPage.goto();
+			const { button, links, popover } = getMenu(indexPage.page);
+
+			await button.press("Enter");
+			await links.last().focus();
+			await expect(popover).toBeVisible();
+
+			const link = indexPage.page.getByRole("contentinfo").getByRole("link").first();
+			await link.focus();
+			await expect(popover).toBeHidden();
+			await expect(link).toBeFocused();
+		});
+
+		test.describe("without javascript", () => {
+			test.use({ javaScriptEnabled: false });
+
+			test("should open", async ({ createIndexPage }) => {
+				const { indexPage } = await createIndexPage(defaultLocale);
+				await indexPage.goto();
+				const { button, links } = getMenu(indexPage.page);
+
+				await button.click();
+				await expect(links.first()).toBeVisible();
+			});
 		});
 	});
 });

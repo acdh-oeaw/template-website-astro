@@ -175,6 +175,11 @@
 		display: none !important;
 	}
 
+	/** Browsers without support navigate without animation. */
+	@view-transition {
+		navigation: auto;
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		*,
 		*::after,

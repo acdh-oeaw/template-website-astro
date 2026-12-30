@@ -60,7 +60,7 @@
 	"DefaultHeader": {
 		"navigation": {
 			"menu": {
-				"open": "Open navigation menu"
+				"label": "Navigation menu"
 			},
 			"items": {
 				"home": "Home"

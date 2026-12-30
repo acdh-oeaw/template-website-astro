@@ -1,0 +1,58 @@
+---
+interface Props {
+	class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+{/* Expects a `button` with a `data-toggle` attribute, and an element with `data-panel` and `hidden`. */}
+<mobile-navigation-menu class:list={["block", className]}>
+	<slot />
+</mobile-navigation-menu>
+
+<script>
+	import { assert } from "@acdh-oeaw/lib";
+
+	class MobileNavigationMenu extends HTMLElement {
+		#controller: AbortController | null = null;
+
+		connectedCallback() {
+			this.#controller = new AbortController();
+			const { signal } = this.#controller;
+
+			const toggle = this.querySelector<HTMLButtonElement>("button[data-toggle]");
+			const panel = this.querySelector<HTMLElement>("[data-panel]");
+			assert(toggle);
+			assert(panel);
+
+			const setOpen = (isOpen: boolean) => {
+				panel.hidden = !isOpen;
+				toggle.setAttribute("aria-expanded", String(isOpen));
+			};
+
+			toggle.addEventListener(
+				"click",
+				() => {
+					setOpen(Boolean(panel.hidden));
+				},
+				{ signal },
+			);
+
+			/** Pages can be restored from the back/forward cache with the menu still open. */
+			window.addEventListener(
+				"pagehide",
+				() => {
+					setOpen(false);
+				},
+				{ signal },
+			);
+		}
+
+		disconnectedCallback() {
+			this.#controller?.abort();
+		}
+	}
+
+	customElements.define("mobile-navigation-menu", MobileNavigationMenu);
+</script>
