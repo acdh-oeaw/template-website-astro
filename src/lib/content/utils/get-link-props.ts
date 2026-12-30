@@ -28,12 +28,6 @@ export function getLinkProps(params: LinkSchema) {
 			};
 		}
 
-		case "search": {
-			return {
-				href: `/search${params.value.search}${params.value.hash}`,
-			};
-		}
-
 		case "pages": {
 			return {
 				href: `/${params.value.id}${params.value.hash}`,

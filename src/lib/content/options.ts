@@ -5,12 +5,15 @@ export const figureAlignments = [
 
 export type FigureAlignment = (typeof figureAlignments)[number]["value"];
 
-export const linkKinds = [
+export const navigationLinkKinds = [
 	{ label: "Pages", value: "pages" },
 	{ label: "Direct URL", value: "external" },
 	{ label: "Heading identifier", value: "hash" },
+] as const;
+
+export const linkKinds = [
+	...navigationLinkKinds,
 	{ label: "Download", value: "download" },
-	{ label: "Search", value: "search" },
 ] as const;
 
 export type LinkKind = (typeof linkKinds)[number]["value"];

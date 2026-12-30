@@ -95,6 +95,7 @@
 		"switch-locale-to": "Sprache zu {locale} wechseln"
 	},
 	"NotFoundPage": {
+		"description": "Diese Seite existiert nicht oder wurde nicht übersetzt.",
 		"meta": {
 			"title": "Seite nicht gefunden"
 		},
