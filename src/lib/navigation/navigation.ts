@@ -6,7 +6,6 @@ export interface NavigationAction {
 
 export interface NavigationLink {
 	type: "link";
-	download?: boolean;
 	href: string;
 	label: string;
 }

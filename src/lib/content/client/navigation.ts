@@ -21,7 +21,7 @@ export async function createClient(locale: IntlLanguage) {
 					case "link": {
 						const link: NavigationLink = {
 							type: "link",
-							...getLinkProps(item.value.link),
+							href: getLinkProps(item.value.link).href,
 							label: item.value.label,
 						};
 
