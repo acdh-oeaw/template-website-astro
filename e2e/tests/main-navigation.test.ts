@@ -60,17 +60,6 @@ test.describe("main navigation", () => {
 			await menuButton.click();
 			await expect(menuButton).toHaveAttribute("aria-expanded", "true");
 
-			/**
-			 * Check that mobile nav menu is open.
-			 *
-			 * This check is flaky in CI with webkit, but works fine in chrome and firefox.
-			 */
-			// await expect(
-			// 	indexPage.page.getByRole("link", {
-			// 		name: i18n.t("LocaleSwitcher.switch-locale"),
-			// 	}),
-			// ).toBeInViewport();
-
 			const homeLink = indexPage.page
 				.getByRole("link", {
 					name: i18n.t("DefaultHeader.navigation.items.home"),

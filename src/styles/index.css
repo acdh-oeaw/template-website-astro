@@ -7,8 +7,29 @@
 	}
 }
 
-@custom-variant light (&:where([data-ui-color-scheme="light"], [data-ui-color-scheme="light"] *, .kui-theme.kui-scheme--light, .kui-theme.kui-scheme--light *));
-@custom-variant dark (&:where([data-ui-color-scheme="dark"], [data-ui-color-scheme="dark"] *, .kui-theme.kui-scheme--dark, .kui-theme.kui-scheme--dark *));
+/* stylelint-disable selector-class-pattern */
+
+/** Follows `data-color-scheme` on `<html>`, and the system preference without it. */
+@custom-variant dark {
+	&:where(
+		[data-color-scheme="dark"],
+		[data-color-scheme="dark"] *,
+		.kui-scheme--dark,
+		.kui-scheme--dark *
+	) {
+		@slot;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		&:where(:root:not([data-color-scheme]), :root:not([data-color-scheme]) *):not(
+				:where(.kui-scheme--light, .kui-scheme--light *)
+			) {
+			@slot;
+		}
+	}
+}
+
+/* stylelint-enable selector-class-pattern */
 
 @theme {
 	--breakpoint-xs: 30rem;
@@ -59,38 +80,28 @@
 }
 
 @layer base {
-	:root,
-	[data-ui-color-scheme="light"] {
-		--_color-background-base: var(--color-neutral-50);
-		--_color-background-inverse: var(--color-neutral-800);
-		--_color-text-strong: var(--color-neutral-950);
-		--_color-text-weak: var(--color-neutral-600);
-		--_color-text-inverse-strong: var(--color-neutral-100);
-		--_color-text-inverse-weak: var(--color-neutral-400);
-		--_color-text-negative: var(--color-red-600);
-		--_color-text-positive: var(--color-green-600);
-		--_color-stroke-strong: var(--color-neutral-300);
-		--_color-stroke-weak: var(--color-neutral-200);
+	:root {
+		--_color-background-base: light-dark(var(--color-neutral-50), var(--color-neutral-900));
+		--_color-background-inverse: light-dark(var(--color-neutral-800), var(--color-neutral-50));
+		--_color-text-strong: light-dark(var(--color-neutral-950), var(--color-neutral-0));
+		--_color-text-weak: light-dark(var(--color-neutral-600), var(--color-neutral-400));
+		--_color-text-inverse-strong: light-dark(var(--color-neutral-100), var(--color-neutral-800));
+		--_color-text-inverse-weak: light-dark(var(--color-neutral-400), var(--color-neutral-500));
+		--_color-text-negative: light-dark(var(--color-red-600), var(--color-red-400));
+		--_color-text-positive: light-dark(var(--color-green-600), var(--color-green-400));
+		--_color-stroke-strong: light-dark(var(--color-neutral-300), var(--color-neutral-600));
+		--_color-stroke-weak: light-dark(var(--color-neutral-200), var(--color-neutral-800));
 		--_color-icon-neutral: var(--color-neutral-500);
-		--_color-focus-outline: var(--color-neutral-950);
+		--_color-focus-outline: light-dark(var(--color-neutral-950), var(--color-neutral-0));
 
+		color-scheme: light dark;
+	}
+
+	[data-color-scheme="light"] {
 		color-scheme: light;
 	}
 
-	[data-ui-color-scheme="dark"] {
-		--_color-background-base: var(--color-neutral-900);
-		--_color-background-inverse: var(--color-neutral-50);
-		--_color-text-strong: var(--color-neutral-0);
-		--_color-text-weak: var(--color-neutral-400);
-		--_color-text-inverse-strong: var(--color-neutral-800);
-		--_color-text-inverse-weak: var(--color-neutral-500);
-		--_color-text-negative: var(--color-red-400);
-		--_color-text-positive: var(--color-green-400);
-		--_color-stroke-strong: var(--color-neutral-600);
-		--_color-stroke-weak: var(--color-neutral-800);
-		--_color-icon-neutral: var(--color-neutral-500);
-		--_color-focus-outline: var(--color-neutral-0);
-
+	[data-color-scheme="dark"] {
 		color-scheme: dark;
 	}
 }
@@ -240,57 +251,37 @@
 /* stylelint-disable number-max-precision */
 
 @layer base {
-	:root,
-	[data-ui-color-scheme="light"] {
-		--richtext-body: var(--color-neutral-700);
-		--richtext-headings: var(--color-neutral-900);
-		--richtext-lead: var(--color-neutral-600);
-		--richtext-links: var(--color-neutral-900);
-		--richtext-bold: var(--color-neutral-900);
-		--richtext-counters: var(--color-neutral-500);
-		--richtext-bullets: var(--color-neutral-300);
-		--richtext-hr: var(--color-neutral-200);
-		--richtext-quotes: var(--color-neutral-900);
-		--richtext-quote-borders: var(--color-neutral-200);
-		--richtext-captions: var(--color-neutral-500);
-		--richtext-kbd: var(--color-neutral-900);
-		--richtext-kbd-shadows: var(--color-neutral-900);
-		--richtext-code: var(--color-neutral-900);
-		--richtext-pre-code: var(--color-neutral-200);
-		--richtext-pre-bg: var(--color-neutral-800);
-		--richtext-th-borders: var(--color-neutral-300);
-		--richtext-td-borders: var(--color-neutral-200);
+	:root {
+		--richtext-body: light-dark(var(--color-neutral-700), var(--color-neutral-300));
+		--richtext-headings: light-dark(var(--color-neutral-900), var(--color-white));
+		--richtext-lead: light-dark(var(--color-neutral-600), var(--color-neutral-400));
+		--richtext-links: light-dark(var(--color-neutral-900), var(--color-white));
+		--richtext-bold: light-dark(var(--color-neutral-900), var(--color-white));
+		--richtext-counters: light-dark(var(--color-neutral-500), var(--color-neutral-400));
+		--richtext-bullets: light-dark(var(--color-neutral-300), var(--color-neutral-600));
+		--richtext-hr: light-dark(var(--color-neutral-200), var(--color-neutral-700));
+		--richtext-quotes: light-dark(var(--color-neutral-900), var(--color-neutral-100));
+		--richtext-quote-borders: light-dark(var(--color-neutral-200), var(--color-neutral-700));
+		--richtext-captions: light-dark(var(--color-neutral-500), var(--color-neutral-400));
+		--richtext-kbd: light-dark(var(--color-neutral-900), var(--color-white));
+		--richtext-kbd-shadows: light-dark(var(--color-neutral-900), var(--color-white));
+		--richtext-code: light-dark(var(--color-neutral-900), var(--color-white));
+		--richtext-pre-code: light-dark(var(--color-neutral-200), var(--color-neutral-300));
+		--richtext-pre-bg: light-dark(var(--color-neutral-800), oklch(0% 0 0deg / 50%));
+		--richtext-th-borders: light-dark(var(--color-neutral-300), var(--color-neutral-600));
+		--richtext-td-borders: light-dark(var(--color-neutral-200), var(--color-neutral-700));
 	}
 
-	[data-ui-color-scheme="dark"] {
-		--richtext-body: var(--color-neutral-300);
-		--richtext-headings: var(--color-white);
-		--richtext-lead: var(--color-neutral-400);
-		--richtext-links: var(--color-white);
-		--richtext-bold: var(--color-white);
-		--richtext-counters: var(--color-neutral-400);
-		--richtext-bullets: var(--color-neutral-600);
-		--richtext-hr: var(--color-neutral-700);
-		--richtext-quotes: var(--color-neutral-100);
-		--richtext-quote-borders: var(--color-neutral-700);
-		--richtext-captions: var(--color-neutral-400);
-		--richtext-kbd: var(--color-white);
-		--richtext-kbd-shadows: var(--color-white);
-		--richtext-code: var(--color-white);
-		--richtext-pre-code: var(--color-neutral-300);
-		--richtext-pre-bg: oklch(0% 0 0deg / 50%);
-		--richtext-th-borders: var(--color-neutral-600);
-		--richtext-td-borders: var(--color-neutral-700);
-	}
-
-	/** @see https://shiki.matsu.io/guide/dual-themes#class-based-dark-mode */
-	[data-ui-color-scheme="dark"] .shiki,
-	[data-ui-color-scheme="dark"] .shiki span {
-		font-weight: var(--shiki-dark-font-weight) !important;
-		font-style: var(--shiki-dark-font-style) !important;
-		color: var(--shiki-dark) !important;
-		text-decoration: var(--shiki-dark-text-decoration) !important;
-		background-color: var(--shiki-dark-bg) !important;
+	/** @see https://shiki.matsu.io/guide/dual-themes */
+	.shiki,
+	.shiki span {
+		@variant dark {
+			font-weight: var(--shiki-dark-font-weight) !important;
+			font-style: var(--shiki-dark-font-style) !important;
+			color: var(--shiki-dark) !important;
+			text-decoration: var(--shiki-dark-text-decoration) !important;
+			background-color: var(--shiki-dark-bg) !important;
+		}
 	}
 }
 

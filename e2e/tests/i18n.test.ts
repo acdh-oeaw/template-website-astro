@@ -65,9 +65,16 @@ test.describe("i18n", () => {
 			[de.t("ImprintPage.title"), de.messages.metadata.title].join(" | "),
 		);
 
-		await page
-			.getByRole("link", { name: de.t("LocaleSwitcher.switch-locale-to", { locale: "Englisch" }) })
-			.click();
+		const switcherDe = page.getByRole("navigation", { name: de.t("LocaleSwitcher.label") });
+		await expect(switcherDe.getByRole("link", { name: "DE Deutsch" })).toHaveAttribute(
+			"aria-current",
+			"page",
+		);
+		await expect(switcherDe.getByRole("link", { name: "EN English" })).not.toHaveAttribute(
+			"aria-current",
+		);
+
+		await switcherDe.getByRole("link", { name: "EN English" }).click();
 		const en = await createI18n("en-GB");
 
 		await expect(page).toHaveURL("/en/imprint/");

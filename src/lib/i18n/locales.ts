@@ -40,4 +40,10 @@ export const languages = unique(locales.map(getIntlLanguage)) as Unique<
 	GetIntlLanguages<typeof locales>
 >;
 
+/** Names are in the language itself, and not translated. */
+export const languageNames = {
+	de: "Deutsch",
+	en: "English",
+} as const satisfies Record<IntlLanguage, string>;
+
 export const timeZone = "UTC";

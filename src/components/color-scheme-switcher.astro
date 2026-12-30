@@ -14,31 +14,22 @@ const colorSchemes = {
 	dark: t("color-schemes.dark"),
 };
 
-const label = t("change");
+const label = t("label");
 ---
 
 <ColorSchemeRadioGroup client:only="svelte" {colorSchemes} {label}>
 	<Fragment slot="system">
-		<Icon
-			aria-hidden={true}
-			class="size-5 shrink-0 rounded-full text-icon-neutral transition group-data-checked:text-text-strong hover:text-text-strong"
-			name="lucide:laptop"
-		/>
+		<Icon aria-hidden={true} class="size-4" name="lucide:monitor" />
 	</Fragment>
 
 	<Fragment slot="dark">
-		<Icon
-			aria-hidden={true}
-			class="size-5 shrink-0 rounded-full text-icon-neutral transition group-data-checked:text-text-strong hover:text-text-strong"
-			name="lucide:moon"
-		/>
+		<Icon aria-hidden={true} class="size-4" name="lucide:moon" />
 	</Fragment>
 
 	<Fragment slot="light">
-		<Icon
-			aria-hidden={true}
-			class="size-5 shrink-0 rounded-full text-icon-neutral transition group-data-checked:text-text-strong hover:text-text-strong"
-			name="lucide:sun"
-		/>
+		<Icon aria-hidden={true} class="size-4" name="lucide:sun" />
 	</Fragment>
+
+	{/* The stored color scheme is only known in the browser. The placeholder has the size of the switcher, so the footer does not shift. */}
+	<div class="h-8.5 w-23.5" slot="fallback"></div>
 </ColorSchemeRadioGroup>

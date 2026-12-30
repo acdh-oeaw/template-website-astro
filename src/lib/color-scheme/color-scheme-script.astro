@@ -1,15 +1,11 @@
 ---
-import { createColorSchemeScript } from "@acdh-oeaw/color-schemes";
+import { colorSchemeScript } from "@/lib/color-scheme/color-scheme";
 ---
 
-<script
-	is:inline
-	set:html={`(${String(createColorSchemeScript)})("uiColorScheme", "ui-color-scheme");`}
-/>
+<script is:inline set:html={colorSchemeScript} />
 
-<script is:inline>
-	document.addEventListener("astro:before-swap", (event) => {
-		const document = event.newDocument;
-		window.__colorScheme?.apply(document);
-	});
+<script>
+	import { syncColorScheme } from "@/lib/color-scheme/color-scheme";
+
+	syncColorScheme();
 </script>
