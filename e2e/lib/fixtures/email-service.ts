@@ -12,6 +12,7 @@ interface MailMessage {
 	ID: string;
 	From: MailAddress;
 	To: Array<MailAddress>;
+	ReplyTo: Array<MailAddress>;
 	Cc?: Array<MailAddress>;
 	Bcc?: Array<MailAddress>;
 	Subject: string;

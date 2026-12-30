@@ -58,6 +58,26 @@ test.describe("contact page", () => {
 		});
 	});
 
+	test("should keep submitted values when input is invalid", async ({ createContactPage }) => {
+		const { contactPage, i18n } = await createContactPage(defaultLocale);
+		await contactPage.goto();
+
+		await contactPage.form.name.fill("Firstname Lastname");
+		/** Accepted by browsers, but not by the server. */
+		await contactPage.form.email.fill("user@example");
+		await contactPage.form.subject.fill("Subject");
+		await contactPage.form.message.fill("First line\nSecond line");
+		await contactPage.form.submit.click();
+
+		await expect(contactPage.page.getByRole("status")).toContainText(
+			i18n.t("ContactPage.form.status.invalid-input"),
+		);
+		await expect(contactPage.form.name).toHaveValue("Firstname Lastname");
+		await expect(contactPage.form.email).toHaveValue("user@example");
+		await expect(contactPage.form.subject).toHaveValue("Subject");
+		await expect(contactPage.form.message).toHaveValue("First line\nSecond line");
+	});
+
 	test.describe("contact form", () => {
 		test.skip(() => {
 			return env.EMAIL_SERVICE_API_BASE_URL == null;
@@ -85,7 +105,7 @@ test.describe("contact page", () => {
 			const { contactPage, i18n } = await createContactPage(locale);
 			await contactPage.goto();
 
-			const name = "Firstname Lastname";
+			const name = "Lastname, Firstname";
 			const email = "user@example.com";
 			const subject = "Testing form submission";
 			const message = "Test message";
@@ -125,11 +145,40 @@ test.describe("contact page", () => {
 
 			expect(msg.To[0]?.Address).toBe(env.EMAIL_ADDRESS);
 			expect(msg.Subject).toBe([subjectPrefix, subject].join(" "));
-			expect(msg.From.Address).toBe(email);
-			expect(msg.From.Name).toBe(name);
+			expect(msg.From.Address).toBe(env.EMAIL_ADDRESS);
 
-			const { Text: text } = await emailService.getMessage(msg.ID);
+			const { ReplyTo: replyTo, Text: text } = await emailService.getMessage(msg.ID);
+			expect(replyTo).toStrictEqual([{ Address: email, Name: name }]);
 			expect(text).toContain(message);
+		});
+
+		test("should discard submissions which fill in the honeypot field", async ({
+			createContactPage,
+			createEmailService,
+		}) => {
+			const emailService = createEmailService();
+
+			const { contactPage, i18n } = await createContactPage(defaultLocale);
+			await contactPage.goto();
+
+			await contactPage.form.name.fill("Firstname Lastname");
+			await contactPage.form.email.fill("user@example.com");
+			await contactPage.form.subject.fill("Subject");
+			await contactPage.form.message.fill("Message");
+			await contactPage.page
+				.locator('input[name="additional-details"]')
+				.evaluate((element: HTMLInputElement) => {
+					element.value = "Spam";
+				});
+			await contactPage.form.submit.click();
+
+			await expect(contactPage.page.getByRole("status")).toContainText(
+				i18n.t("ContactPage.form.status.success"),
+			);
+
+			/** Emails are sent before the page responds, so there is no need to wait. */
+			const data = await emailService.getMessages();
+			expect(data.total).toBe(0);
 		});
 	});
 });

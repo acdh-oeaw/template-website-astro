@@ -20,40 +20,65 @@ let status = { kind: "initial" } as
 	| { kind: "initial" }
 	| { kind: "success"; message: string };
 
+const maxLength = { name: 200, email: 254, subject: 200, message: 10_000 };
+
+/** Hidden from visitors, so only bots fill it in. The name avoids matching browser autofill. */
+const honeypotName = "additional-details";
+
+/** Submitted values are kept when sending fails, so visitors don't have to enter them again. */
+let values = { name: "", email: "", subject: "", message: "" };
+
 if (Astro.request.method === "POST") {
 	try {
 		const formData = await Astro.request.formData();
 
+		function getValue(name: string): string {
+			const value = formData.get(name);
+			/** Browsers submit line breaks as `\r\n`, but don't count them as two characters. */
+			return typeof value === "string" ? value.replaceAll("\r\n", "\n") : "";
+		}
+
+		values = {
+			name: getValue("name"),
+			email: getValue("email"),
+			subject: getValue("subject"),
+			message: getValue("message"),
+		};
+
 		const schema = v.object({
-			name: v.pipe(v.string(), v.nonEmpty()),
-			email: v.pipe(v.string(), v.email()),
-			message: v.pipe(v.string(), v.nonEmpty()),
-			subject: v.pipe(v.string(), v.nonEmpty()),
+			name: v.pipe(v.string(), v.nonEmpty(), v.maxLength(maxLength.name)),
+			email: v.pipe(v.string(), v.email(), v.maxLength(maxLength.email)),
+			subject: v.pipe(v.string(), v.nonEmpty(), v.maxLength(maxLength.subject)),
+			message: v.pipe(v.string(), v.nonEmpty(), v.maxLength(maxLength.message)),
 		});
 
-		const result = v.safeParse(schema, {
-			name: formData.get("name"),
-			email: formData.get("email"),
-			message: formData.get("message"),
-			subject: formData.get("subject"),
-		});
+		const result = v.safeParse(schema, values);
 
-		if (!result.success) {
+		if (getValue(honeypotName) !== "") {
+			/** Don't tell bots that the message was discarded. */
+			log.warn("Discarded contact form submission, because the honeypot field was filled in.");
+			status = { kind: "success", message: t("form.status.success") };
+			values = { name: "", email: "", subject: "", message: "" };
+		} else if (!result.success) {
+			Astro.response.status = 400;
 			status = { kind: "error", message: t("form.status.invalid-input") };
 		} else {
 			const { name, email, message, subject } = result.output;
 
 			await sendEmail({
-				from: `${name} <${email}>`,
+				replyTo: { name, address: email },
 				subject,
 				text: message,
 				attachments: [],
 			});
 
 			status = { kind: "success", message: t("form.status.success") };
+			values = { name: "", email: "", subject: "", message: "" };
 		}
 	} catch (error) {
 		log.error(error);
+		/** Not 500, because `astro` would replace the response with the error page. */
+		Astro.response.status = 502;
 		status = { kind: "error", message: t("form.status.unknown-error") };
 	}
 }
@@ -74,8 +99,10 @@ if (Astro.request.method === "POST") {
 						<span class="text-sm font-medium">{t("form.name")}</span>
 						<input
 							class="rounded-sm border border-stroke-strong px-4 py-1.5 focus-outline"
+							maxlength={maxLength.name}
 							name="name"
 							required={true}
+							value={values.name}
 						/>
 					</label>
 
@@ -83,9 +110,11 @@ if (Astro.request.method === "POST") {
 						<span class="text-sm font-medium">{t("form.email")}</span>
 						<input
 							class="rounded-sm border border-stroke-strong px-4 py-1.5 focus-outline"
+							maxlength={maxLength.email}
 							name="email"
 							required={true}
 							type="email"
+							value={values.email}
 						/>
 					</label>
 
@@ -93,8 +122,10 @@ if (Astro.request.method === "POST") {
 						<span class="text-sm font-medium">{t("form.subject")}</span>
 						<input
 							class="rounded-sm border border-stroke-strong px-4 py-1.5 focus-outline"
+							maxlength={maxLength.subject}
 							name="subject"
 							required={true}
+							value={values.subject}
 						/>
 					</label>
 
@@ -102,11 +133,17 @@ if (Astro.request.method === "POST") {
 						<span class="text-sm font-medium">{t("form.message")}</span>
 						<textarea
 							class="rounded-sm border border-stroke-strong px-4 py-1.5 focus-outline"
+							maxlength={maxLength.message}
 							name="message"
 							required={true}
 							rows={5}
+							set:text={values.message}
 						></textarea>
 					</label>
+
+					<div hidden>
+						<input autocomplete="off" name={honeypotName} tabindex={-1} type="text" />
+					</div>
 
 					<div>
 						<button
