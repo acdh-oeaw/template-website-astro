@@ -72,6 +72,29 @@ pnpm run dev
 > this template supports developing in containers. when opening the project in your editor, you
 > should be prompted to re-open it in a devcontainer.
 
+## interactive components
+
+most of the website is static html. when a component needs client-side behavior, use the first of these
+which works:
+
+1. **html and css**, like `<details>`, `<dialog>`, `popover`, and css anchor positioning. features which
+   not all [supported browsers](../astro.config.ts) have need a polyfill which is only downloaded when
+   necessary, like the one for [anchor positioning](../src/lib/anchor-positioning/polyfill.ts).
+2. **a custom element**, when javascript only changes html which is already on the page. see
+   [`navigation-menu.astro`](../src/components/navigation-menu.astro) for an example.
+3. **a framework component**, when javascript must create html from data which is only available in the
+   browser, like search results with filters. the template does not include a framework for this: add
+   one when it is needed. pass data as props, and don't pass astro components as slots.
+
+conventions for custom elements:
+
+- render all html in the `.astro` file, and define the element in a `<script>` in the same file. don't
+  use shadow dom, so global styles and slots work.
+- add event listeners in `connectedCallback`, with the `signal` of an `AbortController` which is aborted
+  in `disconnectedCallback`.
+- only query elements inside the custom element, via `data-*` attributes.
+- the page should be usable before javascript is loaded.
+
 ## e2e tests
 
 run end-to-end tests in the same docker container as in ci, so screenshots match:

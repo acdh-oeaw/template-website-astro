@@ -5,7 +5,6 @@ import mdx from "@astrojs/mdx";
 import node from "@astrojs/node";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
-import svelte from "@astrojs/svelte";
 import tailwindcss from "@tailwindcss/vite";
 import icon from "astro-icon";
 import { defineConfig, fontProviders } from "astro/config";
@@ -119,9 +118,6 @@ export default defineConfig({
 		mdx(),
 		react({
 			include: ["**/keystatic/**"],
-		}),
-		svelte({
-			exclude: ["**/keystatic/**"],
 		}),
 		sitemap({
 			filter(page) {

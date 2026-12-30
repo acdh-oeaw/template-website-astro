@@ -48,9 +48,8 @@
 		"dist/**": true
 	},
 	"stylelint.enable": true,
-	"stylelint.snippet": ["astro", "css", "postcss", "svelte", "tailwindcss"],
-	"stylelint.validate": ["astro", "css", "postcss", "svelte", "tailwindcss"],
-	"svelte.enable-ts-plugin": true,
+	"stylelint.snippet": ["astro", "css", "postcss", "tailwindcss"],
+	"stylelint.validate": ["astro", "css", "postcss", "tailwindcss"],
 	"tailwindCSS.classFunctions": ["cn", "styles"],
 	"tailwindCSS.validate": true,
 	"terminal.integrated.enablePersistentSessions": false,

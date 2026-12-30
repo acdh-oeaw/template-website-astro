@@ -61,7 +61,7 @@ export const features: Record<string, Feature> = {
 		steps: [
 			"Keep the other files in `src/lib/content/keystatic/`, `@acdh-oeaw/keystatic-lib` and `@keystatic/core`: content is still read and validated with the keystatic schema.",
 			'In `src/lib/content/keystatic/config.ts`, set `storage` to `{ kind: "local" }`, and remove `ui`. In collections and singletons, remove the `components` of `mdx` fields which are imported from `keystatic/components`.',
-			"In `astro.config.ts`, remove the `react` integration, the `exclude` option of `svelte`, the `/admin/` filter of `sitemap`, and `server.host`.",
+			"In `astro.config.ts`, remove the `react` integration, the `/admin/` filter of `sitemap`, and `server.host`.",
 			"Remove the override for `keystatic` files from `.oxlintrc.json`, `jsx` from `tsconfig.json`, and `lucide-react` from `.vscode/settings.json`.",
 			"Remove the secret mounts from the build command in `Dockerfile`, and `secrets` from the build step in `.github/workflows/build-deploy.yaml`.",
 			"Remove the section about editing content in the cms from `readme.md`.",
@@ -109,7 +109,7 @@ export const features: Record<string, Feature> = {
 	},
 	"site-search": {
 		description: "Full-text search of prerendered pages with pagefind, in a dialog in the header.",
-		paths: ["src/components/search-dialog.svelte", "src/components/search.astro"],
+		paths: ["e2e/tests/search.test.ts", "src/components/search.astro"],
 		dependencies: ["@pagefind/default-ui", "pagefind"],
 		variables: [],
 		steps: [

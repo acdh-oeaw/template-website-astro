@@ -1,0 +1,99 @@
+---
+import { Icon } from "astro-icon/components";
+
+interface Props {
+	/** Must be unique on the page. */
+	id: string;
+	label: string;
+}
+
+const { id, label } = Astro.props;
+
+const anchorName = `--${id}`;
+---
+
+<navigation-menu>
+	<button
+		class="group inline-flex items-center gap-x-2 rounded-xs p-2 font-medium text-text-weak focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4"
+		popovertarget={id}
+		style={`anchor-name: ${anchorName}`}
+		type="button"
+	>
+		{label}
+		<Icon
+			aria-hidden={true}
+			class="size-4 shrink-0 text-icon-neutral transition group-hover:text-text-strong group-focus-visible:text-text-strong"
+			name="lucide:chevron-down"
+		/>
+	</button>
+
+	<div
+		class="min-w-32 rounded-sm border border-stroke-weak bg-background-base text-text-strong shadow-lg"
+		id={id}
+		popover="auto"
+		style={`position-anchor: ${anchorName}`}
+	>
+		<slot />
+	</div>
+</navigation-menu>
+
+<style>
+	[popover] {
+		position: fixed;
+		inset: auto;
+		top: anchor(bottom);
+		left: anchor(left);
+		margin: 0;
+		position-try: --navigation-menu-align-right;
+	}
+
+	@position-try --navigation-menu-align-right {
+		right: anchor(right);
+		left: auto;
+	}
+</style>
+
+<script>
+	import "@/lib/anchor-positioning/polyfill";
+
+	import { assert } from "@acdh-oeaw/lib";
+
+	/** The popover works without javascript. This only closes it when focus moves elsewhere. */
+	class NavigationMenu extends HTMLElement {
+		#controller: AbortController | null = null;
+
+		connectedCallback() {
+			this.#controller = new AbortController();
+			const { signal } = this.#controller;
+
+			const popover = this.querySelector<HTMLElement>("[popover]");
+			assert(popover);
+
+			this.addEventListener(
+				"focusout",
+				(event) => {
+					/** There is no related target when the window loses focus. */
+					if (event.relatedTarget instanceof Node && !this.contains(event.relatedTarget)) {
+						popover.hidePopover();
+					}
+				},
+				{ signal },
+			);
+
+			/** Pages can be restored from the back/forward cache with the popover still open. */
+			window.addEventListener(
+				"pagehide",
+				() => {
+					popover.hidePopover();
+				},
+				{ signal },
+			);
+		}
+
+		disconnectedCallback() {
+			this.#controller?.abort();
+		}
+	}
+
+	customElements.define("navigation-menu", NavigationMenu);
+</script>
