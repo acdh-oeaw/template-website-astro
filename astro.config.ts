@@ -76,7 +76,6 @@ export default defineConfig({
 					"linkedin",
 					"mastodon",
 					"orcid",
-					"twitter",
 					"youtube",
 				],
 			},
