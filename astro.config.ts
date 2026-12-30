@@ -13,6 +13,7 @@ import { loadEnv } from "vite";
 
 import { defaultLocale } from "./src/lib/i18n/locales";
 import { localeToPrefix } from "./src/lib/i18n/routing";
+import { prefixHref } from "./src/lib/navigation/prefix-href";
 
 /* oxlint-disable no-restricted-properties */
 const env = loadEnv(process.env.NODE_ENV ?? "development", process.cwd(), "");
@@ -28,6 +29,13 @@ for (const [key, value] of Object.entries(env)) {
 	}
 }
 /* oxlint-enable no-restricted-properties */
+
+const adminUrl = String(
+	createUrl({
+		baseUrl: env.PUBLIC_APP_BASE_URL!,
+		pathname: prefixHref("/admin/", { basePath: env.PUBLIC_APP_BASE_PATH }),
+	}),
+);
 
 export default defineConfig({
 	adapter: node({
@@ -59,7 +67,18 @@ export default defineConfig({
 					"sun",
 					"x",
 				],
-				simpleIcons: ["bluesky", "instagram", "linkedin", "mastodon", "twitter", "youtube"],
+				"simple-icons": [
+					"bluesky",
+					"facebook",
+					"flickr",
+					"github",
+					"instagram",
+					"linkedin",
+					"mastodon",
+					"orcid",
+					"twitter",
+					"youtube",
+				],
 			},
 			svgoOptions: {
 				multipass: true,
@@ -80,9 +99,7 @@ export default defineConfig({
 		}),
 		sitemap({
 			filter(page) {
-				return (
-					page !== String(createUrl({ baseUrl: env.PUBLIC_APP_BASE_URL!, pathname: "/admin/" }))
-				);
+				return page !== adminUrl;
 			},
 			i18n: {
 				locales: localeToPrefix,
