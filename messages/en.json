@@ -10,7 +10,7 @@
 			"light": "Light",
 			"system": "System"
 		},
-		"change": "Change color scheme"
+		"label": "Color scheme"
 	},
 	"ContactPage": {
 		"form": {
@@ -90,9 +90,7 @@
 		}
 	},
 	"LocaleSwitcher": {
-		"current-locale": "Current language: {locale}",
-		"switch-locale": "Switch language",
-		"switch-locale-to": "Switch language to {locale}"
+		"label": "Language"
 	},
 	"NotFoundPage": {
 		"description": "This page does not exist, or has not been translated.",

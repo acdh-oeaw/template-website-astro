@@ -58,9 +58,9 @@ export default defineConfig({
 				lucide: [
 					"chevron-down",
 					"globe",
-					"laptop",
 					"mail",
 					"menu",
+					"monitor",
 					"moon",
 					"rss",
 					"search",
