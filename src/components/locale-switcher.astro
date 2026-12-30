@@ -24,7 +24,6 @@ const currentPathname = getUnprefixedPathname(Astro.url.pathname);
 						hreflang={locale}
 						lang={locale}
 						locale={locale}
-						reload={true}
 					>
 						{/* The visible text is part of the accessible name, so it works with voice control. */}
 						{language.toUpperCase()} <span class="sr-only">{languageNames[language]}</span>

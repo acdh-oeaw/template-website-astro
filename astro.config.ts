@@ -133,6 +133,9 @@ export default defineConfig({
 			},
 		}),
 	],
+	prefetch: {
+		prefetchAll: true,
+	},
 	security: {
 		/**
 		 * Required so the `Host` header is trusted when constructing the request url, which is

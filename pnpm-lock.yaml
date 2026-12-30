@@ -255,9 +255,6 @@ importers:
       astro-icon:
         specifier: ^1.2.0
         version: 1.2.0
-      astro-loading-indicator:
-        specifier: ^0.9.0
-        version: 0.9.0(astro@7.5.3(@types/node@26.6.12)(esbuild@0.27.7)(idb-keyval@6.2.2)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -2478,11 +2475,6 @@ packages:
   astro-icon@1.2.0:
     resolution: {integrity: sha512-0848V2WZuTPhqGSqLeZimLJZ5wmamMtWYzvA2kvg8s2DrUPZ3/nrTcHJWN0eJHt62jy7uvNxgTNiUJGIr7JNxg==}
     engines: {node: '>=22.12.0'}
-
-  astro-loading-indicator@0.9.0:
-    resolution: {integrity: sha512-4DHqLBwPtZmaV1WxGwFblbrCO4prjzeZepTHfGWVBT45Q2WVbUP1GGf+6FGO/dxXb3P1jMcbGGTJmgjIDke/1g==}
-    peerDependencies:
-      astro: ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0
 
   astro@7.5.3:
     resolution: {integrity: sha512-R1V4+xE3ktJz8q1Tq8237oboYMC28Fh38t0pUx/A7NycT7e+GiAqh77aKHD2NzmG89UqgXYXbAz/cN0JSsraaA==}
@@ -6687,10 +6679,6 @@ snapshots:
       '@iconify/tools': 5.0.14
       '@iconify/types': 2.0.0
       '@iconify/utils': 3.1.8
-
-  astro-loading-indicator@0.9.0(astro@7.5.3(@types/node@26.6.12)(esbuild@0.27.7)(idb-keyval@6.2.2)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1)):
-    dependencies:
-      astro: 7.5.3(@types/node@26.6.12)(esbuild@0.27.7)(idb-keyval@6.2.2)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1)
 
   astro@7.5.3(@types/node@26.6.12)(esbuild@0.27.7)(idb-keyval@6.2.2)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1):
     dependencies:
