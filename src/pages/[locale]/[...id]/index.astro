@@ -16,36 +16,20 @@ import { getIntlLanguage, locales } from "@/lib/i18n/locales";
 import { localeToPrefix } from "@/lib/i18n/routing";
 
 export async function getStaticPaths() {
-	const pages = await Promise.all(
-		locales.map(async (locale) => {
-			const client = await createClient(getIntlLanguage(locale));
-			const ids = await client.collections.pages.ids();
-
-			return { client, ids, locale };
-		}),
-	);
-
 	const paths = (
 		await Promise.all(
-			pages.map(({ client, ids, locale }) => {
+			locales.map(async (locale) => {
+				const client = await createClient(getIntlLanguage(locale));
+
+				const ids = await client.collections.pages.ids();
+
 				return Promise.all(
 					ids.map(async (id) => {
 						const page = await client.collections.pages.get(id);
 
 						assert(page != null, `Failed to prerender page "${id}".`);
 
-						const availableLocales = pages
-							.filter((entry) => {
-								return entry.ids.includes(id);
-							})
-							.map((entry) => {
-								return entry.locale;
-							});
-
-						return {
-							params: { id, locale: localeToPrefix[locale] },
-							props: { availableLocales, page },
-						};
+						return { params: { id, locale: localeToPrefix[locale] }, props: { page } };
 					}),
 				);
 			}),
@@ -58,10 +42,7 @@ export async function getStaticPaths() {
 const { locale } = Astro.locals;
 const tr = await getTranslations(locale, "mdx");
 
-const { availableLocales, page } = Astro.props;
-
-Astro.locals.availableLocales = availableLocales;
-
+const { page } = Astro.props;
 const { image, lead, title } = page.metadata;
 const Content = page.content;
 const tableOfContents = page.tableOfContents;

@@ -16,7 +16,7 @@ interface Props {
 	title: string;
 }
 
-const { availableLocales = locales, locale } = Astro.locals;
+const { locale } = Astro.locals;
 const meta = await getMetadata(locale);
 
 /**
@@ -51,12 +51,10 @@ const pathname = getUnprefixedPathname(Astro.url.pathname);
 <link href={canonicalUrl} rel="canonical" />
 <link href={manifestUrl} rel="manifest" />
 
-{availableLocales.map((locale) => {
+{locales.map((locale) => {
 	return <link href={createFullUrl(pathname, locale)} hreflang={locale} rel="alternate" />;
 })}
-{pathname === "/" && availableLocales.length > 0 ? (
-	<link href={createFullUrl("/")} hreflang="x-default" rel="alternate" />
-) : null}
+{pathname === "/" ? <link href={createFullUrl("/")} hreflang="x-default" rel="alternate" /> : null}
 
 <link href={sitemapUrl} rel="sitemap" />
 <link href={rssUrl} rel="alternate" title={meta.title} type="application/rss+xml" />

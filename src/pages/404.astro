@@ -9,7 +9,6 @@ import { getTranslations } from "@/lib/i18n/get-translations";
 export const prerender = false;
 
 const { locale } = Astro.locals;
-Astro.locals.availableLocales = [];
 const t = await getTranslations(locale, "NotFoundPage");
 ---
 
