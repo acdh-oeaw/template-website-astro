@@ -37,6 +37,33 @@ const adminUrl = String(
 	}),
 );
 
+/**
+ * Supported browsers. Baseline widely available on 2026-12-08, and firefox 128 for tailwind v4.
+ *
+ * @see {@link https://vite.dev/config/build-options#build-target}
+ * @see {@link https://web.dev/baseline}
+ * @see {@link https://tailwindcss.com/docs/compatibility}
+ */
+const browserTargets = {
+	chrome: "125",
+	edge: "125",
+	firefox: "128",
+	safari: "17.5",
+	ios: "17.5",
+};
+
+const buildTarget = Object.entries(browserTargets).map(([browser, version]) => {
+	return `${browser}${version}`;
+});
+
+/** Lightning css encodes versions as `(major << 16) | (minor << 8) | patch`. */
+const lightningcssTargets = Object.fromEntries(
+	Object.entries(browserTargets).map(([browser, version]) => {
+		const [major = 0, minor = 0, patch = 0] = version.split(".").map(Number);
+		return [browser === "ios" ? "ios_saf" : browser, (major << 16) | (minor << 8) | patch];
+	}),
+);
+
 export default defineConfig({
 	adapter: node({
 		mode: "standalone",
@@ -122,6 +149,16 @@ export default defineConfig({
 	},
 	site: env.PUBLIC_APP_BASE_URL!,
 	vite: {
+		build: {
+			cssMinify: "lightningcss",
+			target: buildTarget,
+		},
+		css: {
+			lightningcss: {
+				targets: lightningcssTargets,
+			},
+			transformer: "lightningcss",
+		},
 		plugins: [
 			tailwindcss(),
 			{

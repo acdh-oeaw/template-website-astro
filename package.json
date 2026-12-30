@@ -114,14 +114,6 @@
 		"typescript": "^6.0.3",
 		"unified": "^11.0.5"
 	},
-	"browserslist": {
-		"development": [
-			"baseline newly available"
-		],
-		"production": [
-			"baseline widely available"
-		]
-	},
 	"devEngines": {
 		"packageManager": {
 			"name": "pnpm",
