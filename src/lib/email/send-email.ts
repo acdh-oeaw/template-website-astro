@@ -6,11 +6,11 @@ import { env } from "@/config/env.config";
 
 interface SendEmailParams extends Pick<
 	SendMailOptions,
-	"attachments" | "from" | "subject" | "text"
+	"attachments" | "replyTo" | "subject" | "text"
 > {}
 
 export function sendEmail(params: SendEmailParams): Promise<SentMessageInfo> {
-	const { attachments, from, subject, text } = params;
+	const { attachments, replyTo, subject, text } = params;
 
 	assert(env.EMAIL_SMTP_SERVER, "Invalid email configuration.");
 	assert(env.EMAIL_SMTP_PORT, "Invalid email configuration.");
@@ -30,7 +30,9 @@ export function sendEmail(params: SendEmailParams): Promise<SentMessageInfo> {
 	});
 
 	return transporter.sendMail({
-		from,
+		/** Mail servers reject or flag messages which claim to be sent from the address of a visitor. */
+		from: env.EMAIL_ADDRESS,
+		replyTo,
 		to: env.EMAIL_ADDRESS,
 		subject: [subjectPrefix, subject].join(" "),
 		text,
