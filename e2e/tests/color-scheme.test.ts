@@ -8,7 +8,7 @@ test.describe("color scheme", () => {
 		test("with no preference", async ({ createIndexPage }) => {
 			const { indexPage } = await createIndexPage(defaultLocale);
 			await indexPage.goto();
-			await expect(indexPage.page.locator("html")).toHaveAttribute("data-ui-color-scheme", "light");
+			await expect(indexPage.page.locator("html")).toHaveAttribute("data-color-scheme", "light");
 		});
 	});
 
@@ -18,7 +18,7 @@ test.describe("color scheme", () => {
 		test("in light mode", async ({ createIndexPage }) => {
 			const { indexPage } = await createIndexPage(defaultLocale);
 			await indexPage.goto();
-			await expect(indexPage.page.locator("html")).toHaveAttribute("data-ui-color-scheme", "light");
+			await expect(indexPage.page.locator("html")).toHaveAttribute("data-color-scheme", "light");
 		});
 	});
 
@@ -28,7 +28,7 @@ test.describe("color scheme", () => {
 		test("in dark mode", async ({ createIndexPage }) => {
 			const { indexPage } = await createIndexPage(defaultLocale);
 			await indexPage.goto();
-			await expect(indexPage.page.locator("html")).toHaveAttribute("data-ui-color-scheme", "dark");
+			await expect(indexPage.page.locator("html")).toHaveAttribute("data-color-scheme", "dark");
 		});
 	});
 
@@ -53,11 +53,11 @@ test.describe("color scheme", () => {
 
 			await dark.press("Space");
 			await expect(dark).toBeChecked();
-			await expect(html).toHaveAttribute("data-ui-color-scheme", "dark");
+			await expect(html).toHaveAttribute("data-color-scheme", "dark");
 
 			await page.reload();
 			await expect(dark).toBeChecked();
-			await expect(html).toHaveAttribute("data-ui-color-scheme", "dark");
+			await expect(html).toHaveAttribute("data-color-scheme", "dark");
 		});
 	});
 });
