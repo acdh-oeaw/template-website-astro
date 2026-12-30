@@ -7,6 +7,8 @@ declare global {
 	namespace App {
 		interface Locals {
 			locale: IntlLocale;
+			/** Locales in which the current page exists. Defaults to all locales. */
+			availableLocales?: ReadonlyArray<IntlLocale>;
 		}
 	}
 }

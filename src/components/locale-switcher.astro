@@ -4,7 +4,7 @@ import { getTranslations } from "@/lib/i18n/get-translations";
 import { getUnprefixedPathname } from "@/lib/i18n/get-unprefixed-pathname";
 import { getIntlLanguage, type IntlLocale, locales } from "@/lib/i18n/locales";
 
-const { locale: currentLocale } = Astro.locals;
+const { availableLocales = locales, locale: currentLocale } = Astro.locals;
 const t = await getTranslations(currentLocale, "LocaleSwitcher");
 
 const labels = Object.fromEntries(
@@ -50,7 +50,7 @@ const currentPathname = getUnprefixedPathname(Astro.url.pathname);
 
 				<Link
 					class="touch-target rounded-xs p-2 text-text-weak focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4"
-					href={currentPathname}
+					href={availableLocales.includes(locale) ? currentPathname : "/"}
 					hreflang={locale}
 					locale={locale}
 					reload={true}

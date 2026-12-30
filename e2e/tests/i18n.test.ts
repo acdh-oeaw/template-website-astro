@@ -49,6 +49,25 @@ test.describe("i18n", () => {
 		await expect(page.getByRole("heading", { name: i18n.t("NotFoundPage.title") })).toBeVisible();
 	});
 
+	test("should link to home page in other locale when page does not exist", async ({
+		createI18n,
+		page,
+	}) => {
+		// @ts-expect-error Single locale could be configured.
+		// oxlint-disable-next-line typescript/no-unnecessary-condition
+		test.skip(locales.length === 1, "Only single locale configured.");
+
+		const i18n = await createI18n(defaultLocale);
+		await page.goto("/unknown");
+
+		await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
+		await expect(
+			page.getByRole("link", {
+				name: i18n.t("LocaleSwitcher.switch-locale-to", { locale: "German" }),
+			}),
+		).toHaveAttribute("href", "/de/");
+	});
+
 	test("should support switching locale", async ({ createI18n, createImprintPage, page }) => {
 		// @ts-expect-error Single locale could be configured.
 		// oxlint-disable-next-line typescript/no-unnecessary-condition
