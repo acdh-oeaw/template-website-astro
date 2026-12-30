@@ -1,10 +1,10 @@
 import { createLabel, createSingleton } from "@acdh-oeaw/keystatic-lib";
 import { fields, singleton } from "@keystatic/core";
 
-import { createLinkSchema } from "@/lib/content/keystatic/utils/create-link-schema";
+import { createNavigationLinkSchema } from "@/lib/content/keystatic/utils/create-link-schema";
 
 export const createNavigation = createSingleton("/navigation/", (paths, locale) => {
-	const link = createLinkSchema(paths.downloadPath, locale);
+	const link = createNavigationLinkSchema(locale);
 
 	return singleton({
 		label: createLabel("Navigation", locale),
