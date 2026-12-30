@@ -1,7 +1,9 @@
 import { defineMiddleware } from "astro:middleware";
 
+import { env } from "@/config/env.config";
 import { defaultLocale, type IntlLocale } from "@/lib/i18n/locales";
 import { prefixToLocale } from "@/lib/i18n/routing";
+import { normalizeBasePath } from "@/lib/navigation/prefix-href";
 
 declare global {
 	namespace App {
@@ -21,7 +23,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	if (prefix != null && isValidPrefix(prefix)) {
 		context.locals.locale = prefixToLocale[prefix];
 	} else if (context.routePattern === "/404") {
-		const _prefix = context.url.pathname.split("/", 2).at(1);
+		const basePath = normalizeBasePath(env.PUBLIC_APP_BASE_PATH);
+		const _prefix = context.url.pathname.slice(basePath.length).split("/", 2).at(1);
 
 		// oxlint-disable-next-line unicorn/prefer-ternary
 		if (_prefix != null && isValidPrefix(_prefix)) {

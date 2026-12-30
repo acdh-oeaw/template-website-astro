@@ -6,8 +6,6 @@
 
 export const email = { regex: /.+?@.+?/, message: "Must be a valid email address." };
 
-export const twitter = { regex: /^@.+/, message: "Must start with an '@' character." };
-
 export const urlFragment = {
 	regex: /^#.+/,
 	message: "Must include the leading '#' character.",

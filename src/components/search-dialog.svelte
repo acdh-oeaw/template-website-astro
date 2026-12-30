@@ -47,8 +47,6 @@
 		});
 	});
 
-	const triggerId = "search-dialog-trigger";
-
 	onDestroy(() => {
 		dialogElement?.close();
 	});
@@ -57,7 +55,6 @@
 <button
 	class="inline-flex items-center gap-x-2 rounded-xs p-2 text-text-weak focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4 disabled:opacity-50"
 	disabled={import.meta.env.DEV}
-	id={triggerId}
 	onclick={() => {
 		dialogElement?.showModal();
 
@@ -72,7 +69,7 @@
 
 <dialog
 	bind:this={dialogElement}
-	aria-labelledby={triggerId}
+	aria-label={label}
 	class="fixed mx-auto min-h-full w-full max-w-(--breakpoint-md) border border-stroke-weak bg-background-base backdrop:bg-black/50 backdrop:backdrop-blur-sm focus-visible:outline-hidden sm:mt-20 sm:max-h-[calc(100%-10rem)] sm:min-h-64 sm:rounded-sm sm:shadow-lg"
 >
 	<div class="flex size-full flex-col gap-y-4 px-8 py-6">
@@ -108,7 +105,8 @@
 			outline-offset: 0;
 		}
 
-		.pagefind-ui pagefind-ui__search-input {
+		/* stylelint-disable-next-line selector-class-pattern */
+		.pagefind-ui .pagefind-ui__search-input {
 			--pagefind-ui-border: var(--color-stroke-strong);
 		}
 
