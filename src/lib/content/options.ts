@@ -11,7 +11,10 @@ export const navigationLinkKinds = [
 	{ label: "Heading identifier", value: "hash" },
 ] as const;
 
-export const linkKinds = [...navigationLinkKinds, { label: "Download", value: "download" }] as const;
+export const linkKinds = [
+	...navigationLinkKinds,
+	{ label: "Download", value: "download" },
+] as const;
 
 export type LinkKind = (typeof linkKinds)[number]["value"];
 
