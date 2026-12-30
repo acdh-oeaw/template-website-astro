@@ -1,7 +1,6 @@
 /** @jsxRuntime automatic  */
 /** @jsxImportSource react */
 
-
 import { createComponent } from "@acdh-oeaw/keystatic-lib";
 import { fields } from "@keystatic/core";
 import { wrapper } from "@keystatic/core/content-components";

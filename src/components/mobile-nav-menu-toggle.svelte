@@ -13,9 +13,13 @@
 	const controller = new AbortController();
 
 	$effect(() => {
-		document.addEventListener("astro:before-swap", () => {
-			state.close();
-		});
+		document.addEventListener(
+			"astro:before-swap",
+			() => {
+				state.close();
+			},
+			{ signal: controller.signal },
+		);
 
 		return () => {
 			controller.abort();
@@ -23,6 +27,6 @@
 	});
 </script>
 
-<button class={className} onclick={state.toggle}>
+<button aria-expanded={state.get()} class={className} onclick={state.toggle}>
 	{@render children()}
 </button>

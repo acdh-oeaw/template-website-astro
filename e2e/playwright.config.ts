@@ -17,6 +17,9 @@ export default defineConfig({
 	retries: isCI ? 2 : 0,
 	maxFailures: 10,
 	workers: isCI ? 1 : undefined,
+	expect: {
+		toHaveScreenshot: { stylePath: join(import.meta.dirname, "lib/screenshot.css") },
+	},
 	reporter: isCI ? [["github"], ["html", { open: "never" }]] : [["html"]],
 	use: {
 		baseURL: baseUrl,

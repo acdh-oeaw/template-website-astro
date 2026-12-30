@@ -70,10 +70,6 @@ const pathname = getUnprefixedPathname(Astro.url.pathname);
 <meta content="630" property="og:image:height" />
 <meta content="website" property="og:type" />
 
-<meta content="summary_large_image" name="twitter:card" />
-<meta content={meta.social.twitter} name="twitter:site" />
-<meta content={meta.social.twitter} name="twitter:creator" />
-
 <script
 	is:inline
 	set:html={JSON.stringify(jsonLd, safeJsonLdReplacer)}

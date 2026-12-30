@@ -4,13 +4,20 @@ import type { ProcessorOptions } from "@mdx-js/mdx";
 import type { ElementContent } from "hast";
 import { createTranslator } from "use-intl";
 
-import type { IntlLocale } from "@/lib/i18n/locales";
-import messages from "~/messages/en.json"; // FIXME:
+import { getIntlLanguage, type IntlLanguage, type IntlLocale } from "@/lib/i18n/locales";
+import de from "~/messages/de.json";
+import en from "~/messages/en.json";
+
+const messages = { de: de as typeof en, en } satisfies Record<IntlLanguage, typeof en>;
 
 type RemarkRehypeOptions = NonNullable<ProcessorOptions["remarkRehypeOptions"]>;
 
 export function createRemarkRehypeOptions(locale: IntlLocale) {
-	const t = createTranslator({ locale, messages, namespace: "mdx" });
+	const t = createTranslator({
+		locale,
+		messages: messages[getIntlLanguage(locale)],
+		namespace: "mdx",
+	});
 
 	return {
 		/** @see https://github.com/syntax-tree/mdast-util-to-hast/blob/13.0.0/lib/footer.js#L81 */
@@ -31,7 +38,8 @@ export function createRemarkRehypeOptions(locale: IntlLocale) {
 		/** @see https://github.com/syntax-tree/mdast-util-to-hast/blob/13.0.0/lib/footer.js#L108 */
 		footnoteBackLabel(referenceIndex, rereferenceIndex) {
 			return t("footnote-back-label", {
-				reference: String(referenceIndex + 1) + (rereferenceIndex > 1 ? `-${String(rereferenceIndex)}` : ""),
+				reference:
+					String(referenceIndex + 1) + (rereferenceIndex > 1 ? `-${String(rereferenceIndex)}` : ""),
 			});
 		},
 		footnoteLabel: t("footnotes"),

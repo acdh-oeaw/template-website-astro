@@ -1,7 +1,6 @@
 /** @jsxRuntime automatic  */
 /** @jsxImportSource react */
 
-
 import { createAssetOptions, createComponent } from "@acdh-oeaw/keystatic-lib";
 import { fields } from "@keystatic/core";
 import { wrapper } from "@keystatic/core/content-components";
@@ -24,7 +23,8 @@ export const createFigure = createComponent((paths, _locale) => {
 				}),
 				alt: fields.text({
 					label: "Image description for assistive technology",
-					description: "Leave empty if the image is only decorative or already explained in the text",
+					description:
+						"Leave empty if the image is only decorative or already explained in the text",
 					validation: { isRequired: false },
 				}),
 				alignment: fields.select({

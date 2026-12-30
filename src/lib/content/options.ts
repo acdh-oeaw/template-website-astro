@@ -26,7 +26,6 @@ export const socialMediaKinds = [
 	{ label: "Mastodon", value: "mastodon" },
 	{ label: "ORCID", value: "orcid" },
 	{ label: "RSS Feed", value: "rss" },
-	{ label: "Twitter", value: "twitter" },
 	{ label: "Website", value: "website" },
 	{ label: "YouTube", value: "youtube" },
 ] as const;
