@@ -1,12 +1,6 @@
 <script lang="ts">
+	import type { ColorScheme } from "@acdh-oeaw/color-schemes";
 	import type { Snippet } from "svelte";
-
-	import {
-		type ColorScheme,
-		getColorScheme,
-		setColorScheme,
-		subscribeToColorScheme,
-	} from "@/lib/color-scheme/color-scheme";
 
 	interface Props {
 		colorSchemes: Record<ColorScheme, string>;
@@ -20,11 +14,11 @@
 
 	const { colorSchemes, label, ...icons }: Props = $props();
 
-	let selectedValue = $state(getColorScheme());
+	let selectedValue = $state(window.__colorScheme.get());
 
 	$effect(() => {
-		return subscribeToColorScheme(() => {
-			selectedValue = getColorScheme();
+		return window.__colorScheme.subscribe(() => {
+			selectedValue = window.__colorScheme.get();
 		});
 	});
 </script>
@@ -46,7 +40,7 @@
 				checked={value === selectedValue}
 				name="color-scheme"
 				onchange={(event) => {
-					setColorScheme(event.currentTarget.value as ColorScheme);
+					window.__colorScheme.set(event.currentTarget.value as ColorScheme);
 				}}
 				type="radio"
 				{value}

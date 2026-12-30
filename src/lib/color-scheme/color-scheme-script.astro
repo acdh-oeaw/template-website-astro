@@ -1,11 +1,13 @@
 ---
-import { colorSchemeScript } from "@/lib/color-scheme/color-scheme";
+import { createColorSchemeScript } from "@acdh-oeaw/color-schemes";
 ---
 
-<script is:inline set:html={colorSchemeScript} />
+{/* Runs before first paint, so the page never renders with the wrong color scheme. */}
+<script is:inline set:html={`(${String(createColorSchemeScript)})();`} />
 
-<script>
-	import { syncColorScheme } from "@/lib/color-scheme/color-scheme";
-
-	syncColorScheme();
+<script is:inline>
+	/** `ClientRouter` replaces the attributes of `<html>` with those of the new document. */
+	document.addEventListener("astro:before-swap", (event) => {
+		window.__colorScheme.apply(event.newDocument);
+	});
 </script>
