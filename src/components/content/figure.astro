@@ -19,11 +19,9 @@ const { alignment = "stretch", alt = "", src } = Astro.props;
 	class:list={alignment === "center" ? "justify-center" : undefined}
 >
 	<Image alt={alt} src={src} />
-	{
-		Astro.slots.has("default") ? (
-			<figcaption>
-				<slot />
-			</figcaption>
-		) : null
-	}
+	{Astro.slots.has("default") ? (
+		<figcaption>
+			<slot />
+		</figcaption>
+	) : null}
 </figure>
