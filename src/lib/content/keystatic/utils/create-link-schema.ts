@@ -31,18 +31,6 @@ export function createLinkSchema<TPath extends `/${string}/`>(
 				validation: { isRequired: true },
 				...createAssetOptions(downloadPath),
 			}),
-			search: fields.object({
-				search: fields.text({
-					label: "Search params",
-					description: "For example `?q=acdh`.",
-					validation: { isRequired: false, pattern: validation.urlSearchParamsOptional },
-				}),
-				hash: fields.text({
-					label: "URL fragment",
-					description: "For example `#first-heading`.",
-					validation: { isRequired: false, pattern: validation.urlFragmentOptional },
-				}),
-			}),
 			pages: fields.object({
 				id: fields.relationship({
 					label: "Page",
