@@ -37,6 +37,7 @@ test.describe("i18n", () => {
 		const response = await page.goto("/unknown");
 		expect(response?.status()).toBe(404);
 		await expect(page.getByRole("heading", { name: i18n.t("NotFoundPage.title") })).toBeVisible();
+		await expect(page.getByText(i18n.t("NotFoundPage.description"))).toBeVisible();
 	});
 
 	test("should display localised not-found page for unknown pathname", async ({
@@ -47,6 +48,7 @@ test.describe("i18n", () => {
 		const response = await page.goto("/de/unknown");
 		expect(response?.status()).toBe(404);
 		await expect(page.getByRole("heading", { name: i18n.t("NotFoundPage.title") })).toBeVisible();
+		await expect(page.getByText(i18n.t("NotFoundPage.description"))).toBeVisible();
 	});
 
 	test("should support switching locale", async ({ createI18n, createImprintPage, page }) => {
