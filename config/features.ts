@@ -33,7 +33,6 @@ export const features: Record<string, Feature> = {
 			"src/lib/content/keystatic/is-keystatic-enabled.ts",
 			"src/lib/content/keystatic/logo.tsx",
 			"src/lib/content/keystatic/page.ts",
-			"src/lib/content/keystatic/utils/create-preview-url.ts",
 			"src/pages/admin.astro",
 			"src/pages/api/keystatic/",
 			"src/pages/keystatic/",
@@ -61,7 +60,7 @@ export const features: Record<string, Feature> = {
 		],
 		steps: [
 			"Keep the other files in `src/lib/content/keystatic/`, `@acdh-oeaw/keystatic-lib` and `@keystatic/core`: content is still read and validated with the keystatic schema.",
-			'In `src/lib/content/keystatic/config.ts`, set `storage` to `{ kind: "local" }`, and remove `ui`. Remove `previewUrl` from collections and singletons, and the `components` of their `mdx` fields which are imported from `keystatic/components`.',
+			'In `src/lib/content/keystatic/config.ts`, set `storage` to `{ kind: "local" }`, and remove `ui`. In collections and singletons, remove the `components` of `mdx` fields which are imported from `keystatic/components`.',
 			"In `astro.config.ts`, remove the `react` integration, the `exclude` option of `svelte`, the `/admin/` filter of `sitemap`, and `server.host`.",
 			"Remove the override for `keystatic` files from `.oxlintrc.json`, `jsx` from `tsconfig.json`, and `lucide-react` from `.vscode/settings.json`.",
 			"Remove the secret mounts from the build command in `Dockerfile`, and `secrets` from the build step in `.github/workflows/build-deploy.yaml`.",

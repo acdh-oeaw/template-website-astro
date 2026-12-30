@@ -11,8 +11,6 @@ import { createFigure } from "@/lib/content/keystatic/components/figure";
 import { createFootnote } from "@/lib/content/keystatic/components/footnote";
 import { createLink } from "@/lib/content/keystatic/components/link";
 
-// import { createPreviewUrl } from "@/lib/content/keystatic/utils/create-preview-url";
-
 export const createPages = createCollection("/pages/", (paths, locale) => {
 	return collection({
 		label: createLabel("Pages", locale),
@@ -21,7 +19,6 @@ export const createPages = createCollection("/pages/", (paths, locale) => {
 		slugField: "title",
 		columns: ["title"],
 		entryLayout: "form",
-		// previewUrl: createPreviewUrl(`/${locale}/{slug}/`),
 		schema: {
 			title: fields.slug({
 				name: {
