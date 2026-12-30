@@ -78,6 +78,28 @@ test.describe("main navigation", () => {
 		});
 	});
 
+	test.describe("mobile menu", () => {
+		test.use({ viewport: { width: 393, height: 852 } });
+
+		test("should not have accessibility violations when open", async ({
+			createAccessibilityScanner,
+			createIndexPage,
+		}) => {
+			const { indexPage, i18n } = await createIndexPage(defaultLocale);
+			await indexPage.goto();
+			const { page } = indexPage;
+			const label = i18n.t("DefaultHeader.navigation.menu.label");
+
+			await page.getByRole("button", { name: label }).click();
+			const navigation = page.getByRole("navigation", { name: label });
+			await expect(navigation).toBeVisible();
+			await navigation.locator("summary").first().click();
+
+			const { getViolations } = await createAccessibilityScanner();
+			expect(await getViolations()).toStrictEqual([]);
+		});
+	});
+
 	test.describe("menu", () => {
 		test.use({ viewport: { width: 1440, height: 1024 } });
 
@@ -114,6 +136,21 @@ test.describe("main navigation", () => {
 
 			await button.click();
 			await expect(popover).toBeHidden();
+		});
+
+		test("should not have accessibility violations when open", async ({
+			createAccessibilityScanner,
+			createIndexPage,
+		}) => {
+			const { indexPage } = await createIndexPage(defaultLocale);
+			await indexPage.goto();
+			const { button, popover } = getMenu(indexPage.page);
+
+			await button.click();
+			await expect(popover.getByRole("list")).toBeVisible();
+
+			const { getViolations } = await createAccessibilityScanner();
+			expect(await getViolations()).toStrictEqual([]);
 		});
 
 		test("should close with escape, and when clicking outside", async ({ createIndexPage }) => {

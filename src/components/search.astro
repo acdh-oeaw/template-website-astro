@@ -36,6 +36,7 @@ const label = t("trigger");
 			</form>
 			<div class="relative mt-8">
 				<div data-pagefind></div>
+				<div class="sr-only" data-status role="status"></div>
 			</div>
 		</div>
 	</dialog>
@@ -97,16 +98,18 @@ const label = t("trigger");
 			const trigger = this.querySelector<HTMLButtonElement>("button[data-trigger]");
 			const dialog = this.querySelector("dialog");
 			const container = this.querySelector<HTMLElement>("[data-pagefind]");
+			const status = this.querySelector<HTMLElement>("[data-status]");
 			assert(trigger);
 			assert(dialog);
 			assert(container);
+			assert(status);
 
 			trigger.addEventListener(
 				"click",
 				() => {
 					dialog.showModal();
 
-					void this.#load(container).then(() => {
+					void this.#load(container, status).then(() => {
 						if (dialog.open) {
 							container.querySelector("input")?.focus();
 						}
@@ -130,7 +133,7 @@ const label = t("trigger");
 		}
 
 		/** The search ui is only downloaded when the dialog is first opened. */
-		async #load(element: HTMLElement) {
+		async #load(element: HTMLElement, status: HTMLElement) {
 			// @ts-expect-error -- Missing types for `@pagefind/default-ui` package.
 			const { PagefindUI } = await import("@pagefind/default-ui");
 
@@ -147,6 +150,19 @@ const label = t("trigger");
 				showImages: false,
 				showSubResults: true,
 			});
+
+			/** The input is only labelled by its placeholder and title. */
+			const input = element.querySelector("input");
+			input?.setAttribute("aria-label", input.title);
+
+			/** Announces the number of results, which pagefind only shows visually. */
+			new MutationObserver(() => {
+				const message = element.querySelector(".pagefind-ui__message")?.textContent.trim() ?? "";
+
+				if (status.textContent !== message) {
+					status.textContent = message;
+				}
+			}).observe(element, { characterData: true, childList: true, subtree: true });
 		}
 	}
 

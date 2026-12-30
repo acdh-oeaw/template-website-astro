@@ -4,7 +4,7 @@ import { expect, test } from "~/e2e/lib/test";
 test.describe("search", () => {
 	test.use({ viewport: { width: 1440, height: 1024 } });
 
-	test("should search in dialog", async ({ createIndexPage }) => {
+	test("should search in dialog", async ({ createAccessibilityScanner, createIndexPage }) => {
 		const { indexPage, i18n } = await createIndexPage(defaultLocale);
 		const { page } = indexPage;
 		await indexPage.goto();
@@ -18,6 +18,10 @@ test.describe("search", () => {
 		await expect(input).toBeFocused();
 		await input.fill("imprint");
 		await expect(dialog.getByRole("listitem").getByRole("link").first()).toBeVisible();
+		await expect(dialog.getByRole("status")).toHaveText(/imprint/);
+
+		const { getViolations } = await createAccessibilityScanner();
+		expect(await getViolations()).toStrictEqual([]);
 
 		await dialog.getByRole("button", { name: i18n.t("SearchDialog.close") }).click();
 		await expect(dialog).toBeHidden();
