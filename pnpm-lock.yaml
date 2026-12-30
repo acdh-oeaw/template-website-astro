@@ -189,9 +189,6 @@ importers:
 
   .:
     dependencies:
-      '@acdh-oeaw/color-schemes':
-        specifier: ^0.0.3
-        version: 0.0.3
       '@acdh-oeaw/keystatic-lib':
         specifier: ^0.8.2
         version: 0.8.2(@keystar/ui@0.10.2(react-aria@3.50.0(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react-dom@19.2.4(react@19.2.4))(react-stately@3.48.0(@types/react@19.2.14)(react@19.2.4))(react@19.2.4))(@keystatic/core@0.6.10(@keystar/ui@0.10.2(react-aria@3.50.0(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react-dom@19.2.4(react@19.2.4))(react-stately@3.48.0(@types/react@19.2.14)(react@19.2.4))(react@19.2.4))(react-aria@3.50.0(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react-dom@19.2.4(react@19.2.4))(react-stately@3.48.0(@types/react@19.2.14)(react@19.2.4))(react@19.2.4)(supports-color@8.1.1))(react@19.2.4)
@@ -428,9 +425,6 @@ packages:
     peerDependenciesMeta:
       graphql:
         optional: true
-
-  '@acdh-oeaw/color-schemes@0.0.3':
-    resolution: {integrity: sha512-thkiGKqdRBf9HG9l+Gt+M8lZHnnC3GUvXiTb33HW9BlxHcoAiMxsV02IS+loWPX6yVobIgEq2WkflzLyNJh/rw==}
 
   '@acdh-oeaw/content-lib@0.2.0':
     resolution: {integrity: sha512-IX/lbJLP9WiNF6Btbc7y1gWnNgrwIoD3fjZZatXdctI9h7BcCpyfEyxnWjx3Ugj3etiEw27CfH4DbuVS9113bg==}
@@ -4885,8 +4879,6 @@ snapshots:
   '@0no-co/graphql.web@1.2.0(graphql@16.13.2)':
     optionalDependencies:
       graphql: 16.13.2
-
-  '@acdh-oeaw/color-schemes@0.0.3': {}
 
   '@acdh-oeaw/content-lib@0.2.0':
     dependencies:
