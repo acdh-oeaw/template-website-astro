@@ -1,6 +1,7 @@
 /**
- * Optional features of the template. Projects remove features they don't need with the
- * `remove-feature` skill, or by hand.
+ * Features which are part of the template. Projects remove those they don't need with the
+ * `template-features` skill, or by hand. Features which are not part of the template, but can be added,
+ * are in `features/`.
  */
 export interface Feature {
 	description: string;
@@ -65,34 +66,6 @@ export const features: Record<string, Feature> = {
 			"Remove the override for `keystatic` files from `.oxlintrc.json`, `jsx` from `tsconfig.json`, and `lucide-react` from `.vscode/settings.json`.",
 			"Remove the secret mounts from the build command in `Dockerfile`, and `secrets` from the build step in `.github/workflows/build-deploy.yaml`.",
 			"Remove the section about editing content in the cms from `readme.md`.",
-		],
-	},
-	contact: {
-		description: "Contact form which sends emails via smtp, with mailpit in local development.",
-		paths: [
-			"docker-compose.yaml",
-			"e2e/lib/fixtures/contact-page.ts",
-			"e2e/lib/fixtures/email-service.ts",
-			"e2e/tests/pages/contact.test.ts",
-			"src/config/email.config.ts",
-			"src/lib/email/",
-			"src/pages/[locale]/contact.astro",
-		],
-		dependencies: ["@types/nodemailer", "nodemailer"],
-		variables: [
-			"EMAIL_ADDRESS",
-			"EMAIL_SERVICE_API_BASE_URL",
-			"EMAIL_SMTP_PASSWORD",
-			"EMAIL_SMTP_PORT",
-			"EMAIL_SMTP_SERVER",
-			"EMAIL_SMTP_USERNAME",
-		],
-		steps: [
-			"Remove the contact link from `links` in `src/components/default-footer.astro`, and links to `/contact` from `content/*/navigation/` and `content/*/index-page/`. Links are not type-checked.",
-			"Remove `ContactPage` and the contact link of the footer from `messages/`.",
-			"Remove the `dev:services:email:*` scripts from `package.json`.",
-			"Remove the `email` service and `depends_on` from `e2e/docker/compose.yaml`. `docker-compose.yaml` only has the email service: keep it when the project added others.",
-			"Keep the `email` social media link, which is not part of the form.",
 		],
 	},
 	"rss-feed": {

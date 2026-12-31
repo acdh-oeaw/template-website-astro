@@ -1,0 +1,167 @@
+diff --git a/.env.local.example b/.env.local.example
+index a668a8e..4f4b7bd 100644
+--- a/.env.local.example
++++ b/.env.local.example
+@@ -39,3 +39,22 @@ PUBLIC_APP_MATOMO_BASE_URL="https://matomo.acdh.oeaw.ac.at"
+ # PUBLIC_KEYSTATIC_GITHUB_REPO_NAME=
+ # PUBLIC_KEYSTATIC_GITHUB_REPO_OWNER="acdh-oeaw"
+ # PUBLIC_KEYSTATIC_MODE="github"
++
++# =================================================================================================
++# email
++# =================================================================================================
++
++# local
++EMAIL_ADDRESS="acdh@example.com"
++EMAIL_SMTP_PORT="1025"
++EMAIL_SMTP_SERVER="localhost"
++
++# e2e tests
++EMAIL_SERVICE_API_BASE_URL="http://localhost:8025"
++
++# production
++# EMAIL_ADDRESS=
++# EMAIL_SMTP_PORT="587"
++# EMAIL_SMTP_SERVER="smtp.oeaw.ac.at"
++# EMAIL_SMTP_USERNAME=
++# EMAIL_SMTP_PASSWORD=
+diff --git a/.github/workflows/validate.yaml b/.github/workflows/validate.yaml
+index 1eadcb6..2094801 100644
+--- a/.github/workflows/validate.yaml
++++ b/.github/workflows/validate.yaml
+@@ -53,6 +53,9 @@ jobs:
+         feature: ${{ fromJSON(github.repository == 'acdh-oeaw/template-website-astro' && '["none", "contact-form"]' || '["none"]') }}
+ 
+     env:
++      EMAIL_ADDRESS: "acdh@example.org"
++      EMAIL_SMTP_PORT: "1025"
++      EMAIL_SMTP_SERVER: "localhost"
+       PUBLIC_APP_BASE_URL: "http://localhost:3000"
+       PUBLIC_APP_BOTS: "disabled"
+       PUBLIC_APP_IMPRINT_CUSTOM_CONFIG: "disabled"
+diff --git a/e2e/docker/compose.yaml b/e2e/docker/compose.yaml
+index b00fa48..d985202 100644
+--- a/e2e/docker/compose.yaml
++++ b/e2e/docker/compose.yaml
+@@ -1,6 +1,9 @@
+ name: website-e2e
+ 
+ services:
++  email:
++    image: axllent/mailpit:latest
++
+   e2e:
+     build:
+       context: .
+@@ -8,6 +11,9 @@ services:
+         - NODE_VERSION
+         - PNPM_VERSION
+         - PLAYWRIGHT_VERSION
++    depends_on:
++      email:
++        condition: service_healthy
+     # match the architecture of the github-hosted runner, including on apple silicon.
+     platform: linux/amd64
+     init: true
+@@ -16,6 +22,10 @@ services:
+     environment:
+       CI: "true"
+       HOME: /tmp
++      EMAIL_ADDRESS: acdh@example.org
++      EMAIL_SERVICE_API_BASE_URL: http://email:8025
++      EMAIL_SMTP_PORT: "1025"
++      EMAIL_SMTP_SERVER: email
+       PUBLIC_APP_BASE_URL: http://localhost:3000
+       PUBLIC_APP_BOTS: disabled
+       PUBLIC_APP_IMPRINT_CUSTOM_CONFIG: disabled
+diff --git a/e2e/lib/test.ts b/e2e/lib/test.ts
+index adc9579..9d2c427 100644
+--- a/e2e/lib/test.ts
++++ b/e2e/lib/test.ts
+@@ -5,6 +5,8 @@ import { env } from "@/config/env.config";
+ import { defaultLocale, type IntlLocale } from "@/lib/i18n/locales";
+ import { isRemote } from "~/e2e/lib/environment";
+ import { type AccessibilityScanner, createAccessibilityScanner } from "~/e2e/lib/fixtures/a11y";
++import { ContactPage } from "~/e2e/lib/fixtures/contact-page";
++import { createEmailService, type EmailService } from "~/e2e/lib/fixtures/email-service";
+ import { createI18n, type I18n, type WithI18n } from "~/e2e/lib/fixtures/i18n";
+ import { ImprintPage } from "~/e2e/lib/fixtures/imprint-page";
+ import { IndexPage } from "~/e2e/lib/fixtures/index-page";
+@@ -14,7 +16,9 @@ interface Fixtures {
+ 	beforeEachTest: void;
+ 
+ 	createAccessibilityScanner: () => Promise<AccessibilityScanner>;
++	createEmailService: () => EmailService;
+ 	createI18n: (locale: IntlLocale) => Promise<I18n>;
++	createContactPage: (locale: IntlLocale) => Promise<WithI18n<{ contactPage: ContactPage }>>;
+ 	createImprintPage: (locale: IntlLocale) => Promise<WithI18n<{ imprintPage: ImprintPage }>>;
+ 	createIndexPage: (locale: IntlLocale) => Promise<WithI18n<{ indexPage: IndexPage }>>;
+ }
+@@ -45,12 +49,28 @@ export const test = base.extend<Fixtures>({
+ 		});
+ 	},
+ 
++	async createEmailService({ request }, use) {
++		await use(() => {
++			return createEmailService(request);
++		});
++	},
++
+ 	async createI18n({ page }, use) {
+ 		await use((locale) => {
+ 			return createI18n(page, locale);
+ 		});
+ 	},
+ 
++	async createContactPage({ page }, use) {
++		async function createContactPage(locale = defaultLocale) {
++			const i18n = await createI18n(page, locale);
++			const contactPage = new ContactPage(page, locale, i18n);
++			return { i18n, contactPage };
++		}
++
++		await use(createContactPage);
++	},
++
+ 	async createImprintPage({ page }, use) {
+ 		async function createImprintPage(locale = defaultLocale) {
+ 			const i18n = await createI18n(page, locale);
+diff --git a/src/components/default-footer.astro b/src/components/default-footer.astro
+index 1e0b9ee..315b00d 100644
+--- a/src/components/default-footer.astro
++++ b/src/components/default-footer.astro
+@@ -18,6 +18,11 @@ const links = {
+ 		href: "/",
+ 		label: t("navigation.items.home"),
+ 	},
++	contact: {
++		type: "link",
++		href: "/contact",
++		label: t("navigation.items.contact"),
++	},
+ 	imprint: {
+ 		type: "link",
+ 		href: "/imprint",
+diff --git a/src/config/env.config.ts b/src/config/env.config.ts
+index 597b171..76807a4 100644
+--- a/src/config/env.config.ts
++++ b/src/config/env.config.ts
+@@ -50,6 +50,18 @@ export const env = createEnv({
+ 		private(environment) {
+ 			const schema = v.object({
+ 				CI: v.optional(v.pipe(v.unknown(), v.transform(Boolean), v.boolean())),
++				EMAIL_ADDRESS: v.pipe(v.string(), v.email()),
++				EMAIL_SERVICE_API_BASE_URL: v.optional(v.pipe(v.string(), v.url())),
++				EMAIL_SMTP_PASSWORD: v.optional(v.pipe(v.string(), v.nonEmpty())),
++				EMAIL_SMTP_PORT: v.pipe(
++					v.string(),
++					v.transform(Number),
++					v.number(),
++					v.integer(),
++					v.minValue(1),
++				),
++				EMAIL_SMTP_SERVER: v.pipe(v.string(), v.nonEmpty()),
++				EMAIL_SMTP_USERNAME: v.optional(v.pipe(v.string(), v.nonEmpty())),
+ 				KEYSTATIC_GITHUB_CLIENT_ID: v.optional(v.pipe(v.string(), v.nonEmpty())),
+ 				KEYSTATIC_GITHUB_CLIENT_SECRET: v.optional(v.pipe(v.string(), v.nonEmpty())),
+ 				KEYSTATIC_SECRET: v.optional(v.pipe(v.string(), v.nonEmpty())),

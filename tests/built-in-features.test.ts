@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { features } from "../config/features.ts";
+import { features } from "../config/built-in-features.ts";
 
 const projectRoot = join(import.meta.dirname, "..");
 

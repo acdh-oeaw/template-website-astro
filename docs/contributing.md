@@ -22,12 +22,6 @@ cp .env.local.example .env.local
 
 | environment variable                | required | default    | description                    |
 | ----------------------------------- | -------- | ---------- | ------------------------------ |
-| EMAIL_ADDRESS                       | true     |            | contact form recipient, sender |
-| EMAIL_SERVICE_API_BASE_URL          | false    |            | development email service api  |
-| EMAIL_SMTP_PASSWORD                 | false    |            |                                |
-| EMAIL_SMTP_PORT                     | true     |            | email server port              |
-| EMAIL_SMTP_SERVER                   | true     |            | email server hostname          |
-| EMAIL_SMTP_USERNAME                 | false    |            |                                |
 | KEYSTATIC_GITHUB_CLIENT_ID          | false    |            | github oauth2 client id        |
 | KEYSTATIC_GITHUB_CLIENT_SECRET      | false    |            | github oauth2 client secret    |
 | KEYSTATIC_SECRET                    | false    |            |                                |
@@ -118,9 +112,8 @@ pnpm run test:e2e:update-snapshots
 
 both commands accept `playwright` options, e.g. `--project chromium`.
 
-to run tests without docker, install browsers with `pnpm run test:e2e:install`, start the email
-service with `pnpm run dev:services:email:up`, and run `pnpm run test:e2e`. visual tests may fail,
-because fonts differ between operating systems.
+to run tests without docker, install browsers with `pnpm run test:e2e:install`, and run
+`pnpm run test:e2e`. visual tests may fail, because fonts differ between operating systems.
 
 tests create their own production build, which replaces the `dist` folder when not using docker. they
 use a [stand-in for the matomo server](../e2e/lib/matomo-server.ts), so page views are never sent to
@@ -130,7 +123,9 @@ port.
 
 ## unit tests
 
-`pnpm test` checks that the [list of optional features](../config/features.ts) matches the repository.
+run unit tests with `pnpm test`. they also check that the
+[list of built-in features](../config/built-in-features.ts) matches the repository, and test the script
+which adds and removes [optional features](./optional-features.md).
 
 ## content processing pipeline
 

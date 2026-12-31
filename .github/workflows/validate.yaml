@@ -39,16 +39,20 @@ jobs:
               - '!(content|public)/**'
 
   validate:
-    name: Validate
+    name: ${{ matrix.feature == 'none' && 'Validate' || format('Validate with {0}', matrix.feature) }}
     needs: [changes]
     if: ${{ needs.changes.outputs.src == 'true' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 60
 
+    strategy:
+      fail-fast: false
+      matrix:
+        # `none`, and in the template also each feature in `features/`. websites don't test features which they
+        # did not add, and those which they did are part of the website.
+        feature: ${{ fromJSON(github.repository == 'acdh-oeaw/template-website-astro' && '["none", "contact-form"]' || '["none"]') }}
+
     env:
-      EMAIL_ADDRESS: "acdh@example.org"
-      EMAIL_SMTP_PORT: "1025"
-      EMAIL_SMTP_SERVER: "localhost"
       PUBLIC_APP_BASE_URL: "http://localhost:3000"
       PUBLIC_APP_BOTS: "disabled"
       PUBLIC_APP_IMPRINT_CUSTOM_CONFIG: "disabled"
@@ -75,6 +79,28 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --no-runtime
 
+      - name: Add feature
+        if: ${{ matrix.feature != 'none' }}
+        run: pnpm run feature add "$FEATURE"
+        env:
+          FEATURE: ${{ matrix.feature }}
+
+      - name: Check that removing the feature restores the template
+        if: ${{ matrix.feature != 'none' }}
+        run: |
+          git -c user.name=ci -c user.email=ci@localhost commit --quiet --no-verify --message "add $FEATURE"
+          pnpm run feature remove "$FEATURE"
+          git diff --exit-code HEAD~1 -- . ":!pnpm-lock.yaml" ":!config/template.json"
+          git reset --quiet --hard
+          pnpm install --frozen-lockfile --no-runtime
+        env:
+          FEATURE: ${{ matrix.feature }}
+
+      # features can require variables which this workflow does not set, because it is the one without the feature.
+      - name: Set environment variables of the feature
+        if: ${{ matrix.feature != 'none' }}
+        run: cp .env.local.example .env.local
+
       - name: Format
         run: pnpm run format:check
 
@@ -91,12 +117,13 @@ jobs:
         run: pnpm run test
 
       - name: Run e2e tests
-        run: pnpm run test:e2e:docker
+        # features can change how pages look, and have no snapshots.
+        run: pnpm run test:e2e:docker ${{ matrix.feature != 'none' && '--grep-invert "should not have visible changes"' || '' }}
 
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: playwright-report
+          name: playwright-report${{ matrix.feature != 'none' && format('-{0}', matrix.feature) || '' }}
           path: playwright-report/
           retention-days: 30
 

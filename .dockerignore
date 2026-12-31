@@ -72,6 +72,9 @@ dist/
 .env
 .env.*
 
+# features which can be added
+/features/
+
 # tests
 /e2e/
 /test/

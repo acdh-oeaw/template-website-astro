@@ -1,9 +1,4 @@
 {
-	"mdx": {
-		"footnote-back-label": "Zurück zur Referenz {reference}",
-		"footnotes": "Fußnoten",
-		"tableOfContents": "Inhaltsverzeichnis"
-	},
 	"ColorSchemeSwitcher": {
 		"color-schemes": {
 			"dark": "Dunkel",
@@ -12,28 +7,9 @@
 		},
 		"label": "Farbschema"
 	},
-	"ContactPage": {
-		"form": {
-			"email": "Email-Adresse",
-			"message": "Nachricht",
-			"name": "Name",
-			"status": {
-				"invalid-input": "Ungültige Eingabe.",
-				"success": "Nachricht erfolgreich gesendet.",
-				"unknown-error": "Konnte Nachricht nicht senden."
-			},
-			"subject": "Betreff",
-			"submit": "Absenden"
-		},
-		"meta": {
-			"title": "Kontakt"
-		},
-		"title": "Kontakt"
-	},
 	"DefaultFooter": {
 		"navigation": {
 			"items": {
-				"contact": "Kontakt",
 				"home": "Startseite",
 				"imprint": "Impressum"
 			},
@@ -59,13 +35,13 @@
 	},
 	"DefaultHeader": {
 		"navigation": {
-			"menu": {
-				"label": "Navigationsmenü"
-			},
 			"items": {
 				"home": "Startseite"
 			},
-			"label": "Haupt"
+			"label": "Haupt",
+			"menu": {
+				"label": "Navigationsmenü"
+			}
 		}
 	},
 	"DefaultLayout": {
@@ -102,5 +78,10 @@
 	"SearchDialog": {
 		"close": "Dialog schließen",
 		"trigger": "Suchen"
+	},
+	"mdx": {
+		"footnote-back-label": "Zurück zur Referenz {reference}",
+		"footnotes": "Fußnoten",
+		"tableOfContents": "Inhaltsverzeichnis"
 	}
 }

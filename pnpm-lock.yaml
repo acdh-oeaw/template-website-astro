@@ -261,9 +261,6 @@ importers:
       negotiator:
         specifier: ^1.0.0
         version: 1.0.0
-      nodemailer:
-        specifier: ^7.0.11
-        version: 7.0.13
       pagefind:
         specifier: ^1.4.0
         version: 1.5.0
@@ -337,9 +334,6 @@ importers:
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
-      '@types/nodemailer':
-        specifier: ^7.0.4
-        version: 7.0.11
       '@types/react':
         specifier: ^19.2.7
         version: 19.2.14
@@ -2253,9 +2247,6 @@ packages:
   '@types/node@26.6.12':
     resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
 
-  '@types/nodemailer@7.0.11':
-    resolution: {integrity: sha512-E+U4RzR2dKrx+u3N4DlsmLaDC6mMZOM/TPROxA0UAPiTgI0y4CEFBmZE+coGWTjakDriRsXG368lNk1u9Q0a2g==}
-
   '@types/react-dom@19.2.3':
     resolution: {integrity: sha512-jp2L/eY6fn+KgVVQAOqYItbF0VY/YApe5Mz2F0aykSO8gx31bYCZyvSeYxCHKvzHG5eZjc+zyaS5BrBWya2+kQ==}
     peerDependencies:
@@ -3735,10 +3726,6 @@ packages:
               libc: musl
     version: 26.15.1
     hasBin: true
-
-  nodemailer@7.0.13:
-    resolution: {integrity: sha512-PNDFSJdP+KFgdsG3ZzMXCgquO7I6McjY2vlqILjtJd0hy8wEvtugS9xKRF2NWlPNGxvLCXlTNIae4serI7dinw==}
-    engines: {node: '>=6.0.0'}
 
   normalize-path@3.0.0:
     resolution: {integrity: sha512-6eZs5Ls3WtCisHWp9S2GUy8dqkpGi4BVSz3GaqiE6ezub0512ESztXUwUB6C6IKbQkY2Pnb/mD4WYojCRwcwLA==}
@@ -6365,10 +6352,6 @@ snapshots:
     dependencies:
       undici-types: 8.9.0
 
-  '@types/nodemailer@7.0.11':
-    dependencies:
-      '@types/node': 26.6.12
-
   '@types/react-dom@19.2.3(@types/react@19.2.14)':
     dependencies:
       '@types/react': 19.2.14
@@ -8026,8 +8009,6 @@ snapshots:
   node-mock-http@1.0.4: {}
 
   node@runtime:26.15.1: {}
-
-  nodemailer@7.0.13: {}
 
   normalize-path@3.0.0: {}
 
