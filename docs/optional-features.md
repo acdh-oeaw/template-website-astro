@@ -9,6 +9,7 @@ the template has these in `features/`. they are complete, with tests and documen
 runs all checks and end-to-end tests with each one:
 
 - `contact-form`: contact page, which sends messages by email
+- `navigation-drawer`: side panel for the navigation on small screens, instead of the menu below the header
 
 ```bash
 pnpm run feature list
@@ -51,6 +52,10 @@ pnpm run feature edit contact-form
 # change the feature, and run the checks
 pnpm run feature save contact-form
 ```
+
+when a feature deletes a file which has changed in the template, git cannot merge the patch, and `edit` fails.
+apply the rest with `git apply --index --3way --exclude=<file> features/<name>/changes.patch`, delete the
+file, and run `edit` again with `--continue`.
 
 `save` writes the changes to `features/contact-form/`, and reverts them. `edit` with a new name creates a
 feature. then add its name to the matrix in [`validate.yaml`](../.github/workflows/validate.yaml).

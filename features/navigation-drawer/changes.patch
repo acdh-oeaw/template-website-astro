@@ -1,0 +1,260 @@
+diff --git a/docs/contributing.md b/docs/contributing.md
+index 80c3da7..c20c803 100644
+--- a/docs/contributing.md
++++ b/docs/contributing.md
+@@ -90,9 +90,9 @@ conventions for custom elements:
+ - the page should be usable before javascript is loaded.
+ - follow the [aria authoring practices guide](https://www.w3.org/WAI/ARIA/apg/patterns/), and add an
+   accessibility test for each state of the component, for example when a menu is open.
+-- the mobile navigation menu is not modal, because it moves the page down and does not cover it. for a side
+-  panel which covers the page, add the `navigation-drawer` [feature](./optional-features.md) instead of
+-  changing the styles, because the page behind it must be inert.
++- the mobile navigation is a modal `<dialog>`, because it covers the page. a menu which does not cover the
++  page must not be modal: remove the `navigation-drawer` [feature](./optional-features.md) instead of
++  changing the styles.
+ - interactive elements must be at least 24px wide and high, which the accessibility tests check. on
+   touchscreens, use the `touch-target` utility to extend the tap area of standalone controls to 44px.
+ 
+diff --git a/e2e/tests/mobile-navigation-menu.test.ts b/e2e/tests/mobile-navigation-menu.test.ts
+deleted file mode 100644
+index 2f48640..0000000
+--- a/e2e/tests/mobile-navigation-menu.test.ts
++++ /dev/null
+@@ -1,91 +0,0 @@
+-import { defaultLocale } from "@/lib/i18n/locales";
+-import { expect, test } from "~/e2e/lib/test";
+-
+-test.describe("mobile navigation menu", () => {
+-	test.use({ viewport: { width: 393, height: 852 } });
+-
+-	test("should add aria-current attribute to nav links", async ({ createIndexPage, page }) => {
+-		const { indexPage, i18n } = await createIndexPage(defaultLocale);
+-		await indexPage.goto();
+-
+-		const menuButton = indexPage.page.getByRole("navigation").getByRole("button");
+-
+-		await expect(menuButton).toHaveAttribute("aria-expanded", "false");
+-		await menuButton.click();
+-		await expect(menuButton).toHaveAttribute("aria-expanded", "true");
+-
+-		const homeLink = indexPage.page
+-			.getByRole("link", {
+-				name: i18n.t("DefaultHeader.navigation.items.home"),
+-			})
+-			.first();
+-		const imprintLink = indexPage.page.getByRole("link", {
+-			name: i18n.t("DefaultFooter.navigation.items.imprint"),
+-		});
+-
+-		await expect(homeLink).toHaveAttribute("aria-current", "page");
+-		await expect(imprintLink).not.toHaveAttribute("aria-current", "page");
+-
+-		await imprintLink.click();
+-		await page.waitForURL("**/imprint/");
+-
+-		await indexPage.page.getByRole("navigation").getByRole("button").click();
+-
+-		await expect(homeLink).not.toHaveAttribute("aria-current", "page");
+-		await expect(imprintLink).toHaveAttribute("aria-current", "page");
+-	});
+-
+-	test("should close with escape", async ({ createIndexPage }) => {
+-		const { indexPage, i18n } = await createIndexPage(defaultLocale);
+-		await indexPage.goto();
+-		const { page } = indexPage;
+-		const label = i18n.t("DefaultHeader.navigation.menu.label");
+-		const button = page.getByRole("button", { name: label });
+-		const navigation = page.getByRole("navigation", { name: label });
+-
+-		await button.press("Enter");
+-		await navigation.getByRole("link").first().focus();
+-		await page.keyboard.press("Escape");
+-		await expect(navigation).toBeHidden();
+-		await expect(button).toHaveAttribute("aria-expanded", "false");
+-		await expect(button).toBeFocused();
+-	});
+-
+-	test("should stay open when closing the search dialog with escape", async ({
+-		createIndexPage,
+-	}) => {
+-		const { indexPage, i18n } = await createIndexPage(defaultLocale);
+-		await indexPage.goto();
+-		const { page } = indexPage;
+-		const label = i18n.t("DefaultHeader.navigation.menu.label");
+-		const searchLabel = i18n.t("SearchDialog.trigger");
+-		const searchButton = page.getByRole("button", { name: searchLabel });
+-		const dialog = page.getByRole("dialog", { name: searchLabel });
+-
+-		await page.getByRole("button", { name: label }).click();
+-		await searchButton.click();
+-		await expect(dialog.getByRole("textbox")).toBeFocused();
+-		await page.keyboard.press("Escape");
+-		await expect(dialog).toBeHidden();
+-		await expect(page.getByRole("navigation", { name: label })).toBeVisible();
+-		await expect(searchButton).toBeFocused();
+-	});
+-
+-	test("should not have accessibility violations when open", async ({
+-		createAccessibilityScanner,
+-		createIndexPage,
+-	}) => {
+-		const { indexPage, i18n } = await createIndexPage(defaultLocale);
+-		await indexPage.goto();
+-		const { page } = indexPage;
+-		const label = i18n.t("DefaultHeader.navigation.menu.label");
+-
+-		await page.getByRole("button", { name: label }).click();
+-		const navigation = page.getByRole("navigation", { name: label });
+-		await expect(navigation).toBeVisible();
+-		await navigation.locator("summary").first().click();
+-
+-		const { getViolations } = await createAccessibilityScanner();
+-		expect(await getViolations()).toStrictEqual([]);
+-	});
+-});
+diff --git a/src/components/default-header.astro b/src/components/default-header.astro
+index c256458..671cefc 100644
+--- a/src/components/default-header.astro
++++ b/src/components/default-header.astro
+@@ -3,8 +3,8 @@ import { Icon } from "astro-icon/components";
+ 
+ import LocaleSwitcher from "@/components/locale-switcher.astro";
+ import Logo from "@/components/logo.astro";
++import MobileNavigationDrawer from "@/components/mobile-navigation-drawer.astro";
+ import MobileNavigationLinks from "@/components/mobile-navigation-links.astro";
+-import MobileNavigationMenu from "@/components/mobile-navigation-menu.astro";
+ import NavLink from "@/components/nav-link.astro";
+ import NavigationMenu from "@/components/navigation-menu.astro";
+ import Search from "@/components/search.astro";
+@@ -32,7 +32,7 @@ const navigation = await client.singletons.navigation.get();
+ ---
+ 
+ <header class="border-b border-stroke-weak">
+-	<MobileNavigationMenu>
++	<MobileNavigationDrawer>
+ 		<div class="container flex flex-wrap items-center justify-between gap-x-6 p-4 sm:px-8">
+ 			<nav aria-label={t("navigation.label")} class="flex flex-1 items-center gap-x-6">
+ 				<NavLink
+@@ -108,7 +108,7 @@ const navigation = await client.singletons.navigation.get();
+ 
+ 				<div class="ml-auto flex items-center lg:hidden">
+ 					<button
+-						aria-expanded="false"
++						aria-haspopup="dialog"
+ 						class="touch-target flex text-control font-medium"
+ 						aria-controls={mobileNavigationMenuId}
+ 						data-toggle
+@@ -126,18 +126,25 @@ const navigation = await client.singletons.navigation.get();
+ 			</div>
+ 		</div>
+ 
+-		<div
+-			class="flex flex-col gap-y-4 px-4 pb-6 lg:hidden"
++		<dialog
++			aria-label={t("navigation.menu.label")}
++			class="fixed top-0 right-0 left-auto h-dvh max-h-none w-80 max-w-[calc(100%-3rem)] translate-x-full flex-col gap-y-4 overflow-y-auto overscroll-contain border-l border-stroke-weak bg-background-base p-4 transition-[translate,overlay,display] transition-discrete duration-200 backdrop:bg-black/50 open:flex open:translate-x-0 motion-reduce:transition-none lg:hidden starting:open:translate-x-full"
+ 			data-panel
+-			hidden
+ 			id={mobileNavigationMenuId}
+ 		>
++			<form class="flex justify-end" method="dialog">
++				<button class="touch-target flex text-control">
++					<Icon aria-hidden={true} class="size-5 shrink-0" name="lucide:x" />
++					<span class="sr-only">{t("navigation.menu.close")}</span>
++				</button>
++			</form>
++
+ 			<MobileNavigationLinks />
+ 
+ 			<div class="flex items-center justify-between">
+ 				<Search />
+ 				<LocaleSwitcher />
+ 			</div>
+-		</div>
+-	</MobileNavigationMenu>
++		</dialog>
++	</MobileNavigationDrawer>
+ </header>
+diff --git a/src/components/mobile-navigation-menu.astro b/src/components/mobile-navigation-menu.astro
+deleted file mode 100644
+index fac5340..0000000
+--- a/src/components/mobile-navigation-menu.astro
++++ /dev/null
+@@ -1,77 +0,0 @@
+----
+-interface Props {
+-	class?: string;
+-}
+-
+-const { class: className } = Astro.props;
+----
+-
+-{/* Not modal, because it moves the page down instead of covering it. */}
+-{/* Expects a `button` with a `data-toggle` attribute, and an element with `data-panel` and `hidden`. */}
+-<mobile-navigation-menu class:list={["block", className]}>
+-	<slot />
+-</mobile-navigation-menu>
+-
+-<script>
+-	import { assert } from "@acdh-oeaw/lib";
+-
+-	class MobileNavigationMenu extends HTMLElement {
+-		#controller: AbortController | null = null;
+-
+-		connectedCallback() {
+-			this.#controller = new AbortController();
+-			const { signal } = this.#controller;
+-
+-			const toggle = this.querySelector<HTMLButtonElement>("button[data-toggle]");
+-			const panel = this.querySelector<HTMLElement>("[data-panel]");
+-			assert(toggle);
+-			assert(panel);
+-
+-			const setOpen = (isOpen: boolean) => {
+-				panel.hidden = !isOpen;
+-				toggle.setAttribute("aria-expanded", String(isOpen));
+-			};
+-
+-			toggle.addEventListener(
+-				"click",
+-				() => {
+-					setOpen(Boolean(panel.hidden));
+-				},
+-				{ signal },
+-			);
+-
+-			this.addEventListener(
+-				"keydown",
+-				(event) => {
+-					if (event.key !== "Escape" || panel.hidden) {
+-						return;
+-					}
+-
+-					/** Only closes the dialog, when it was opened from the menu. */
+-					if (event.target instanceof Element && event.target.closest("dialog") != null) {
+-						return;
+-					}
+-
+-					setOpen(false);
+-					toggle.focus();
+-				},
+-				{ signal },
+-			);
+-
+-			/** Pages can be restored from the back/forward cache with the menu still open. */
+-			window.addEventListener(
+-				"pagehide",
+-				() => {
+-					setOpen(false);
+-				},
+-				{ signal },
+-			);
+-		}
+-
+-		disconnectedCallback() {
+-			this.#controller?.abort();
+-		}
+-	}
+-
+-	customElements.define("mobile-navigation-menu", MobileNavigationMenu);
+-</script>

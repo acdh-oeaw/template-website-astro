@@ -26,11 +26,11 @@ index a668a8e..4f4b7bd 100644
 +# EMAIL_SMTP_USERNAME=
 +# EMAIL_SMTP_PASSWORD=
 diff --git a/.github/workflows/validate.yaml b/.github/workflows/validate.yaml
-index 1eadcb6..2094801 100644
+index 709bca4..726c2ea 100644
 --- a/.github/workflows/validate.yaml
 +++ b/.github/workflows/validate.yaml
-@@ -53,6 +53,9 @@ jobs:
-         feature: ${{ fromJSON(github.repository == 'acdh-oeaw/template-website-astro' && '["none", "contact-form"]' || '["none"]') }}
+@@ -46,6 +46,9 @@ jobs:
+     timeout-minutes: 60
  
      env:
 +      EMAIL_ADDRESS: "acdh@example.org"
@@ -127,7 +127,7 @@ index adc9579..9d2c427 100644
  		async function createImprintPage(locale = defaultLocale) {
  			const i18n = await createI18n(page, locale);
 diff --git a/src/components/default-footer.astro b/src/components/default-footer.astro
-index 1e0b9ee..315b00d 100644
+index 594bc8c..8224eaa 100644
 --- a/src/components/default-footer.astro
 +++ b/src/components/default-footer.astro
 @@ -18,6 +18,11 @@ const links = {

@@ -1,0 +1,91 @@
+---
+interface Props {
+	class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+{/* Modal, because it covers the page. */}
+{/* Expects a `button` with a `data-toggle` attribute, and a `dialog` with `data-panel`. */}
+<mobile-navigation-drawer class:list={["block", className]}>
+	<slot />
+</mobile-navigation-drawer>
+
+<style is:global>
+	:root:has(dialog[open]) {
+		overflow: hidden;
+	}
+</style>
+
+<script>
+	import { assert } from "@acdh-oeaw/lib";
+
+	class MobileNavigationDrawer extends HTMLElement {
+		#controller: AbortController | null = null;
+
+		connectedCallback() {
+			this.#controller = new AbortController();
+			const { signal } = this.#controller;
+
+			const toggle = this.querySelector<HTMLButtonElement>("button[data-toggle]");
+			const dialog = this.querySelector<HTMLDialogElement>("dialog[data-panel]");
+			assert(toggle);
+			assert(dialog);
+
+			const close = () => {
+				dialog.close();
+			};
+
+			/** The browser makes the page inert, closes with escape, and returns focus to the button. */
+			toggle.addEventListener(
+				"click",
+				() => {
+					dialog.showModal();
+				},
+				{ signal },
+			);
+
+			dialog.addEventListener(
+				"click",
+				(event) => {
+					/** The backdrop is part of the dialog, so only its position tells them apart. */
+					const { bottom, left, right, top } = dialog.getBoundingClientRect();
+					const isInside =
+						event.clientX >= left &&
+						event.clientX <= right &&
+						event.clientY >= top &&
+						event.clientY <= bottom;
+
+					if (event.target === dialog && !isInside) {
+						close();
+					}
+				},
+				{ signal },
+			);
+
+			/** The dialog is hidden on large screens, but would still make the page inert. */
+			window.addEventListener(
+				"resize",
+				() => {
+					if (dialog.open && !toggle.checkVisibility()) {
+						close();
+					}
+				},
+				{ signal },
+			);
+
+			/** Links to a section of the current page don't load a new page. */
+			window.addEventListener("hashchange", close, { signal });
+
+			/** Pages can be restored from the back/forward cache with the dialog still open. */
+			window.addEventListener("pagehide", close, { signal });
+		}
+
+		disconnectedCallback() {
+			this.#controller?.abort();
+		}
+	}
+
+	customElements.define("mobile-navigation-drawer", MobileNavigationDrawer);
+</script>
