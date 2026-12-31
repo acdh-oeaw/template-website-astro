@@ -25,6 +25,7 @@ const env = {
 for (const directory of [
 	"e2e/snapshots",
 	"node_modules/.astro/assets",
+	"node_modules/.astro/fonts",
 	"playwright-report",
 	"test-results",
 ]) {
