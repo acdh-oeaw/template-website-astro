@@ -1,0 +1,65 @@
+name: Screen reader
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}-screen-reader"
+  cancel-in-progress: true
+
+# not part of the validate workflow, and not a required check, because screen reader tests can be flaky, and should not
+# hold up deployments.
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  nvda:
+    name: NVDA
+    # nvda only runs on windows.
+    runs-on: windows-2025
+    timeout-minutes: 30
+
+    env:
+      PUBLIC_APP_BASE_URL: "http://localhost:3000"
+      PUBLIC_APP_BOTS: "disabled"
+      PUBLIC_APP_IMPRINT_CUSTOM_CONFIG: "disabled"
+      PUBLIC_APP_IMPRINT_SERVICE_BASE_URL: "${{ vars.PUBLIC_APP_IMPRINT_SERVICE_BASE_URL }}"
+      PUBLIC_APP_SERVICE_ID: "${{ vars.SERVICE_ID }}"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm and node.js
+        uses: pnpm/setup@v3
+        with:
+          cache: true
+          install: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --no-runtime
+
+      # changes settings of windows, so that nvda starts without prompts.
+      - name: Set up screen reader automation
+        run: pnpm dlx @guidepup/setup@0.30.0 setup --ci
+
+      - name: Install NVDA
+        run: pnpm dlx @guidepup/setup@0.30.0 install nvda
+
+      - name: Run screen reader tests
+        run: pnpm run test:e2e:screen-reader
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: screen-reader-report
+          path: playwright-report/
+          retention-days: 7
