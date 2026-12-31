@@ -1,0 +1,64 @@
+---
+import { Icon } from "astro-icon/components";
+
+import Link from "@/components/link.astro";
+import type { SocialMediaKind } from "@/lib/content/options";
+import { getMetadata } from "@/lib/i18n/get-metadata";
+import { getTranslations } from "@/lib/i18n/get-translations";
+
+const { locale } = Astro.locals;
+const t = await getTranslations(locale, "DefaultFooter");
+const meta = await getMetadata(locale);
+
+const icons: Record<SocialMediaKind, string> = {
+	bluesky: "simple-icons:bluesky",
+	email: "lucide:mail",
+	facebook: "simple-icons:facebook",
+	flickr: "simple-icons:flickr",
+	github: "simple-icons:github",
+	instagram: "simple-icons:instagram",
+	linkedin: "simple-icons:linkedin",
+	mastodon: "simple-icons:mastodon",
+	orcid: "simple-icons:orcid",
+	rss: "lucide:rss",
+	website: "lucide:globe",
+	youtube: "simple-icons:youtube",
+};
+
+/** The groups are named, because both can have a link of the same kind. */
+const groups = [
+	{ id: "social-media-project", name: meta.title, links: meta.social.project },
+	{ id: "social-media-publisher", name: meta.creator, links: meta.social.publisher },
+].filter(({ links }) => {
+	return links.length > 0;
+});
+---
+
+{groups.length > 0 ? (
+	<nav aria-label={t("navigation-social-media.label")} class="flex flex-col gap-y-6">
+		{groups.map(({ id, links, name }) => {
+			return (
+				<div class="flex flex-col gap-x-6 gap-y-3 sm:flex-row sm:items-center sm:justify-between">
+					<p class="text-sm text-text-weak" id={id}>
+						{name}
+					</p>
+					<ul aria-labelledby={id} class="flex flex-wrap items-center gap-x-6 gap-y-3" role="list">
+						{links.map(({ href, kind }) => {
+							return (
+								<li class="shrink-0">
+									<Link
+										class="touch-target inline-block rounded-xs align-middle text-icon-neutral focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4"
+										href={href}
+									>
+										<Icon aria-hidden={true} class="size-6" name={icons[kind]} />
+										<span class="sr-only">{t(`navigation-social-media.items.${kind}`)}</span>
+									</Link>
+								</li>
+							);
+						})}
+					</ul>
+				</div>
+			);
+		})}
+	</nav>
+) : null}

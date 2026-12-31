@@ -146,6 +146,9 @@ content is stored as `json` and `mdx` files in `content/<language>/`, and images
 metadata, like the title of the website, is an exception: it is not transformed, but imported directly
 in [`src/lib/i18n/messages.ts`](../src/lib/i18n/messages.ts).
 
+social media links in the metadata are separate lists for the project and its publisher, whose name is
+the `creator` field. both are shown in the footer, and added to the json-ld metadata as `sameAs`.
+
 to add a collection, add its schema to the keystatic config, its transformation to
 [`src/lib/content/config.ts`](../src/lib/content/config.ts), and a client to
 [`src/lib/content/client/`](../src/lib/content/client/).

@@ -16,7 +16,8 @@ nothing until the user has answered.
      [`docs/static-hosting/readme.md`](../../../docs/static-hosting/readme.md). a static site cannot have the contact
      form or the cms
    - which languages the site is in, and which is the default
-   - the title and description of the site in each language, and its social media links
+   - the title and description of the site in each language, the name of its publisher (`creator`), and the social media links
+     of the project and of the publisher, which are separate lists
    - the public url, the kubernetes namespace, and the redmine service id, if they are known yet
 3. Remove each feature the user did not keep with the `remove-feature` skill, in a commit of its own.
 4. For a static site, follow the `static-hosting` skill.
