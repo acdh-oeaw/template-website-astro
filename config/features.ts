@@ -103,7 +103,7 @@ export const features: Record<string, Feature> = {
 		variables: [],
 		steps: [
 			"Remove the link to the feed from `src/components/document-metadata.astro`.",
-			"Remove `rss` from the social media icons in `src/components/default-footer.astro`, the options in `src/lib/content/options.ts`, the icons in `astro.config.ts`, `messages/`, and `content/*/metadata/`.",
+			"Remove `rss` from the social media icons in `src/components/social-media-links.astro`, the options in `src/lib/content/options.ts`, the icons in `astro.config.ts`, `messages/`, and `content/*/metadata/`.",
 			"Remove the feed test from `e2e/tests/metadata.test.ts`.",
 		],
 	},

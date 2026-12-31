@@ -3,6 +3,32 @@ import { fields, singleton } from "@keystatic/core";
 
 import { socialMediaKinds } from "@/lib/content/options";
 
+function createSocialMediaLinks(label: string) {
+	return fields.array(
+		fields.object(
+			{
+				kind: fields.select({
+					label: "Kind",
+					options: socialMediaKinds,
+					defaultValue: "website",
+				}),
+				href: fields.url({
+					label: "URL",
+				}),
+			},
+			{
+				label: "Social",
+			},
+		),
+		{
+			label,
+			itemLabel(props) {
+				return props.fields.kind.value;
+			},
+		},
+	);
+}
+
 export const createMetadata = createSingleton("/metadata/", (paths, locale) => {
 	return singleton({
 		label: createLabel("Metadata", locale),
@@ -41,28 +67,15 @@ export const createMetadata = createSingleton("/metadata/", (paths, locale) => {
 					label: "Webmanifest",
 				},
 			),
-			social: fields.array(
-				fields.object(
-					{
-						kind: fields.select({
-							label: "Kind",
-							options: socialMediaKinds,
-							defaultValue: "website",
-						}),
-						href: fields.url({
-							label: "URL",
-						}),
-					},
-					{
-						label: "Social",
-					},
-				),
+			social: fields.object(
+				{
+					project: createSocialMediaLinks("Project"),
+					publisher: createSocialMediaLinks("Publisher"),
+				},
 				{
 					label: "Social media",
-					validation: { length: { min: 1 } },
-					itemLabel(props) {
-						return props.fields.kind.value;
-					},
+					description:
+						"Profiles of the project itself, and of its publisher, whose name is set in the creator field.",
 				},
 			),
 		},

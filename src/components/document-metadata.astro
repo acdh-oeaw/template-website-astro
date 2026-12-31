@@ -3,12 +3,13 @@ import { addTrailingSlash } from "@acdh-oeaw/lib";
 import type { WebSite, WithContext } from "schema-dts";
 
 import { env } from "@/config/env.config";
+import type { SocialMediaLink } from "@/lib/content/options";
 import { getMetadata } from "@/lib/i18n/get-metadata";
 import { getUnprefixedPathname } from "@/lib/i18n/get-unprefixed-pathname";
 import { locales } from "@/lib/i18n/locales";
 import { createFullUrl } from "@/lib/navigation/create-full-url";
 import { createHref } from "@/lib/navigation/create-href";
-import { safeJsonLdReplacer } from "@/lib/utils/safe-json-ld-replacer";
+import { serializeJsonLd } from "@/lib/utils/serialize-json-ld";
 
 interface Props {
 	description?: string;
@@ -33,11 +34,30 @@ const openGraphImageUrl = createFullUrl("/opengraph-image.png");
 const sitemapUrl = createHref("/sitemap-index.xml");
 const rssUrl = createFullUrl("/rss.xml", locale);
 
+/** Feeds and email addresses are not profiles. */
+function getProfiles(links: Array<SocialMediaLink>): Array<string> {
+	return links
+		.filter(({ kind }) => {
+			return kind !== "email" && kind !== "rss";
+		})
+		.map(({ href }) => {
+			return href;
+		});
+}
+
 const jsonLd: WithContext<WebSite> = {
 	"@context": "https://schema.org",
 	"@type": "WebSite",
 	name: meta.title,
 	description: meta.description,
+	url: String(createFullUrl("/", locale)),
+	inLanguage: locale,
+	sameAs: getProfiles(meta.social.project),
+	publisher: {
+		"@type": "Organization",
+		name: meta.creator,
+		sameAs: getProfiles(meta.social.publisher),
+	},
 };
 
 const pathname = getUnprefixedPathname(Astro.url.pathname);
@@ -70,8 +90,4 @@ const pathname = getUnprefixedPathname(Astro.url.pathname);
 <meta content="630" property="og:image:height" />
 <meta content="website" property="og:type" />
 
-<script
-	is:inline
-	set:html={JSON.stringify(jsonLd, safeJsonLdReplacer)}
-	type="application/ld+json"
-/>
+<script is:inline set:html={serializeJsonLd(jsonLd)} type="application/ld+json" />

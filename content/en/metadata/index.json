@@ -7,34 +7,38 @@
     "short-name": "ACDH Website",
     "description": "A project website."
   },
-  "social": [
-    {
-      "kind": "bluesky",
-      "href": "https://bsky.app/profile/acdh-oeaw.bsky.social"
-    },
-    {
-      "kind": "instagram",
-      "href": "https://www.instagram.com/acdh_oeaw/"
-    },
-    {
-      "kind": "linkedin",
-      "href": "https://www.linkedin.com/company/acdh"
-    },
-    {
-      "kind": "mastodon",
-      "href": "https://fedihum.org/@acdhch_oeaw"
-    },
-    {
-      "kind": "rss",
-      "href": "/rss.xml"
-    },
-    {
-      "kind": "website",
-      "href": "https://www.oeaw.ac.at/acdh"
-    },
-    {
-      "kind": "youtube",
-      "href": "https://www.youtube.com/@acdh-oeaw"
-    }
-  ]
+  "social": {
+    "project": [
+      {
+        "kind": "rss",
+        "href": "/rss.xml"
+      }
+    ],
+    "publisher": [
+      {
+        "kind": "bluesky",
+        "href": "https://bsky.app/profile/acdh-oeaw.bsky.social"
+      },
+      {
+        "kind": "instagram",
+        "href": "https://www.instagram.com/acdh_oeaw/"
+      },
+      {
+        "kind": "linkedin",
+        "href": "https://www.linkedin.com/company/acdh"
+      },
+      {
+        "kind": "mastodon",
+        "href": "https://fedihum.org/@acdhch_oeaw"
+      },
+      {
+        "kind": "website",
+        "href": "https://www.oeaw.ac.at/acdh"
+      },
+      {
+        "kind": "youtube",
+        "href": "https://www.youtube.com/@acdh-oeaw"
+      }
+    ]
+  }
 }

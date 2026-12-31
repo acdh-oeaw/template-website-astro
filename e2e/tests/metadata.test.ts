@@ -1,15 +1,27 @@
 import { addTrailingSlash, createUrl } from "@acdh-oeaw/lib";
 
 import { env } from "@/config/env.config";
+import type { SocialMediaLink } from "@/lib/content/options";
 import { defaultLocale, type IntlLocale, locales } from "@/lib/i18n/locales";
 import { localeToPrefix } from "@/lib/i18n/routing";
-import { escape } from "@/lib/utils/safe-json-ld-replacer";
+import { serializeJsonLd } from "@/lib/utils/serialize-json-ld";
 import { expect, test } from "~/e2e/lib/test";
 // import { getPathname } from "@/lib/i18n/navigation";
 
 /** @see {@link https://github.com/microsoft/playwright/issues/35162} */
 function getPathname({ href, locale }: { href: { pathname: string }; locale: IntlLocale }): string {
 	return localeToPrefix[locale] + href.pathname;
+}
+
+/** Feeds and email addresses are not profiles. */
+function getProfiles(links: Array<SocialMediaLink>): Array<string> {
+	return links
+		.filter(({ kind }) => {
+			return !["email", "rss"].includes(kind);
+		})
+		.map(({ href }) => {
+			return href;
+		});
 }
 
 const expectedRobots = env.PUBLIC_APP_BOTS === "enabled" ? [] : ["noindex, nofollow"];
@@ -132,11 +144,24 @@ test.describe("metadata", () => {
 			/** `toHaveText` does not see the content of script elements. */
 			// oxlint-disable-next-line playwright/prefer-web-first-assertions
 			expect(json).toBe(
-				JSON.stringify({
+				serializeJsonLd({
 					"@context": "https://schema.org",
 					"@type": "WebSite",
-					name: escape(metadata.title),
-					description: escape(metadata.description),
+					name: metadata.title,
+					description: metadata.description,
+					url: String(
+						createUrl({
+							baseUrl: env.PUBLIC_APP_BASE_URL,
+							pathname: addTrailingSlash(getPathname({ href: { pathname: "/" }, locale })),
+						}),
+					),
+					inLanguage: locale,
+					sameAs: getProfiles(metadata.social.project),
+					publisher: {
+						"@type": "Organization",
+						name: metadata.creator,
+						sameAs: getProfiles(metadata.social.publisher),
+					},
 				}),
 			);
 		}

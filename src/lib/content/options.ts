@@ -34,3 +34,14 @@ export const socialMediaKinds = [
 ] as const;
 
 export type SocialMediaKind = (typeof socialMediaKinds)[number]["value"];
+
+export interface SocialMediaLink {
+	href: string;
+	kind: SocialMediaKind;
+}
+
+export interface SocialMediaLinks {
+	/** Profiles of the project itself, not of its publisher. */
+	project: Array<SocialMediaLink>;
+	publisher: Array<SocialMediaLink>;
+}

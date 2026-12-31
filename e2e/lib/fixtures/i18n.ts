@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { createFormatter, createTranslator } from "use-intl";
 
-import type { SocialMediaKind } from "@/lib/content/options";
+import type { SocialMediaLinks } from "@/lib/content/options";
 import { defaultLocale, getIntlLanguage, type IntlLocale } from "@/lib/i18n/locales";
 import type { IntlMessages } from "@/lib/i18n/messages";
 import type metadata from "~/content/en/metadata/index.json";
@@ -43,17 +43,11 @@ async function getIntlMessages(locale: IntlLocale) {
 		with: { type: "json" },
 	})) as { default: Metadata };
 
-	const _social: Record<string, string> = {};
-
-	for (const entry of _metadata.social) {
-		_social[entry.kind] = entry.href;
-	}
-
 	const messages = {
 		..._messages,
 		metadata: {
 			..._metadata,
-			social: _social as Record<SocialMediaKind, string>,
+			social: _metadata.social as SocialMediaLinks,
 		},
 	};
 

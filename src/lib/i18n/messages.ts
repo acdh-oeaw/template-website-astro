@@ -1,4 +1,4 @@
-import type { SocialMediaKind } from "@/lib/content/options";
+import type { SocialMediaLinks } from "@/lib/content/options";
 import { getIntlLanguage, type IntlLocale } from "@/lib/i18n/locales";
 import type metadata from "~/content/en/metadata/index.json";
 import type messages from "~/messages/en.json";
@@ -12,12 +12,6 @@ export async function getIntlMessages(locale: IntlLocale) {
 
 	const _messages = (await import(`../../../messages/${language}.json`)) as Messages;
 	const _metadata = (await import(`../../../content/${language}/metadata/index.json`)) as Metadata;
-
-	const _social: Record<string, string> = {};
-
-	for (const entry of _metadata.social) {
-		_social[entry.kind] = entry.href;
-	}
 
 	switch (language) {
 		case "de": {
@@ -35,7 +29,7 @@ export async function getIntlMessages(locale: IntlLocale) {
 		..._messages,
 		metadata: {
 			..._metadata,
-			social: _social as Record<SocialMediaKind, string>,
+			social: _metadata.social as SocialMediaLinks,
 		},
 	};
 
