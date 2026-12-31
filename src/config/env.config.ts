@@ -50,18 +50,6 @@ export const env = createEnv({
 		private(environment) {
 			const schema = v.object({
 				CI: v.optional(v.pipe(v.unknown(), v.transform(Boolean), v.boolean())),
-				EMAIL_ADDRESS: v.pipe(v.string(), v.email()),
-				EMAIL_SERVICE_API_BASE_URL: v.optional(v.pipe(v.string(), v.url())),
-				EMAIL_SMTP_PASSWORD: v.optional(v.pipe(v.string(), v.nonEmpty())),
-				EMAIL_SMTP_PORT: v.pipe(
-					v.string(),
-					v.transform(Number),
-					v.number(),
-					v.integer(),
-					v.minValue(1),
-				),
-				EMAIL_SMTP_SERVER: v.pipe(v.string(), v.nonEmpty()),
-				EMAIL_SMTP_USERNAME: v.optional(v.pipe(v.string(), v.nonEmpty())),
 				KEYSTATIC_GITHUB_CLIENT_ID: v.optional(v.pipe(v.string(), v.nonEmpty())),
 				KEYSTATIC_GITHUB_CLIENT_SECRET: v.optional(v.pipe(v.string(), v.nonEmpty())),
 				KEYSTATIC_SECRET: v.optional(v.pipe(v.string(), v.nonEmpty())),

@@ -1,9 +1,4 @@
 {
-	"mdx": {
-		"footnote-back-label": "Back to reference {reference}",
-		"footnotes": "Footnotes",
-		"tableOfContents": "Table of contents"
-	},
 	"ColorSchemeSwitcher": {
 		"color-schemes": {
 			"dark": "Dark",
@@ -12,28 +7,9 @@
 		},
 		"label": "Color scheme"
 	},
-	"ContactPage": {
-		"form": {
-			"email": "Email address",
-			"message": "Message",
-			"name": "Name",
-			"status": {
-				"invalid-input": "Invalid input.",
-				"success": "Successfully sent message.",
-				"unknown-error": "Could not send message."
-			},
-			"subject": "Subject",
-			"submit": "Send"
-		},
-		"meta": {
-			"title": "Contact"
-		},
-		"title": "Contact"
-	},
 	"DefaultFooter": {
 		"navigation": {
 			"items": {
-				"contact": "Contact",
 				"home": "Home",
 				"imprint": "Imprint"
 			},
@@ -59,13 +35,13 @@
 	},
 	"DefaultHeader": {
 		"navigation": {
-			"menu": {
-				"label": "Navigation menu"
-			},
 			"items": {
 				"home": "Home"
 			},
-			"label": "Main"
+			"label": "Main",
+			"menu": {
+				"label": "Navigation menu"
+			}
 		}
 	},
 	"DefaultLayout": {
@@ -102,5 +78,10 @@
 	"SearchDialog": {
 		"close": "Close dialog",
 		"trigger": "Search"
+	},
+	"mdx": {
+		"footnote-back-label": "Back to reference {reference}",
+		"footnotes": "Footnotes",
+		"tableOfContents": "Table of contents"
 	}
 }

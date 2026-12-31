@@ -20,10 +20,8 @@ see [docs/contributing.md](./docs/contributing.md).
 create a new repository from this template, and ask an agent to set it up, which follows the
 [`template-setup` skill](./.claude/skills/template-setup/SKILL.md), or follow the steps there by hand.
 
-features which not every website needs, like the contact form, the cms, the rss feed, or site search,
-are listed in [`config/features.ts`](./config/features.ts), with the files, dependencies and
-environment variables they use. to remove one, use the
-[`remove-feature` skill](./.claude/skills/remove-feature/SKILL.md).
+features which not every website needs can be added, like the contact form, or removed, like the cms, the
+rss feed, or site search. see [docs/optional-features.md](./docs/optional-features.md).
 
 the template is deployed as a node.js server. to host a fully static website with caddy or github
 pages instead, see [docs/static-hosting/readme.md](./docs/static-hosting/readme.md).

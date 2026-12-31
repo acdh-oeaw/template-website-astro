@@ -12,7 +12,7 @@
 		"types": ["node"]
 	},
 	"include": ["./.astro/types.d.ts", "./**/*", "./src/types/**/*.d.ts"],
-	"exclude": [".content", "content", "dist", "node_modules", "public"],
+	"exclude": [".content", "content", "dist", "features", "node_modules", "public"],
 	"mdx": {
 		"checkMdx": false,
 		"plugins": ["remark-frontmatter", "remark-gfm"]

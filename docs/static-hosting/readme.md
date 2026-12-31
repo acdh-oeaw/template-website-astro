@@ -8,7 +8,7 @@ github pages.
 a static website has these limitations:
 
 - no contact form and no cms. remove both first, with the
-  [`remove-feature` skill](../../.claude/skills/remove-feature/SKILL.md). content is edited as files
+  [`template-features` skill](../../.claude/skills/template-features/SKILL.md). content is edited as files
   in the repository.
 - the not-found page is always in the default language.
 - with github pages, the root page always redirects to the default language, and http headers cannot

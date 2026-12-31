@@ -48,6 +48,6 @@ function compose(args: Array<string>): number {
 try {
 	process.exitCode = compose(["run", "--build", "--rm", "e2e", ...process.argv.slice(2)]);
 } finally {
-	/** Stops the email service. */
+	/** Stops other services, and removes the network. */
 	compose(["down", "--volumes"]);
 }

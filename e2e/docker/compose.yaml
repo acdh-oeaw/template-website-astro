@@ -1,9 +1,6 @@
 name: website-e2e
 
 services:
-  email:
-    image: axllent/mailpit:latest
-
   e2e:
     build:
       context: .
@@ -11,9 +8,6 @@ services:
         - NODE_VERSION
         - PNPM_VERSION
         - PLAYWRIGHT_VERSION
-    depends_on:
-      email:
-        condition: service_healthy
     # match the architecture of the github-hosted runner, including on apple silicon.
     platform: linux/amd64
     init: true
@@ -22,10 +16,6 @@ services:
     environment:
       CI: "true"
       HOME: /tmp
-      EMAIL_ADDRESS: acdh@example.org
-      EMAIL_SERVICE_API_BASE_URL: http://email:8025
-      EMAIL_SMTP_PORT: "1025"
-      EMAIL_SMTP_SERVER: email
       PUBLIC_APP_BASE_URL: http://localhost:3000
       PUBLIC_APP_BOTS: disabled
       PUBLIC_APP_IMPRINT_CUSTOM_CONFIG: disabled

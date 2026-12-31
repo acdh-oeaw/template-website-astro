@@ -1,0 +1,72 @@
+{
+	"description": "Contact form, which sends messages by email over SMTP, with a hidden field against spam, and Mailpit for local development.",
+	"steps": [
+		"Ask which address receives the messages. Set `K8S_SECRET_EMAIL_ADDRESS`, `K8S_SECRET_EMAIL_SMTP_PORT` and `K8S_SECRET_EMAIL_SMTP_SERVER` before deploying, see `docs/contact-form.md`. They are required.",
+		"Set `subjectPrefix` in `src/config/email.config.ts` to the name of the website.",
+		"Offer to add links to `/contact` in `content/*/navigation/`, and in `content/*/index-page/`. The footer already has one.",
+		"Check that the privacy policy of the website covers the names, email addresses and messages which people send.",
+		"Run `pnpm run test:e2e:update-snapshots`, because the footer has a new link, and review the images."
+	],
+	"dependencies": ["nodemailer@^7.0.13"],
+	"devDependencies": ["@types/nodemailer@^7.0.12"],
+	"scripts": {
+		"dev:services:email:down": "docker compose --env-file=./.env.local down --volumes",
+		"dev:services:email:up": "docker compose --env-file=./.env.local up --detach"
+	},
+	"messages": {
+		"de": {
+			"DefaultFooter": {
+				"navigation": {
+					"items": {
+						"contact": "Kontakt"
+					}
+				}
+			},
+			"ContactPage": {
+				"form": {
+					"email": "Email-Adresse",
+					"message": "Nachricht",
+					"name": "Name",
+					"status": {
+						"invalid-input": "Ungültige Eingabe.",
+						"success": "Nachricht erfolgreich gesendet.",
+						"unknown-error": "Konnte Nachricht nicht senden."
+					},
+					"subject": "Betreff",
+					"submit": "Absenden"
+				},
+				"meta": {
+					"title": "Kontakt"
+				},
+				"title": "Kontakt"
+			}
+		},
+		"en": {
+			"DefaultFooter": {
+				"navigation": {
+					"items": {
+						"contact": "Contact"
+					}
+				}
+			},
+			"ContactPage": {
+				"form": {
+					"email": "Email address",
+					"message": "Message",
+					"name": "Name",
+					"status": {
+						"invalid-input": "Invalid input.",
+						"success": "Successfully sent message.",
+						"unknown-error": "Could not send message."
+					},
+					"subject": "Subject",
+					"submit": "Send"
+				},
+				"meta": {
+					"title": "Contact"
+				},
+				"title": "Contact"
+			}
+		}
+	}
+}

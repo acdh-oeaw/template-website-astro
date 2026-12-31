@@ -5,7 +5,7 @@
 		"typeAware": true,
 		"reportUnusedDisableDirectives": "error"
 	},
-	"ignorePatterns": ["content/**", "public/**"],
+	"ignorePatterns": ["content/**", "features/**", "public/**"],
 	"categories": {
 		"correctness": "error"
 	},

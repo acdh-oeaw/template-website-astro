@@ -29,19 +29,6 @@
                 "value": "/imprint"
               }
             }
-          },
-          {
-            "discriminant": "separator"
-          },
-          {
-            "discriminant": "link",
-            "value": {
-              "label": "Kontakt",
-              "link": {
-                "discriminant": "external",
-                "value": "/contact"
-              }
-            }
           }
         ]
       }
