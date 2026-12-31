@@ -1,7 +1,7 @@
 ---
 import ColorSchemeSwitcher from "@/components/color-scheme-switcher.astro";
 import Link from "@/components/link.astro";
-import Logo from "@/components/logo.astro";
+import LogoWithText from "@/components/logo-with-text.astro";
 import SocialMediaLinks from "@/components/social-media-links.astro";
 import { getMetadata } from "@/lib/i18n/get-metadata";
 import { getTranslations } from "@/lib/i18n/get-translations";
@@ -33,8 +33,8 @@ const links = {
 <footer class="border-t border-stroke-weak">
 	<div class="container flex flex-col gap-y-6 px-4 py-12 sm:px-8">
 		<div class="flex flex-col gap-x-6 gap-y-8 md:flex-row md:items-start md:justify-between">
-			<Link class="-ml-2 inline-block shrink-0 rounded-xs p-2 focus-outline" href={links.home.href}>
-				<Logo class="h-8 w-auto shrink-0" />
+			<Link class="inline-block w-fit shrink-0 rounded-xs focus-outline" href={links.home.href}>
+				<LogoWithText class="h-12 w-auto shrink-0" />
 				<span class="sr-only">{links.home.label}</span>
 			</Link>
 
