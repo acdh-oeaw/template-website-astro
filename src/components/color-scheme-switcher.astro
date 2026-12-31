@@ -15,16 +15,12 @@ const colorSchemes = [
 
 {/* The stored color scheme is only known in the browser, so this is invisible until it is set. */}
 <color-scheme-switcher class="block w-fit [&:not(:defined)]:invisible">
-	<div
-		aria-label={t("label")}
-		class="flex w-fit gap-x-0.5 rounded-full bg-neutral-950/5 p-0.75 dark:bg-white/10"
-		role="radiogroup"
-	>
-		{/* Forced colors remove rings and replace backgrounds, except for system colors. */}
+	<div aria-label={t("label")} class="-mx-2 flex w-fit pointer-coarse:-mx-3.5" role="radiogroup">
+		{/* On touchscreens, padding increases the size to 44px, because the options are next to each other. */}
 		{colorSchemes.map(({ icon, label, value }) => {
 			return (
 				<label
-					class="relative rounded-full p-1.5 outline-offset-2 outline-focus-outline has-checked:bg-white has-checked:ring has-checked:ring-neutral-500 has-focus-visible:outline-2 dark:has-checked:bg-neutral-700 dark:has-checked:ring-neutral-400 forced-colors:has-checked:bg-[SelectedItem] forced-colors:has-checked:text-[SelectedItemText]"
+					class="group relative rounded-xs p-2 text-icon-neutral outline-offset-2 outline-focus-outline transition hover:text-text-strong has-checked:text-text-strong has-focus-visible:outline-2 pointer-coarse:p-3.5"
 					title={label}
 				>
 					<input
@@ -34,7 +30,10 @@ const colorSchemes = [
 						type="radio"
 						value={value}
 					/>
-					<Icon aria-hidden={true} class="size-4" name={icon} />
+					{/* The border is also visible with forced colors. */}
+					<span class="relative block group-has-checked:after:absolute group-has-checked:after:inset-x-0 group-has-checked:after:-bottom-1.5 group-has-checked:after:border-b">
+						<Icon aria-hidden={true} class="block size-4" name={icon} />
+					</span>
 					<span class="sr-only">{label}</span>
 				</label>
 			);

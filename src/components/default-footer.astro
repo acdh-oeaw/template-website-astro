@@ -92,36 +92,38 @@ for (const [id, href] of Object.entries(meta.social)) {
 		</div>
 
 		<div class="flex flex-col gap-y-8">
-			<nav aria-label={t("navigation.label")}>
-				<ul
-					class="-mx-2 flex flex-wrap items-center gap-x-2 gap-y-3 text-sm text-text-weak"
-					role="list"
-				>
-					{Object.entries(links).map(([id, link]) => {
-						if (id === "home") {
-							return null;
-						}
+			<div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+				<nav aria-label={t("navigation.label")}>
+					<ul
+						class="-mx-2 flex flex-wrap items-center gap-x-2 gap-y-3 text-sm text-text-weak"
+						role="list"
+					>
+						{Object.entries(links).map(([id, link]) => {
+							if (id === "home") {
+								return null;
+							}
 
-						return (
-							<li>
-								<Link
-									class="rounded-xs p-2 underline decoration-dotted underline-offset-4 transition hover:decoration-solid focus-visible:text-text-strong focus-visible:outline-offset-4"
-									href={link.href}
-								>
-									{link.label}
-								</Link>
-							</li>
-						);
-					})}
-				</ul>
-			</nav>
+							return (
+								<li>
+									<Link
+										class="touch-target inline-block rounded-xs p-2 underline decoration-dotted underline-offset-4 transition hover:decoration-solid focus-visible:text-text-strong focus-visible:outline-offset-4"
+										href={link.href}
+									>
+										{link.label}
+									</Link>
+								</li>
+							);
+						})}
+					</ul>
+				</nav>
 
-			<ColorSchemeSwitcher />
+				<ColorSchemeSwitcher />
+			</div>
 
 			<small class="text-xs text-text-weak">
 				&copy; {new Date().getUTCFullYear()}{" "}
 				<a
-					class="rounded-xs p-2 underline decoration-dotted underline-offset-4 transition hover:decoration-solid focus-visible:text-text-strong focus-visible:outline-offset-4"
+					class="touch-target rounded-xs p-2 underline decoration-dotted underline-offset-4 transition hover:decoration-solid focus-visible:text-text-strong focus-visible:outline-offset-4"
 					href={meta.social.website}
 				>
 					{meta.creator}

@@ -10,15 +10,26 @@ export interface AccessibilityScanner {
 	}) => Promise<Array<Result>>;
 }
 
+/** Checks the minimum target size required by wcag 2.2 aa, which axe does not enable by default. */
+const rules: RunOptions["rules"] = { "target-size": { enabled: true } };
+
 export async function createAccessibilityScanner(page: Page): Promise<AccessibilityScanner> {
 	await injectAxe(page);
 
 	return {
 		check(params?: { selector?: ElementContext; skipFailures?: boolean }) {
-			return checkA11y(page, params?.selector, { detailedReport: true }, params?.skipFailures);
+			return checkA11y(
+				page,
+				params?.selector,
+				{ axeOptions: { rules }, detailedReport: true },
+				params?.skipFailures,
+			);
 		},
 		getViolations(params?: { options?: RunOptions; selector?: ElementContext }) {
-			return getViolations(page, params?.selector, params?.options);
+			return getViolations(page, params?.selector, {
+				...params?.options,
+				rules: { ...rules, ...params?.options?.rules },
+			});
 		},
 	};
 }
