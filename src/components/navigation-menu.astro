@@ -12,9 +12,10 @@ const { id, label } = Astro.props;
 const anchorName = `--${id}`;
 ---
 
-<navigation-menu>
+<navigation-menu class="group/menu">
+	{/* Also marked when one of its links is the current page, because the menu is closed. */}
 	<button
-		class="group touch-target inline-flex items-center gap-x-2 rounded-xs p-2 font-medium text-text-weak focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4"
+		class="group touch-target inline-flex items-center gap-x-2 rounded-xs p-2 font-medium text-text-weak underline-offset-4 focus-outline transition group-has-aria-current-page/menu:text-text-strong group-has-aria-current-page/menu:underline hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4"
 		popovertarget={id}
 		style={`anchor-name: ${anchorName}`}
 		type="button"

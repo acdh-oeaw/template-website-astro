@@ -1,5 +1,5 @@
 ---
-import Link from "@/components/link.astro";
+import NavLink from "@/components/nav-link.astro";
 import { getTranslations } from "@/lib/i18n/get-translations";
 import { getUnprefixedPathname } from "@/lib/i18n/get-unprefixed-pathname";
 import { getIntlLanguage, languageNames, locales } from "@/lib/i18n/locales";
@@ -17,9 +17,9 @@ const currentPathname = getUnprefixedPathname(Astro.url.pathname);
 
 			return (
 				<li>
-					<Link
+					<NavLink
 						aria-current={locale === currentLocale ? "page" : undefined}
-						class="touch-target inline-block rounded-xs p-2 text-text-weak underline-offset-4 focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4 aria-[current=page]:underline"
+						class="touch-target inline-block rounded-xs p-2 text-text-weak focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4"
 						href={currentPathname}
 						hreflang={locale}
 						lang={locale}
@@ -27,7 +27,7 @@ const currentPathname = getUnprefixedPathname(Astro.url.pathname);
 					>
 						{/* The visible text is part of the accessible name, so it works with voice control. */}
 						{language.toUpperCase()} <span class="sr-only">{languageNames[language]}</span>
-					</Link>
+					</NavLink>
 				</li>
 			);
 		})}

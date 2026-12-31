@@ -1,0 +1,34 @@
+---
+import { removeTrailingSlash } from "@acdh-oeaw/lib";
+import type { ComponentProps } from "astro/types";
+
+import Link from "@/components/link.astro";
+import { createHref } from "@/lib/navigation/create-href";
+
+/** For links in navigations. Marks the link to the current page. */
+type Props = ComponentProps<typeof Link>;
+
+const { "aria-current": ariaCurrent, class: className, href, locale, ...rest } = Astro.props;
+
+function isCurrentPage(): boolean {
+	const url = new URL(createHref(String(href), locale ?? Astro.locals.locale), Astro.url.origin);
+
+	return (
+		url.origin === Astro.url.origin &&
+		removeTrailingSlash(url.pathname) === removeTrailingSlash(Astro.url.pathname)
+	);
+}
+---
+
+<Link
+	{...rest}
+	aria-current={ariaCurrent ?? (href != null && isCurrentPage() ? "page" : undefined)}
+	class:list={[
+		"underline-offset-4 aria-current-page:text-text-strong aria-current-page:underline",
+		className,
+	]}
+	href={href}
+	locale={locale}
+>
+	<slot />
+</Link>

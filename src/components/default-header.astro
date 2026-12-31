@@ -1,10 +1,10 @@
 ---
 import { Icon } from "astro-icon/components";
 
-import Link from "@/components/link.astro";
 import LocaleSwitcher from "@/components/locale-switcher.astro";
 import Logo from "@/components/logo.astro";
 import MobileNavigationMenu from "@/components/mobile-navigation-menu.astro";
+import NavLink from "@/components/nav-link.astro";
 import NavigationMenu from "@/components/navigation-menu.astro";
 import Search from "@/components/search.astro";
 import { createClient } from "@/lib/content/create-client";
@@ -34,13 +34,13 @@ const navigation = await client.singletons.navigation.get();
 	<MobileNavigationMenu>
 		<div class="container flex flex-wrap items-center justify-between gap-x-6 p-4 sm:px-8">
 			<nav aria-label={t("navigation.label")} class="flex flex-1 items-center gap-x-6">
-				<Link
+				<NavLink
 					class="-ml-2 inline-block shrink-0 rounded-xs p-2 focus-outline"
 					href={links.home.href}
 				>
 					<Logo class="block h-8 w-auto shrink-0" />
 					<span class="sr-only">{links.home.label}</span>
-				</Link>
+				</NavLink>
 
 				<ul class="hidden flex-wrap items-center gap-x-4 lg:flex" role="list">
 					{Object.values(navigation).map((item, index) => {
@@ -48,12 +48,12 @@ const navigation = await client.singletons.navigation.get();
 							case "link": {
 								return (
 									<li>
-										<Link
+										<NavLink
 											class="touch-target inline-flex rounded-xs p-2 font-medium text-text-weak focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4"
 											href={item.href}
 										>
 											{item.label}
-										</Link>
+										</NavLink>
 									</li>
 								);
 							}
@@ -68,12 +68,12 @@ const navigation = await client.singletons.navigation.get();
 														case "link": {
 															return (
 																<li>
-																	<Link
+																	<NavLink
 																		class="flex rounded-xs p-2 font-medium text-text-weak focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4 pointer-coarse:py-2.5"
 																		href={item.href}
 																	>
 																		{item.label}
-																	</Link>
+																	</NavLink>
 																</li>
 															);
 														}
@@ -138,12 +138,12 @@ const navigation = await client.singletons.navigation.get();
 							case "link": {
 								return (
 									<li>
-										<Link
+										<NavLink
 											class="flex rounded-xs p-2 font-medium text-text-weak focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4 pointer-coarse:py-2.5"
 											href={item.href}
 										>
 											{item.label}
-										</Link>
+										</NavLink>
 									</li>
 								);
 							}
@@ -152,7 +152,7 @@ const navigation = await client.singletons.navigation.get();
 								return (
 									<li>
 										<details class="group">
-											<summary class="flex items-center justify-between rounded-xs p-2 font-medium text-text-weak focus-outline transition select-none hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4 pointer-coarse:py-2.5">
+											<summary class="flex items-center justify-between rounded-xs p-2 font-medium text-text-weak underline-offset-4 focus-outline transition select-none group-has-aria-current-page:text-text-strong group-has-aria-current-page:underline hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4 pointer-coarse:py-2.5">
 												{item.label}
 												<Icon
 													aria-hidden={true}
@@ -166,12 +166,12 @@ const navigation = await client.singletons.navigation.get();
 														case "link": {
 															return (
 																<li>
-																	<Link
+																	<NavLink
 																		class="flex rounded-xs p-2 font-medium text-text-weak focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4 pointer-coarse:py-2.5"
 																		href={item.href}
 																	>
 																		{item.label}
-																	</Link>
+																	</NavLink>
 																</li>
 															);
 														}

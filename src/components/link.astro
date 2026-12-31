@@ -1,5 +1,4 @@
 ---
-import { removeTrailingSlash } from "@acdh-oeaw/lib";
 import type { HTMLAttributes } from "astro/types";
 
 import type { IntlLocale } from "@/lib/i18n/locales";
@@ -15,14 +14,8 @@ const { download, href, locale = currentLocale, ...rest } = Astro.props;
 
 /** Internal links are written without locale prefix and base path. */
 const prefixedHref = download == null && typeof href === "string" ? createHref(href, locale) : href;
-
-const prefixedUrl = new URL(prefixedHref ?? "", Astro.url.origin);
-
-const isCurrent =
-	prefixedUrl.origin === Astro.url.origin &&
-	removeTrailingSlash(prefixedUrl.pathname) === removeTrailingSlash(Astro.url.pathname);
 ---
 
-<a aria-current={isCurrent ? "page" : undefined} {...rest} download={download} href={prefixedHref}>
+<a {...rest} download={download} href={prefixedHref}>
 	<slot />
 </a>

@@ -78,6 +78,34 @@ test.describe("main navigation", () => {
 		});
 	});
 
+	test.describe("should mark links to the current page", () => {
+		test.use({ viewport: { width: 1440, height: 1024 } });
+
+		test("in menu and footer", async ({ createImprintPage, page }) => {
+			const { imprintPage, i18n } = await createImprintPage(defaultLocale);
+			await imprintPage.goto();
+
+			const footer = page.getByRole("contentinfo");
+			const imprintLink = footer.getByRole("link", {
+				name: i18n.t("DefaultFooter.navigation.items.imprint"),
+			});
+			const contactLink = footer.getByRole("link", {
+				name: i18n.t("DefaultFooter.navigation.items.contact"),
+			});
+			await expect(imprintLink).toHaveCSS("text-decoration-line", "underline");
+			await expect(contactLink).toHaveCSS("text-decoration-line", "none");
+
+			const menu = page.locator("navigation-menu").first();
+			const button = menu.getByRole("button");
+			await expect(button).toHaveCSS("text-decoration-line", "underline");
+			await button.click();
+			await expect(menu.locator('[aria-current="page"]')).toHaveCSS(
+				"text-decoration-line",
+				"underline",
+			);
+		});
+	});
+
 	test.describe("mobile menu", () => {
 		test.use({ viewport: { width: 393, height: 852 } });
 
