@@ -81,18 +81,8 @@ export default defineConfig({
 			iconDir: "./src/assets/icons",
 			/** @see https://www.astroicon.dev/reference/configuration/#include */
 			include: {
-				lucide: [
-					"chevron-down",
-					"globe",
-					"mail",
-					"menu",
-					"monitor",
-					"moon",
-					"rss",
-					"search",
-					"sun",
-					"x",
-				],
+				/** `x` is only used by features which can be added. */
+				lucide: ["chevron-down", "globe", "mail", "menu", "monitor", "moon", "rss", "sun", "x"],
 				"simple-icons": [
 					"bluesky",
 					"facebook",

@@ -80,16 +80,4 @@ export const features: Record<string, Feature> = {
 			"Remove the feed test from `e2e/tests/metadata.test.ts`.",
 		],
 	},
-	"site-search": {
-		description: "Full-text search of prerendered pages with pagefind, in a dialog in the header.",
-		paths: ["e2e/tests/search.test.ts", "src/components/search.astro"],
-		dependencies: ["@pagefind/default-ui", "pagefind"],
-		variables: [],
-		steps: [
-			"Remove the `generate:search-index` script from `package.json`, and from the `build` script.",
-			"Remove `SearchDialog` from `messages/`.",
-			"Remove `data-pagefind-*` attributes from `src/`.",
-			"Remove icons which only the search dialog uses from `astro.config.ts`.",
-		],
-	},
 };

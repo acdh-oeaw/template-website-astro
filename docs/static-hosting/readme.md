@@ -32,7 +32,8 @@ a static website has these limitations:
   ---
   ```
 
-- change `./dist/client/` to `./dist/` in the `generate:search-index` script in `package.json`.
+- when the website has the `site-search` feature, change `./dist/client/` to `./dist/` in the
+  `generate:search-index` script in `package.json`.
 - in `e2e/tests/i18n.test.ts`, remove the test for redirecting to a supported locale, and the one for
   the localised not-found page. in `e2e/tests/metadata.test.ts`, remove the german not-found page.
 

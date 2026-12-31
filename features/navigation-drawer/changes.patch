@@ -17,10 +17,10 @@ index 80c3da7..c20c803 100644
  
 diff --git a/e2e/tests/mobile-navigation-menu.test.ts b/e2e/tests/mobile-navigation-menu.test.ts
 deleted file mode 100644
-index 2f48640..0000000
+index 1f6eb1e..0000000
 --- a/e2e/tests/mobile-navigation-menu.test.ts
 +++ /dev/null
-@@ -1,91 +0,0 @@
+@@ -1,71 +0,0 @@
 -import { defaultLocale } from "@/lib/i18n/locales";
 -import { expect, test } from "~/e2e/lib/test";
 -
@@ -74,26 +74,6 @@ index 2f48640..0000000
 -		await expect(button).toBeFocused();
 -	});
 -
--	test("should stay open when closing the search dialog with escape", async ({
--		createIndexPage,
--	}) => {
--		const { indexPage, i18n } = await createIndexPage(defaultLocale);
--		await indexPage.goto();
--		const { page } = indexPage;
--		const label = i18n.t("DefaultHeader.navigation.menu.label");
--		const searchLabel = i18n.t("SearchDialog.trigger");
--		const searchButton = page.getByRole("button", { name: searchLabel });
--		const dialog = page.getByRole("dialog", { name: searchLabel });
--
--		await page.getByRole("button", { name: label }).click();
--		await searchButton.click();
--		await expect(dialog.getByRole("textbox")).toBeFocused();
--		await page.keyboard.press("Escape");
--		await expect(dialog).toBeHidden();
--		await expect(page.getByRole("navigation", { name: label })).toBeVisible();
--		await expect(searchButton).toBeFocused();
--	});
--
 -	test("should not have accessibility violations when open", async ({
 -		createAccessibilityScanner,
 -		createIndexPage,
@@ -113,7 +93,7 @@ index 2f48640..0000000
 -	});
 -});
 diff --git a/src/components/default-header.astro b/src/components/default-header.astro
-index c256458..671cefc 100644
+index 3a65e06..7e0e74c 100644
 --- a/src/components/default-header.astro
 +++ b/src/components/default-header.astro
 @@ -3,8 +3,8 @@ import { Icon } from "astro-icon/components";
@@ -125,8 +105,8 @@ index c256458..671cefc 100644
 -import MobileNavigationMenu from "@/components/mobile-navigation-menu.astro";
  import NavLink from "@/components/nav-link.astro";
  import NavigationMenu from "@/components/navigation-menu.astro";
- import Search from "@/components/search.astro";
-@@ -32,7 +32,7 @@ const navigation = await client.singletons.navigation.get();
+ import { createClient } from "@/lib/content/create-client";
+@@ -31,7 +31,7 @@ const navigation = await client.singletons.navigation.get();
  ---
  
  <header class="border-b border-stroke-weak">
@@ -135,7 +115,7 @@ index c256458..671cefc 100644
  		<div class="container flex flex-wrap items-center justify-between gap-x-6 p-4 sm:px-8">
  			<nav aria-label={t("navigation.label")} class="flex flex-1 items-center gap-x-6">
  				<NavLink
-@@ -108,7 +108,7 @@ const navigation = await client.singletons.navigation.get();
+@@ -107,7 +107,7 @@ const navigation = await client.singletons.navigation.get();
  
  				<div class="ml-auto flex items-center lg:hidden">
  					<button
@@ -144,7 +124,7 @@ index c256458..671cefc 100644
  						class="touch-target flex text-control font-medium"
  						aria-controls={mobileNavigationMenuId}
  						data-toggle
-@@ -126,18 +126,25 @@ const navigation = await client.singletons.navigation.get();
+@@ -124,17 +124,24 @@ const navigation = await client.singletons.navigation.get();
  			</div>
  		</div>
  
@@ -167,7 +147,6 @@ index c256458..671cefc 100644
  			<MobileNavigationLinks />
  
  			<div class="flex items-center justify-between">
- 				<Search />
  				<LocaleSwitcher />
  			</div>
 -		</div>

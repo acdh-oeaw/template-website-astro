@@ -1,0 +1,90 @@
+diff --git a/astro.config.ts b/astro.config.ts
+index 478bfd8..a1d3821 100644
+--- a/astro.config.ts
++++ b/astro.config.ts
+@@ -82,7 +82,18 @@ export default defineConfig({
+ 			/** @see https://www.astroicon.dev/reference/configuration/#include */
+ 			include: {
+ 				/** `x` is only used by features which can be added. */
+-				lucide: ["chevron-down", "globe", "mail", "menu", "monitor", "moon", "rss", "sun", "x"],
++				lucide: [
++					"chevron-down",
++					"globe",
++					"mail",
++					"menu",
++					"monitor",
++					"moon",
++					"rss",
++					"search",
++					"sun",
++					"x",
++				],
+ 				"simple-icons": [
+ 					"bluesky",
+ 					"facebook",
+diff --git a/src/components/default-header.astro b/src/components/default-header.astro
+index 3a65e06..c256458 100644
+--- a/src/components/default-header.astro
++++ b/src/components/default-header.astro
+@@ -7,6 +7,7 @@ import MobileNavigationLinks from "@/components/mobile-navigation-links.astro";
+ import MobileNavigationMenu from "@/components/mobile-navigation-menu.astro";
+ import NavLink from "@/components/nav-link.astro";
+ import NavigationMenu from "@/components/navigation-menu.astro";
++import Search from "@/components/search.astro";
+ import { createClient } from "@/lib/content/create-client";
+ import { getTranslations } from "@/lib/i18n/get-translations";
+ import { getIntlLanguage } from "@/lib/i18n/locales";
+@@ -120,6 +121,7 @@ const navigation = await client.singletons.navigation.get();
+ 			</nav>
+ 
+ 			<div class="-mr-2 ml-auto hidden items-center gap-x-4 lg:flex">
++				<Search />
+ 				<LocaleSwitcher />
+ 			</div>
+ 		</div>
+@@ -133,6 +135,7 @@ const navigation = await client.singletons.navigation.get();
+ 			<MobileNavigationLinks />
+ 
+ 			<div class="flex items-center justify-between">
++				<Search />
+ 				<LocaleSwitcher />
+ 			</div>
+ 		</div>
+diff --git a/src/components/main.astro b/src/components/main.astro
+index fc7f583..9903893 100644
+--- a/src/components/main.astro
++++ b/src/components/main.astro
+@@ -7,6 +7,6 @@ interface Props {
+ const { class: className, id } = Astro.props;
+ ---
+ 
+-<main class:list={["outline-hidden", className]} id={id} tabindex={-1}>
++<main class:list={["outline-hidden", className]} data-pagefind-body id={id} tabindex={-1}>
+ 	<slot />
+ </main>
+diff --git a/src/pages/404.astro b/src/pages/404.astro
+index 8c0bf78..6149082 100644
+--- a/src/pages/404.astro
++++ b/src/pages/404.astro
+@@ -12,7 +12,7 @@ const { locale } = Astro.locals;
+ const t = await getTranslations(locale, "NotFoundPage");
+ ---
+ 
+-<HtmlDocument>
++<HtmlDocument data-pagefind-ignore>
+ 	<DocumentHead>
+ 		<DocumentMetadata robots="noindex" title={t("meta.title")} />
+ 	</DocumentHead>
+diff --git a/src/pages/500.astro b/src/pages/500.astro
+index af1438e..921e9e6 100644
+--- a/src/pages/500.astro
++++ b/src/pages/500.astro
+@@ -17,7 +17,7 @@ const t = await getTranslations(locale, "ErrorPage");
+ const { error } = Astro.props;
+ ---
+ 
+-<HtmlDocument>
++<HtmlDocument data-pagefind-ignore>
+ 	<DocumentHead>
+ 		<DocumentMetadata robots="noindex" title={t("meta.title")} />
+ 	</DocumentHead>

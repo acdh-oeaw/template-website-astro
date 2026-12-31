@@ -10,6 +10,7 @@ runs all checks and end-to-end tests with each one:
 
 - `contact-form`: contact page, which sends messages by email
 - `navigation-drawer`: side panel for the navigation on small screens, instead of the menu below the header
+- `site-search`: full-text search of all pages, in a dialog in the header
 
 ```bash
 pnpm run feature list
@@ -28,7 +29,7 @@ with `pnpm run feature pick <hash>...`, which also applies what they change in t
 
 ## built-in features
 
-the cms, site search, the rss feed and analytics are part of the template.
+the cms, the rss feed and analytics are part of the template.
 [`config/built-in-features.ts`](../config/built-in-features.ts) lists them, with the files, dependencies and
 environment variables they use, and how to remove them.
 
