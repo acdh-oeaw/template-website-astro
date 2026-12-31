@@ -7,7 +7,7 @@ const { class: className } = Astro.props;
 ---
 
 {/* Not modal, because it moves the page down instead of covering it. */}
-{/* Expects a `button` with a `data-toggle` attribute, and an element with `data-panel` and `hidden`. */}
+{/* Expects a `button` with a `data-toggle` attribute, and an element with `data-panel`, which is only shown with `data-open`. */}
 <mobile-navigation-menu class:list={["block", className]}>
 	<slot />
 </mobile-navigation-menu>
@@ -28,14 +28,14 @@ const { class: className } = Astro.props;
 			assert(panel);
 
 			const setOpen = (isOpen: boolean) => {
-				panel.hidden = !isOpen;
+				panel.toggleAttribute("data-open", isOpen);
 				toggle.setAttribute("aria-expanded", String(isOpen));
 			};
 
 			toggle.addEventListener(
 				"click",
 				() => {
-					setOpen(Boolean(panel.hidden));
+					setOpen(!panel.hasAttribute("data-open"));
 				},
 				{ signal },
 			);
@@ -43,7 +43,7 @@ const { class: className } = Astro.props;
 			this.addEventListener(
 				"keydown",
 				(event) => {
-					if (event.key !== "Escape" || panel.hidden) {
+					if (event.key !== "Escape" || !panel.hasAttribute("data-open")) {
 						return;
 					}
 

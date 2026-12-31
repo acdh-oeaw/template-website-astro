@@ -108,7 +108,7 @@ const navigation = await client.singletons.navigation.get();
 				<div class="ml-auto flex items-center lg:hidden">
 					<button
 						aria-expanded="false"
-						class="touch-target flex text-control font-medium"
+						class="touch-target flex text-control font-medium noscript:hidden"
 						aria-controls={mobileNavigationMenuId}
 						data-toggle
 						type="button"
@@ -125,9 +125,8 @@ const navigation = await client.singletons.navigation.get();
 		</div>
 
 		<div
-			class="flex flex-col gap-y-4 px-4 pb-6 lg:hidden"
+			class="hidden flex-col gap-y-4 px-4 pb-6 data-open:flex lg:hidden max-lg:noscript:flex"
 			data-panel
-			hidden
 			id={mobileNavigationMenuId}
 		>
 			<MobileNavigationLinks />

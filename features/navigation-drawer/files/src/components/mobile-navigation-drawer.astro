@@ -16,6 +16,19 @@ const { class: className } = Astro.props;
 	:root:has(dialog[open]) {
 		overflow: hidden;
 	}
+
+	/* Without javascript, the panel cannot be opened, so it is part of the page instead. */
+	@media (scripting: none) {
+		mobile-navigation-drawer > dialog[data-panel] {
+			position: static;
+			inline-size: 100%;
+			max-inline-size: none;
+			block-size: auto;
+			padding-block-start: 0;
+			border: 0;
+			translate: none;
+		}
+	}
 </style>
 
 <script>

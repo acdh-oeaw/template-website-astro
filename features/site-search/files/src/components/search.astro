@@ -14,7 +14,7 @@ const label = t("trigger");
 <search-dialog>
 	{/* Pagefind assets are only generated on build. */}
 	<button
-		class="touch-target inline-flex items-center gap-x-2 text-control disabled:opacity-50"
+		class="touch-target inline-flex items-center gap-x-2 text-control disabled:opacity-50 noscript:hidden"
 		data-trigger
 		disabled={import.meta.env.DEV}
 		type="button"

@@ -1,9 +1,9 @@
 diff --git a/docs/contributing.md b/docs/contributing.md
-index 80c3da7..c20c803 100644
+index 4956e13..c14a6f6 100644
 --- a/docs/contributing.md
 +++ b/docs/contributing.md
-@@ -90,9 +90,9 @@ conventions for custom elements:
- - the page should be usable before javascript is loaded.
+@@ -91,9 +91,9 @@ conventions for custom elements:
+   `noscript` variant, like `noscript:hidden`.
  - follow the [aria authoring practices guide](https://www.w3.org/WAI/ARIA/apg/patterns/), and add an
    accessibility test for each state of the component, for example when a menu is open.
 -- the mobile navigation menu is not modal, because it moves the page down and does not cover it. for a side
@@ -93,7 +93,7 @@ index 1f6eb1e..0000000
 -	});
 -});
 diff --git a/src/components/default-header.astro b/src/components/default-header.astro
-index 3a65e06..7e0e74c 100644
+index 2cd3748..54af8ee 100644
 --- a/src/components/default-header.astro
 +++ b/src/components/default-header.astro
 @@ -3,8 +3,8 @@ import { Icon } from "astro-icon/components";
@@ -121,23 +121,22 @@ index 3a65e06..7e0e74c 100644
  					<button
 -						aria-expanded="false"
 +						aria-haspopup="dialog"
- 						class="touch-target flex text-control font-medium"
+ 						class="touch-target flex text-control font-medium noscript:hidden"
  						aria-controls={mobileNavigationMenuId}
  						data-toggle
-@@ -124,17 +124,24 @@ const navigation = await client.singletons.navigation.get();
+@@ -124,16 +124,24 @@ const navigation = await client.singletons.navigation.get();
  			</div>
  		</div>
  
 -		<div
--			class="flex flex-col gap-y-4 px-4 pb-6 lg:hidden"
+-			class="hidden flex-col gap-y-4 px-4 pb-6 data-open:flex lg:hidden max-lg:noscript:flex"
 +		<dialog
 +			aria-label={t("navigation.menu.label")}
-+			class="fixed top-0 right-0 left-auto h-dvh max-h-none w-80 max-w-[calc(100%-3rem)] translate-x-full flex-col gap-y-4 overflow-y-auto overscroll-contain border-l border-stroke-weak bg-background-base p-4 transition-[translate,overlay,display] transition-discrete duration-200 backdrop:bg-black/50 open:flex open:translate-x-0 motion-reduce:transition-none lg:hidden starting:open:translate-x-full"
++			class="fixed top-0 right-0 left-auto h-dvh max-h-none w-80 max-w-[calc(100%-3rem)] translate-x-full flex-col gap-y-4 overflow-y-auto overscroll-contain border-l border-stroke-weak bg-background-base p-4 transition-[translate,overlay,display] transition-discrete duration-200 backdrop:bg-black/50 open:flex open:translate-x-0 motion-reduce:transition-none lg:hidden starting:open:translate-x-full max-lg:noscript:flex"
  			data-panel
--			hidden
  			id={mobileNavigationMenuId}
  		>
-+			<form class="flex justify-end" method="dialog">
++			<form class="flex justify-end noscript:hidden" method="dialog">
 +				<button class="touch-target flex text-control">
 +					<Icon aria-hidden={true} class="size-5 shrink-0" name="lucide:x" />
 +					<span class="sr-only">{t("navigation.menu.close")}</span>
@@ -156,7 +155,7 @@ index 3a65e06..7e0e74c 100644
  </header>
 diff --git a/src/components/mobile-navigation-menu.astro b/src/components/mobile-navigation-menu.astro
 deleted file mode 100644
-index fac5340..0000000
+index 15e1cbf..0000000
 --- a/src/components/mobile-navigation-menu.astro
 +++ /dev/null
 @@ -1,77 +0,0 @@
@@ -169,7 +168,7 @@ index fac5340..0000000
 ----
 -
 -{/* Not modal, because it moves the page down instead of covering it. */}
--{/* Expects a `button` with a `data-toggle` attribute, and an element with `data-panel` and `hidden`. */}
+-{/* Expects a `button` with a `data-toggle` attribute, and an element with `data-panel`, which is only shown with `data-open`. */}
 -<mobile-navigation-menu class:list={["block", className]}>
 -	<slot />
 -</mobile-navigation-menu>
@@ -190,14 +189,14 @@ index fac5340..0000000
 -			assert(panel);
 -
 -			const setOpen = (isOpen: boolean) => {
--				panel.hidden = !isOpen;
+-				panel.toggleAttribute("data-open", isOpen);
 -				toggle.setAttribute("aria-expanded", String(isOpen));
 -			};
 -
 -			toggle.addEventListener(
 -				"click",
 -				() => {
--					setOpen(Boolean(panel.hidden));
+-					setOpen(!panel.hasAttribute("data-open"));
 -				},
 -				{ signal },
 -			);
@@ -205,7 +204,7 @@ index fac5340..0000000
 -			this.addEventListener(
 -				"keydown",
 -				(event) => {
--					if (event.key !== "Escape" || panel.hidden) {
+-					if (event.key !== "Escape" || !panel.hasAttribute("data-open")) {
 -						return;
 -					}
 -
