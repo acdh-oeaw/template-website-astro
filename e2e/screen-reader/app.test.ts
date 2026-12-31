@@ -36,18 +36,12 @@ test.describe("page", () => {
 		expect(spoken).toMatch(/main landmark/i);
 	});
 
-	test("should announce the current language", async ({ page, nvda }) => {
-		const { t } = await createI18n(page, "en-GB");
-		const link = page
-			.getByRole("navigation", { name: t("LocaleSwitcher.label") })
-			.locator("[aria-current]");
-		const label = await link.first().innerText();
-
+	test("should announce the current language", async ({ nvda }) => {
 		const spoken = await listen(nvda, async () => {
-			await nvda.navigateNextLinkUntil(phrase(label, "current"), { maxNavigationAttempts: 12 });
+			await nvda.navigateNextLinkUntil(phrase("English"), { maxNavigationAttempts: 12 });
 		});
 
-		expect(spoken).toMatch(phrase(label, "link", "current"));
+		expect(spoken).toMatch(phrase("English", "link", "current page"));
 	});
 
 	test("should announce the selected color scheme", async ({ page, nvda }) => {
