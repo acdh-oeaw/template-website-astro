@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+
 import { assert } from "@acdh-oeaw/lib";
 
 import { subjectPrefix } from "@/config/email.config";
@@ -5,7 +7,18 @@ import { env } from "@/config/env.config";
 import { defaultLocale, locales } from "@/lib/i18n/locales";
 import { expect, test } from "~/e2e/lib/test";
 
+/** The limit applies to the first four groups of an ipv6 address. */
+function createAddress(): string {
+	const [a, b] = [randomBytes(2).toString("hex"), randomBytes(2).toString("hex")];
+	return `2001:db8:${a}:${b}::1`;
+}
+
 test.describe("contact page", () => {
+	/** Messages are limited per address, and all tests run from the same one. */
+	test.beforeEach(async ({ context }) => {
+		await context.setExtraHTTPHeaders({ "x-forwarded-for": createAddress() });
+	});
+
 	test("should have document title", async ({ createContactPage }) => {
 		for (const locale of locales) {
 			const { i18n, contactPage } = await createContactPage(locale);
@@ -179,6 +192,72 @@ test.describe("contact page", () => {
 			/** Emails are sent before the page responds, so there is no need to wait. */
 			const data = await emailService.getMessages();
 			expect(data.total).toBe(0);
+		});
+
+		test("should limit messages per address", async ({ context, createContactPage }) => {
+			test.skip(env.CONTACT_FORM_TRUSTED_PROXY_COUNT === 0, "Rate limit disabled.");
+
+			const { contactPage, i18n } = await createContactPage(defaultLocale);
+			const { form, page } = contactPage;
+			const status = page.getByRole("status");
+			await contactPage.goto();
+
+			async function send() {
+				await form.name.fill("Firstname Lastname");
+				await form.email.fill("user@example.com");
+				await form.subject.fill("Subject");
+				await form.message.fill("Message");
+				const response = page.waitForResponse((response) => {
+					return response.request().method() === "POST";
+				});
+				await form.submit.click();
+				return (await response).status();
+			}
+
+			const address = createAddress();
+			await context.setExtraHTTPHeaders({ "x-forwarded-for": `192.0.2.1, ${address}` });
+
+			for (let index = 0; index < 5; index++) {
+				expect(await send()).toBe(200);
+				await expect(status).toContainText(i18n.t("ContactPage.form.status.success"));
+			}
+
+			expect(await send()).toBe(429);
+			await expect(status).toContainText(i18n.t("ContactPage.form.status.too-many-messages"));
+			await expect(form.message).toHaveValue("Message");
+
+			/** Clients can choose all addresses except for the last one, which the proxy adds. */
+			await context.setExtraHTTPHeaders({ "x-forwarded-for": `198.51.100.1, ${address}` });
+			expect(await send()).toBe(429);
+
+			await context.setExtraHTTPHeaders({ "x-forwarded-for": `192.0.2.1, ${createAddress()}` });
+			expect(await send()).toBe(200);
+		});
+
+		test("should not send messages without client address", async ({
+			context,
+			createContactPage,
+		}) => {
+			test.skip(env.CONTACT_FORM_TRUSTED_PROXY_COUNT === 0, "Rate limit disabled.");
+
+			const { contactPage, i18n } = await createContactPage(defaultLocale);
+			const { form, page } = contactPage;
+			await context.setExtraHTTPHeaders({});
+			await contactPage.goto();
+
+			await form.name.fill("Firstname Lastname");
+			await form.email.fill("user@example.com");
+			await form.subject.fill("Subject");
+			await form.message.fill("Message");
+			const response = page.waitForResponse((response) => {
+				return response.request().method() === "POST";
+			});
+			await form.submit.click();
+
+			expect((await response).status()).toBe(502);
+			await expect(page.getByRole("status")).toContainText(
+				i18n.t("ContactPage.form.status.unknown-error"),
+			);
 		});
 	});
 });

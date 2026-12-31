@@ -1,8 +1,8 @@
 diff --git a/.env.local.example b/.env.local.example
-index a668a8e..4f4b7bd 100644
+index a668a8e..d3fda70 100644
 --- a/.env.local.example
 +++ b/.env.local.example
-@@ -39,3 +39,22 @@ PUBLIC_APP_MATOMO_BASE_URL="https://matomo.acdh.oeaw.ac.at"
+@@ -39,3 +39,24 @@ PUBLIC_APP_MATOMO_BASE_URL="https://matomo.acdh.oeaw.ac.at"
  # PUBLIC_KEYSTATIC_GITHUB_REPO_NAME=
  # PUBLIC_KEYSTATIC_GITHUB_REPO_OWNER="acdh-oeaw"
  # PUBLIC_KEYSTATIC_MODE="github"
@@ -25,8 +25,10 @@ index a668a8e..4f4b7bd 100644
 +# EMAIL_SMTP_SERVER="smtp.oeaw.ac.at"
 +# EMAIL_SMTP_USERNAME=
 +# EMAIL_SMTP_PASSWORD=
++# only with the `traefik-proxy-protocol` ingress class, see `docs/contact-form.md`.
++# CONTACT_FORM_TRUSTED_PROXY_COUNT="1"
 diff --git a/.github/workflows/validate.yaml b/.github/workflows/validate.yaml
-index 709bca4..726c2ea 100644
+index 36e2e08..0ba9798 100644
 --- a/.github/workflows/validate.yaml
 +++ b/.github/workflows/validate.yaml
 @@ -46,6 +46,9 @@ jobs:
@@ -40,7 +42,7 @@ index 709bca4..726c2ea 100644
        PUBLIC_APP_BOTS: "disabled"
        PUBLIC_APP_IMPRINT_CUSTOM_CONFIG: "disabled"
 diff --git a/e2e/docker/compose.yaml b/e2e/docker/compose.yaml
-index b00fa48..d985202 100644
+index b00fa48..d573cf0 100644
 --- a/e2e/docker/compose.yaml
 +++ b/e2e/docker/compose.yaml
 @@ -1,6 +1,9 @@
@@ -63,10 +65,11 @@ index b00fa48..d985202 100644
      # match the architecture of the github-hosted runner, including on apple silicon.
      platform: linux/amd64
      init: true
-@@ -16,6 +22,10 @@ services:
+@@ -16,6 +22,11 @@ services:
      environment:
        CI: "true"
        HOME: /tmp
++      CONTACT_FORM_TRUSTED_PROXY_COUNT: "1"
 +      EMAIL_ADDRESS: acdh@example.org
 +      EMAIL_SERVICE_API_BASE_URL: http://email:8025
 +      EMAIL_SMTP_PORT: "1025"
@@ -143,13 +146,17 @@ index 594bc8c..8224eaa 100644
  		type: "link",
  		href: "/imprint",
 diff --git a/src/config/env.config.ts b/src/config/env.config.ts
-index 597b171..76807a4 100644
+index 597b171..148819d 100644
 --- a/src/config/env.config.ts
 +++ b/src/config/env.config.ts
-@@ -50,6 +50,18 @@ export const env = createEnv({
+@@ -50,6 +50,22 @@ export const env = createEnv({
  		private(environment) {
  			const schema = v.object({
  				CI: v.optional(v.pipe(v.unknown(), v.transform(Boolean), v.boolean())),
++				CONTACT_FORM_TRUSTED_PROXY_COUNT: v.optional(
++					v.pipe(v.string(), v.transform(Number), v.number(), v.integer(), v.minValue(0)),
++					"0",
++				),
 +				EMAIL_ADDRESS: v.pipe(v.string(), v.email()),
 +				EMAIL_SERVICE_API_BASE_URL: v.optional(v.pipe(v.string(), v.url())),
 +				EMAIL_SMTP_PASSWORD: v.optional(v.pipe(v.string(), v.nonEmpty())),
