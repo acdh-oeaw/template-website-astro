@@ -28,6 +28,10 @@ const links = {
 		label: t("navigation.items.imprint"),
 	},
 } satisfies Record<string, NavigationLink | { type: "text"; label: string }>;
+
+const publisherWebsite = meta.social.publisher.find((link) => {
+	return link.kind === "website";
+});
 ---
 
 <footer class="border-t border-stroke-weak">
@@ -71,7 +75,17 @@ const links = {
 			</div>
 
 			<small class="text-xs text-text-weak">
-				&copy; {new Date().getUTCFullYear()} {meta.creator}
+				&copy; {new Date().getUTCFullYear()}{" "}
+				{publisherWebsite != null ? (
+					<Link
+						class="touch-target rounded-xs p-2 underline decoration-dotted underline-offset-4 transition hover:decoration-solid focus-visible:text-text-strong focus-visible:outline-offset-4"
+						href={publisherWebsite.href}
+					>
+						{meta.creator}
+					</Link>
+				) : (
+					meta.creator
+				)}
 			</small>
 		</div>
 	</div>
