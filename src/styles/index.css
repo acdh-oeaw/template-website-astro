@@ -228,6 +228,25 @@
 	}
 }
 
+/** For links and buttons which look like text, for example in the header. */
+@utility text-control {
+	padding: --spacing(2);
+	color: var(--color-text-weak);
+	border-radius: var(--radius-xs);
+	outline: transparent none 2px;
+	transition: color var(--default-transition-duration) var(--default-transition-timing-function);
+
+	@variant hover {
+		color: var(--color-text-strong);
+	}
+
+	&:focus-visible {
+		color: var(--color-text-strong);
+		outline: 2px solid var(--color-focus-outline);
+		outline-offset: 4px;
+	}
+}
+
 @utility touch-target {
 	--touch-area: 44px;
 

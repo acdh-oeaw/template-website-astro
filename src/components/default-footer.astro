@@ -55,10 +55,7 @@ const publisherWebsite = meta.social.publisher.find((link) => {
 
 							return (
 								<li>
-									<NavLink
-										class="touch-target inline-block rounded-xs p-2 transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4"
-										href={link.href}
-									>
+									<NavLink class="touch-target inline-block text-control" href={link.href}>
 										{link.label}
 									</NavLink>
 								</li>
@@ -74,7 +71,7 @@ const publisherWebsite = meta.social.publisher.find((link) => {
 				&copy; {new Date().getUTCFullYear()}{" "}
 				{publisherWebsite != null ? (
 					<Link
-						class="touch-target rounded-xs p-2 underline decoration-dotted underline-offset-4 transition hover:decoration-solid focus-visible:text-text-strong focus-visible:outline-offset-4"
+						class="touch-target rounded-xs p-2 underline decoration-dotted underline-offset-4 focus-outline transition hover:decoration-solid focus-visible:text-text-strong focus-visible:outline-offset-4"
 						href={publisherWebsite.href}
 					>
 						{meta.creator}
