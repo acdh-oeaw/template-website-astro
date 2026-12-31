@@ -32,6 +32,7 @@ export const matomoBaseUrl = `http://localhost:${String(matomoPort)}`;
 if (!isRemote) {
 	Object.assign(process.env, {
 		PUBLIC_APP_BASE_URL: baseUrl,
+		PUBLIC_APP_GOOGLE_SITE_VERIFICATION: "e2e-google-site-verification",
 		PUBLIC_APP_MATOMO_BASE_URL: matomoBaseUrl,
 		PUBLIC_APP_MATOMO_ID: "1",
 	});

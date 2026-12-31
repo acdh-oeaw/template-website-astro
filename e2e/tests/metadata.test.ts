@@ -5,6 +5,7 @@ import type { SocialMediaLink } from "@/lib/content/options";
 import { defaultLocale, type IntlLocale, locales } from "@/lib/i18n/locales";
 import { localeToPrefix } from "@/lib/i18n/routing";
 import { serializeJsonLd } from "@/lib/utils/serialize-json-ld";
+import { isRemote } from "~/e2e/lib/environment";
 import { expect, test } from "~/e2e/lib/test";
 // import { getPathname } from "@/lib/i18n/navigation";
 
@@ -83,6 +84,18 @@ test.describe("metadata", () => {
 		}
 	});
 
+	test("should set google site verification", async ({ createIndexPage }) => {
+		test.skip(isRemote, "Deployments have their own value, or none.");
+
+		const { indexPage } = await createIndexPage(defaultLocale);
+		await indexPage.goto();
+
+		await expect(indexPage.page.locator('meta[name="google-site-verification"]')).toHaveAttribute(
+			"content",
+			"e2e-google-site-verification",
+		);
+	});
+
 	test("should set page metadata", async ({ createIndexPage }) => {
 		for (const locale of locales) {
 			const { indexPage, i18n } = await createIndexPage(locale);
@@ -101,9 +114,6 @@ test.describe("metadata", () => {
 
 			const ogType = page.locator('meta[property="og:type"]');
 			await expect(ogType).toHaveAttribute("content", "website");
-
-			// const googleSiteVerification = page.locator('meta[name="google-site-verification"]');
-			// await expect(googleSiteVerification).toHaveAttribute("content", "");
 
 			await expect(page).toHaveTitle(documentTitle);
 
