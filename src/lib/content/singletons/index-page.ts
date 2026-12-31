@@ -40,7 +40,9 @@ function createIndexPageCollection<TLocale extends IntlLocale>(locale: TLocale) 
 			const input = new VFile({ path: item.absoluteFilePath, value: content });
 			const output = await compile(input, compileOptions);
 			const module = context.createJavaScriptImport<MDXContent>(String(output));
-			const image = context.createImportDeclaration<ImageMetadata>(path.join(publicPath, _image));
+			const image = context.createImportDeclaration<ImageMetadata>(
+				path.posix.join(publicPath, _image),
+			);
 
 			return {
 				id: item.id,
