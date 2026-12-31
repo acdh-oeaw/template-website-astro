@@ -12,7 +12,16 @@
 		"types": ["node"]
 	},
 	"include": ["./.astro/types.d.ts", "./**/*", "./src/types/**/*.d.ts"],
-	"exclude": [".content", "content", "dist", "features", "node_modules", "public"],
+	"exclude": [
+		".content",
+		"content",
+		"dist",
+		"features",
+		"node_modules",
+		"playwright-report",
+		"public",
+		"test-results"
+	],
 	"mdx": {
 		"checkMdx": false,
 		"plugins": ["remark-frontmatter", "remark-gfm"]

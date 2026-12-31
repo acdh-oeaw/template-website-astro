@@ -90,9 +90,9 @@ conventions for custom elements:
 - the page should be usable before javascript is loaded.
 - follow the [aria authoring practices guide](https://www.w3.org/WAI/ARIA/apg/patterns/), and add an
   accessibility test for each state of the component, for example when a menu is open.
-- the mobile navigation menu is not modal, because it moves the page down and does not cover it. when
-  changing it to a panel which covers the page, use a `<dialog>` with `showModal()`, so the page behind
-  it is inert. both must close with escape, and return focus to the button.
+- the mobile navigation menu is not modal, because it moves the page down and does not cover it. for a side
+  panel which covers the page, add the `navigation-drawer` [feature](./optional-features.md) instead of
+  changing the styles, because the page behind it must be inert.
 - interactive elements must be at least 24px wide and high, which the accessibility tests check. on
   touchscreens, use the `touch-target` utility to extend the tap area of standalone controls to 44px.
 

@@ -45,19 +45,19 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 60
 
-    strategy:
-      fail-fast: false
-      matrix:
-        # `none`, and in the template also each feature in `features/`. websites don't test features which they
-        # did not add, and those which they did are part of the website.
-        feature: ${{ fromJSON(github.repository == 'acdh-oeaw/template-website-astro' && '["none", "contact-form"]' || '["none"]') }}
-
     env:
       PUBLIC_APP_BASE_URL: "http://localhost:3000"
       PUBLIC_APP_BOTS: "disabled"
       PUBLIC_APP_IMPRINT_CUSTOM_CONFIG: "disabled"
       PUBLIC_APP_IMPRINT_SERVICE_BASE_URL: "${{ vars.PUBLIC_APP_IMPRINT_SERVICE_BASE_URL }}"
       PUBLIC_APP_SERVICE_ID: "${{ vars.SERVICE_ID }}"
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # `none`, and in the template also each feature in `features/`. websites don't test features which they
+        # did not add, and those which they did are part of the website.
+        feature: ${{ fromJSON(github.repository == 'acdh-oeaw/template-website-astro' && '["none", "contact-form", "navigation-drawer"]' || '["none"]') }}
 
     steps:
       - name: Checkout repository
