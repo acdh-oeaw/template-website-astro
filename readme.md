@@ -20,8 +20,8 @@ see [docs/contributing.md](./docs/contributing.md).
 create a new repository from this template, and ask an agent to set it up, which follows the
 [`template-setup` skill](./.claude/skills/template-setup/SKILL.md), or follow the steps there by hand.
 
-features which not every website needs can be added, like the contact form, or removed, like the cms, the
-rss feed, or site search. see [docs/optional-features.md](./docs/optional-features.md).
+features which not every website needs can be added, like the contact form or site search, or removed, like
+the cms or the rss feed. see [docs/optional-features.md](./docs/optional-features.md).
 
 the template is deployed as a node.js server. to host a fully static website with caddy or github
 pages instead, see [docs/static-hosting/readme.md](./docs/static-hosting/readme.md).

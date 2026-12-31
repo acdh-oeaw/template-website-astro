@@ -1,0 +1,28 @@
+{
+	"description": "Full-text search of prerendered pages with Pagefind, in a dialog in the header.",
+	"steps": [
+		"Pages are only searchable when they are prerendered, and use the default layout, see `docs/site-search.md`. Check that this includes all pages with content.",
+		"For a static site, change `./dist/client/` to `./dist/` in the `generate:search-index` script.",
+		"Run `pnpm run test:e2e:update-snapshots`, because the header has a new button, and review the images."
+	],
+	"dependencies": ["@pagefind/default-ui@^1.6.0", "pagefind@^1.6.0"],
+	"devDependencies": [],
+	"scripts": {
+		"generate:search-index": "pagefind --site ./dist/client/",
+		"postbuild": "pnpm run generate:search-index"
+	},
+	"messages": {
+		"de": {
+			"SearchDialog": {
+				"close": "Dialog schließen",
+				"trigger": "Suchen"
+			}
+		},
+		"en": {
+			"SearchDialog": {
+				"close": "Close dialog",
+				"trigger": "Search"
+			}
+		}
+	}
+}

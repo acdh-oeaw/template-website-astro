@@ -51,26 +51,6 @@ test.describe("mobile navigation menu", () => {
 		await expect(button).toBeFocused();
 	});
 
-	test("should stay open when closing the search dialog with escape", async ({
-		createIndexPage,
-	}) => {
-		const { indexPage, i18n } = await createIndexPage(defaultLocale);
-		await indexPage.goto();
-		const { page } = indexPage;
-		const label = i18n.t("DefaultHeader.navigation.menu.label");
-		const searchLabel = i18n.t("SearchDialog.trigger");
-		const searchButton = page.getByRole("button", { name: searchLabel });
-		const dialog = page.getByRole("dialog", { name: searchLabel });
-
-		await page.getByRole("button", { name: label }).click();
-		await searchButton.click();
-		await expect(dialog.getByRole("textbox")).toBeFocused();
-		await page.keyboard.press("Escape");
-		await expect(dialog).toBeHidden();
-		await expect(page.getByRole("navigation", { name: label })).toBeVisible();
-		await expect(searchButton).toBeFocused();
-	});
-
 	test("should not have accessibility violations when open", async ({
 		createAccessibilityScanner,
 		createIndexPage,

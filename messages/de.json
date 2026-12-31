@@ -75,10 +75,6 @@
 		},
 		"title": "Seite nicht gefunden"
 	},
-	"SearchDialog": {
-		"close": "Dialog schließen",
-		"trigger": "Suchen"
-	},
 	"mdx": {
 		"footnote-back-label": "Zurück zur Referenz {reference}",
 		"footnotes": "Fußnoten",

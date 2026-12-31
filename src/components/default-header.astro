@@ -7,7 +7,6 @@ import MobileNavigationLinks from "@/components/mobile-navigation-links.astro";
 import MobileNavigationMenu from "@/components/mobile-navigation-menu.astro";
 import NavLink from "@/components/nav-link.astro";
 import NavigationMenu from "@/components/navigation-menu.astro";
-import Search from "@/components/search.astro";
 import { createClient } from "@/lib/content/create-client";
 import { getTranslations } from "@/lib/i18n/get-translations";
 import { getIntlLanguage } from "@/lib/i18n/locales";
@@ -121,7 +120,6 @@ const navigation = await client.singletons.navigation.get();
 			</nav>
 
 			<div class="-mr-2 ml-auto hidden items-center gap-x-4 lg:flex">
-				<Search />
 				<LocaleSwitcher />
 			</div>
 		</div>
@@ -135,7 +133,6 @@ const navigation = await client.singletons.navigation.get();
 			<MobileNavigationLinks />
 
 			<div class="flex items-center justify-between">
-				<Search />
 				<LocaleSwitcher />
 			</div>
 		</div>

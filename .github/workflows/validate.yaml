@@ -57,7 +57,7 @@ jobs:
       matrix:
         # `none`, and in the template also each feature in `features/`. websites don't test features which they
         # did not add, and those which they did are part of the website.
-        feature: ${{ fromJSON(github.repository == 'acdh-oeaw/template-website-astro' && '["none", "contact-form", "navigation-drawer"]' || '["none"]') }}
+        feature: ${{ fromJSON(github.repository == 'acdh-oeaw/template-website-astro' && '["none", "contact-form", "navigation-drawer", "site-search"]' || '["none"]') }}
 
     steps:
       - name: Checkout repository

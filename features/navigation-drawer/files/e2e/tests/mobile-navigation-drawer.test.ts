@@ -90,25 +90,6 @@ test.describe("mobile navigation drawer", () => {
 		await expect(page.locator("dialog[open]")).toHaveCount(0);
 	});
 
-	test("should stay open when closing the search dialog with escape", async ({
-		createIndexPage,
-	}) => {
-		const { indexPage, i18n } = await createIndexPage(defaultLocale);
-		await indexPage.goto();
-		const { page } = indexPage;
-		const { button, dialog } = getDrawer(page, i18n);
-		const label = i18n.t("SearchDialog.trigger");
-		const searchDialog = page.getByRole("dialog", { name: label });
-
-		await button.click();
-		await dialog.getByRole("button", { name: label }).click();
-		await expect(searchDialog.getByRole("textbox")).toBeFocused();
-		await page.keyboard.press("Escape");
-		await expect(searchDialog).toBeHidden();
-		await expect(dialog).toBeVisible();
-		await expect(dialog.getByRole("button", { name: label })).toBeFocused();
-	});
-
 	test("should not have accessibility violations when open", async ({
 		createAccessibilityScanner,
 		createIndexPage,

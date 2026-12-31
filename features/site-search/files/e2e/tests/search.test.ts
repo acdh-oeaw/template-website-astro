@@ -30,4 +30,29 @@ test.describe("search", () => {
 		await expect(input).toHaveCount(1);
 		await expect(input).toBeFocused();
 	});
+
+	test.describe("on small screens", () => {
+		test.use({ viewport: { width: 393, height: 852 } });
+
+		test("should not close the mobile navigation when closing the dialog with escape", async ({
+			createIndexPage,
+		}) => {
+			const { indexPage, i18n } = await createIndexPage(defaultLocale);
+			await indexPage.goto();
+			const { page } = indexPage;
+			const label = i18n.t("SearchDialog.trigger");
+			const button = page.getByRole("button", { name: label });
+			const dialog = page.getByRole("dialog", { name: label });
+
+			await page
+				.getByRole("button", { name: i18n.t("DefaultHeader.navigation.menu.label") })
+				.click();
+			await button.click();
+			await expect(dialog.getByRole("textbox")).toBeFocused();
+			await page.keyboard.press("Escape");
+			await expect(dialog).toBeHidden();
+			await expect(button).toBeVisible();
+			await expect(button).toBeFocused();
+		});
+	});
 });
