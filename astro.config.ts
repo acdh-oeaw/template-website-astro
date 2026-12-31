@@ -10,6 +10,7 @@ import icon from "astro-icon";
 import { defineConfig, fontProviders } from "astro/config";
 import { loadEnv } from "vite";
 
+import { checkFonts } from "./src/lib/fonts/check-fonts";
 import { defaultLocale } from "./src/lib/i18n/locales";
 import { localeToPrefix } from "./src/lib/i18n/routing";
 import { prefixHref } from "./src/lib/navigation/prefix-href";
@@ -77,6 +78,7 @@ export default defineConfig({
 		},
 	],
 	integrations: [
+		checkFonts(),
 		icon({
 			iconDir: "./src/assets/icons",
 			/** @see https://www.astroicon.dev/reference/configuration/#include */
