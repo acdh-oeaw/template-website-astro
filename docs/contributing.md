@@ -87,7 +87,8 @@ conventions for custom elements:
 - add event listeners in `connectedCallback`, with the `signal` of an `AbortController` which is aborted
   in `disconnectedCallback`.
 - only query elements inside the custom element, via `data-*` attributes.
-- the page should be usable before javascript is loaded.
+- content and navigation must work when javascript is disabled. hide controls which need it with the
+  `noscript` variant, like `noscript:hidden`.
 - follow the [aria authoring practices guide](https://www.w3.org/WAI/ARIA/apg/patterns/), and add an
   accessibility test for each state of the component, for example when a menu is open.
 - the mobile navigation menu is not modal, because it moves the page down and does not cover it. for a side
