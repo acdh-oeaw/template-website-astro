@@ -11,7 +11,7 @@ const currentPathname = getUnprefixedPathname(Astro.url.pathname);
 ---
 
 <nav aria-label={t("label")}>
-	<ul class="flex items-center gap-x-3 text-sm" role="list">
+	<ul class="flex items-center text-sm pointer-coarse:gap-x-3" role="list">
 		{locales.map((locale) => {
 			const language = getIntlLanguage(locale);
 

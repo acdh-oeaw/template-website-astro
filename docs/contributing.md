@@ -96,6 +96,8 @@ conventions for custom elements:
 - the page should be usable before javascript is loaded.
 - follow the [aria authoring practices guide](https://www.w3.org/WAI/ARIA/apg/patterns/), and add an
   accessibility test for each state of the component, for example when a menu is open.
+- interactive elements must be at least 24px wide and high, which the accessibility tests check. on
+  touchscreens, use the `touch-target` utility to extend the tap area of standalone controls to 44px.
 
 ## e2e tests
 

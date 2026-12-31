@@ -49,7 +49,7 @@ const navigation = await client.singletons.navigation.get();
 								return (
 									<li>
 										<Link
-											class="inline-flex rounded-xs p-2 font-medium text-text-weak focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4"
+											class="touch-target inline-flex rounded-xs p-2 font-medium text-text-weak focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4"
 											href={item.href}
 										>
 											{item.label}
@@ -69,7 +69,7 @@ const navigation = await client.singletons.navigation.get();
 															return (
 																<li>
 																	<Link
-																		class="flex rounded-xs p-2 font-medium text-text-weak focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4"
+																		class="flex rounded-xs p-2 font-medium text-text-weak focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4 pointer-coarse:py-2.5"
 																		href={item.href}
 																	>
 																		{item.label}
@@ -108,7 +108,7 @@ const navigation = await client.singletons.navigation.get();
 				<div class="ml-auto flex items-center lg:hidden">
 					<button
 						aria-expanded="false"
-						class="flex rounded-xs p-2 font-medium text-text-weak focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4"
+						class="touch-target flex rounded-xs p-2 font-medium text-text-weak focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4"
 						aria-controls={mobileNavigationMenuId}
 						data-toggle
 						type="button"
@@ -139,7 +139,7 @@ const navigation = await client.singletons.navigation.get();
 								return (
 									<li>
 										<Link
-											class="flex rounded-xs p-2 font-medium text-text-weak focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4"
+											class="flex rounded-xs p-2 font-medium text-text-weak focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4 pointer-coarse:py-2.5"
 											href={item.href}
 										>
 											{item.label}
@@ -152,7 +152,7 @@ const navigation = await client.singletons.navigation.get();
 								return (
 									<li>
 										<details class="group">
-											<summary class="flex items-center justify-between rounded-xs p-2 font-medium text-text-weak focus-outline transition select-none hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4">
+											<summary class="flex items-center justify-between rounded-xs p-2 font-medium text-text-weak focus-outline transition select-none hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4 pointer-coarse:py-2.5">
 												{item.label}
 												<Icon
 													aria-hidden={true}
@@ -167,7 +167,7 @@ const navigation = await client.singletons.navigation.get();
 															return (
 																<li>
 																	<Link
-																		class="flex rounded-xs p-2 font-medium text-text-weak focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4"
+																		class="flex rounded-xs p-2 font-medium text-text-weak focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4 pointer-coarse:py-2.5"
 																		href={item.href}
 																	>
 																		{item.label}
