@@ -93,6 +93,8 @@ jobs:
           git diff --exit-code HEAD~1 -- . ":!pnpm-lock.yaml" ":!config/template.json"
           git reset --quiet --hard
           pnpm install --frozen-lockfile --no-runtime
+          # not committed, and `pnpm install` does not run `prepare` when dependencies are unchanged.
+          pnpm run i18n:prepare
         env:
           FEATURE: ${{ matrix.feature }}
 
