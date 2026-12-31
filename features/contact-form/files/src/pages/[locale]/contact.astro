@@ -7,6 +7,7 @@ import DocumentBody from "@/components/document-body.astro";
 import DocumentHead from "@/components/document-head.astro";
 import DocumentMetadata from "@/components/document-metadata.astro";
 import HtmlDocument from "@/components/html-document.astro";
+import { isSubmissionAllowed } from "@/lib/email/is-submission-allowed";
 import { sendEmail } from "@/lib/email/send-email";
 import { getTranslations } from "@/lib/i18n/get-translations";
 
@@ -62,6 +63,10 @@ if (Astro.request.method === "POST") {
 		} else if (!result.success) {
 			Astro.response.status = 400;
 			status = { kind: "error", message: t("form.status.invalid-input") };
+		} else if (!isSubmissionAllowed(Astro.request)) {
+			log.warn("Rejected contact form submission, because of too many messages from one address.");
+			Astro.response.status = 429;
+			status = { kind: "error", message: t("form.status.too-many-messages") };
 		} else {
 			const { name, email, message, subject } = result.output;
 
