@@ -19,7 +19,7 @@ const currentPathname = getUnprefixedPathname(Astro.url.pathname);
 				<li>
 					<NavLink
 						aria-current={locale === currentLocale ? "page" : undefined}
-						class="touch-target inline-block rounded-xs p-2 text-text-weak focus-outline transition hover:text-text-strong focus-visible:text-text-strong focus-visible:outline-offset-4"
+						class="touch-target inline-block text-control"
 						href={currentPathname}
 						hreflang={locale}
 						lang={locale}
