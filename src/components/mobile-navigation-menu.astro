@@ -6,6 +6,7 @@ interface Props {
 const { class: className } = Astro.props;
 ---
 
+{/* Not modal, because it moves the page down instead of covering it. */}
 {/* Expects a `button` with a `data-toggle` attribute, and an element with `data-panel` and `hidden`. */}
 <mobile-navigation-menu class:list={["block", className]}>
 	<slot />
@@ -35,6 +36,24 @@ const { class: className } = Astro.props;
 				"click",
 				() => {
 					setOpen(Boolean(panel.hidden));
+				},
+				{ signal },
+			);
+
+			this.addEventListener(
+				"keydown",
+				(event) => {
+					if (event.key !== "Escape" || panel.hidden) {
+						return;
+					}
+
+					/** Only closes the dialog, when it was opened from the menu. */
+					if (event.target instanceof Element && event.target.closest("dialog") != null) {
+						return;
+					}
+
+					setOpen(false);
+					toggle.focus();
 				},
 				{ signal },
 			);

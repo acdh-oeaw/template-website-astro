@@ -78,8 +78,72 @@ test.describe("main navigation", () => {
 		});
 	});
 
+	test.describe("should mark links to the current page", () => {
+		test.use({ viewport: { width: 1440, height: 1024 } });
+
+		test("in menu and footer", async ({ createImprintPage, page }) => {
+			const { imprintPage, i18n } = await createImprintPage(defaultLocale);
+			await imprintPage.goto();
+
+			const footer = page.getByRole("contentinfo");
+			const imprintLink = footer.getByRole("link", {
+				name: i18n.t("DefaultFooter.navigation.items.imprint"),
+			});
+			const contactLink = footer.getByRole("link", {
+				name: i18n.t("DefaultFooter.navigation.items.contact"),
+			});
+			await expect(imprintLink).toHaveCSS("text-decoration-line", "underline");
+			await expect(contactLink).toHaveCSS("text-decoration-line", "none");
+
+			const menu = page.locator("navigation-menu").first();
+			const button = menu.getByRole("button");
+			await expect(button).toHaveCSS("text-decoration-line", "underline");
+			await button.click();
+			await expect(menu.locator('[aria-current="page"]')).toHaveCSS(
+				"text-decoration-line",
+				"underline",
+			);
+		});
+	});
+
 	test.describe("mobile menu", () => {
 		test.use({ viewport: { width: 393, height: 852 } });
+
+		test("should close with escape", async ({ createIndexPage }) => {
+			const { indexPage, i18n } = await createIndexPage(defaultLocale);
+			await indexPage.goto();
+			const { page } = indexPage;
+			const label = i18n.t("DefaultHeader.navigation.menu.label");
+			const button = page.getByRole("button", { name: label });
+			const navigation = page.getByRole("navigation", { name: label });
+
+			await button.press("Enter");
+			await navigation.getByRole("link").first().focus();
+			await page.keyboard.press("Escape");
+			await expect(navigation).toBeHidden();
+			await expect(button).toHaveAttribute("aria-expanded", "false");
+			await expect(button).toBeFocused();
+		});
+
+		test("should stay open when closing the search dialog with escape", async ({
+			createIndexPage,
+		}) => {
+			const { indexPage, i18n } = await createIndexPage(defaultLocale);
+			await indexPage.goto();
+			const { page } = indexPage;
+			const label = i18n.t("DefaultHeader.navigation.menu.label");
+			const searchLabel = i18n.t("SearchDialog.trigger");
+			const searchButton = page.getByRole("button", { name: searchLabel });
+			const dialog = page.getByRole("dialog", { name: searchLabel });
+
+			await page.getByRole("button", { name: label }).click();
+			await searchButton.click();
+			await expect(dialog.getByRole("textbox")).toBeFocused();
+			await page.keyboard.press("Escape");
+			await expect(dialog).toBeHidden();
+			await expect(page.getByRole("navigation", { name: label })).toBeVisible();
+			await expect(searchButton).toBeFocused();
+		});
 
 		test("should not have accessibility violations when open", async ({
 			createAccessibilityScanner,
