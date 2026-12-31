@@ -35,7 +35,8 @@ const links = {
 		<div class="flex flex-col gap-x-6 gap-y-8 md:flex-row md:items-start md:justify-between">
 			<Link class="inline-block w-fit shrink-0 rounded-xs focus-outline" href={links.home.href}>
 				<LogoWithText class="h-12 w-auto shrink-0" />
-				<span class="sr-only">{links.home.label}</span>
+				{/* Must include the text of the logo, so it works with voice control. */}
+				<span class="sr-only">{[meta.creator, links.home.label].join(", ")}</span>
 			</Link>
 
 			<SocialMediaLinks />
