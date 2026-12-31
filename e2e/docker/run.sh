@@ -20,10 +20,11 @@ ln -s /snapshots e2e/snapshots
 # node.js is provided by the docker image.
 pnpm install --frozen-lockfile --no-runtime
 
-# reuse optimized images.
+# reuse optimized images, and downloaded fonts.
 mkdir -p node_modules/.astro
-rm -rf node_modules/.astro/assets
+rm -rf node_modules/.astro/assets node_modules/.astro/fonts
 ln -s /astro-assets node_modules/.astro/assets
+ln -s /astro-fonts node_modules/.astro/fonts
 
 export PLAYWRIGHT_HTML_OUTPUT_DIR=/playwright-report/html
 exec pnpm run test:e2e --output=/test-results/artifacts "$@"

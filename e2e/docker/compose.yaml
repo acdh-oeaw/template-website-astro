@@ -26,6 +26,7 @@ services:
       - ../..:/source:ro
       - ../snapshots:/snapshots
       - ../../node_modules/.astro/assets:/astro-assets
+      - ../../node_modules/.astro/fonts:/astro-fonts
       - ../../playwright-report:/playwright-report
       - ../../test-results:/test-results
     entrypoint: ["sh", "/source/e2e/docker/run.sh"]
