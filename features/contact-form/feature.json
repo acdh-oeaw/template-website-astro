@@ -8,6 +8,7 @@
 		"Check that the privacy policy of the website covers the names, email addresses and messages which people send.",
 		"Run `pnpm run test:e2e:update-snapshots`, because the footer has a new link, and review the images."
 	],
+	"conflicts": [],
 	"dependencies": ["nodemailer@^7.0.13"],
 	"devDependencies": ["@types/nodemailer@^7.0.12"],
 	"scripts": {

@@ -4,6 +4,7 @@
 		"When the website changed `src/components/mobile-navigation-menu.astro`, which was deleted, check whether `src/components/mobile-navigation-drawer.astro` needs the same changes.",
 		"Look at the open panel on a small screen, in light and dark mode, because there are no screenshots of it."
 	],
+	"conflicts": [],
 	"dependencies": [],
 	"devDependencies": [],
 	"scripts": {},

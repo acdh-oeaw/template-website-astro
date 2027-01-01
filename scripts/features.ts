@@ -21,6 +21,7 @@ import {
 	FeatureError,
 	featureSchema,
 	getAdded,
+	getConflicts,
 	getPackageName,
 	isExcluded,
 	type Messages,
@@ -166,6 +167,14 @@ function add(name: string, isContinue: boolean): void {
 
 	if (template.features.includes(name)) {
 		throw new FeatureError(`${name} was already added.`);
+	}
+
+	const conflicts = getConflicts(feature, template.features);
+
+	if (conflicts.length > 0) {
+		throw new FeatureError(
+			`${name} cannot be combined with ${conflicts.join(", ")}. Remove that first, or keep it.`,
+		);
 	}
 
 	if (!isContinue) {
@@ -357,6 +366,7 @@ function edit(name: string, isContinue: boolean): void {
 		? {
 				description: "",
 				steps: [],
+				conflicts: [],
 				dependencies: [],
 				devDependencies: [],
 				scripts: {},
@@ -409,8 +419,12 @@ function save(name: string): void {
 	}
 
 	const directory = `features/${name}`;
-	const { description, steps } = v.parse(
-		v.object({ description: v.string(), steps: v.array(v.string()) }),
+	const { conflicts, description, steps } = v.parse(
+		v.object({
+			conflicts: v.optional(v.array(v.string()), []),
+			description: v.string(),
+			steps: v.array(v.string()),
+		}),
 		readJson(`${directory}/feature.json`),
 	);
 	const previous = readCommittedJson("HEAD", "package.json") as PackageJson;
@@ -425,6 +439,7 @@ function save(name: string): void {
 	const feature: Feature = {
 		description,
 		steps,
+		conflicts,
 		dependencies: getAddedPackages("dependencies"),
 		devDependencies: getAddedPackages("devDependencies"),
 		scripts: getAdded(previous.scripts, current.scripts),

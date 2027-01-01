@@ -12,5 +12,5 @@ the [api of pagefind](https://pagefind.app/docs/api/). it needs javascript.
 only prerendered pages are indexed, and only the content of [`main.astro`](../src/components/main.astro), which also
 has a list of pages to leave out. to leave out a part of a page, add `data-pagefind-ignore`.
 
-pagefind searches pages. to search records, like those of a database, with many filters, a search server like
-[typesense](https://typesense.org) is a better fit.
+pagefind searches pages. to search and filter records, like those of a database, use the `typesense-search`
+feature of the template instead.

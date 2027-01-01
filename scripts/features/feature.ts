@@ -26,11 +26,13 @@ const packages = v.array(
 	),
 );
 
-/** `features/<name>/feature.json`. `save` writes everything except for the description and steps. */
+/** `features/<name>/feature.json`. `save` writes everything except for the description, steps and conflicts. */
 export const featureSchema = v.strictObject({
 	description: v.pipe(v.string(), v.nonEmpty("Describe the feature.")),
 	/** What is left to do after adding the feature, like setting a secret. */
 	steps: v.array(v.pipe(v.string(), v.nonEmpty())),
+	/** Names of features which cannot be added together with this one. Each lists the other. */
+	conflicts: v.optional(v.array(v.string()), []),
 	/** With the version range the feature was tested with, like `package@^1.0.0`. */
 	dependencies: packages,
 	devDependencies: packages,
@@ -56,6 +58,13 @@ export interface PackageJson {
 	dependencies: Record<string, string>;
 	devDependencies: Record<string, string>;
 	scripts: Record<string, string>;
+}
+
+/** Returns the added features which cannot be combined with this one. */
+export function getConflicts(feature: Feature, added: Array<string>): Array<string> {
+	return added.filter((name) => {
+		return feature.conflicts.includes(name);
+	});
 }
 
 /** Without the version range, like `@scope/package` for `@scope/package@^1.0.0`. */
