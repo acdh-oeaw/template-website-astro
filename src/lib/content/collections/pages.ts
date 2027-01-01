@@ -63,7 +63,7 @@ function createPagesCollection<TLocale extends IntlLocale>(locale: TLocale) {
 			const tableOfContents = output.data.tableOfContents ?? [];
 			const image =
 				_image != null
-					? context.createImportDeclaration<ImageMetadata>(path.join(publicPath, _image))
+					? context.createImportDeclaration<ImageMetadata>(path.posix.join(publicPath, _image))
 					: null;
 
 			return {

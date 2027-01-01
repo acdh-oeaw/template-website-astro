@@ -9,6 +9,8 @@ const projectRoot = join(import.meta.dirname, "..");
 
 export default defineConfig({
 	testDir: "../e2e",
+	/** Need a screen reader, see `screen-reader.config.ts`. */
+	testIgnore: "screen-reader/**",
 	snapshotDir: "../e2e/snapshots",
 	/** Use `pnpm run test:e2e:update-snapshots`. */
 	updateSnapshots: "none",

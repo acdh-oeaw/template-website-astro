@@ -27,11 +27,25 @@ index a668a8e..d3fda70 100644
 +# EMAIL_SMTP_PASSWORD=
 +# only with the `traefik-proxy-protocol` ingress class, see `docs/contact-form.md`.
 +# CONTACT_FORM_TRUSTED_PROXY_COUNT="1"
+diff --git a/.github/workflows/screen-reader.yaml b/.github/workflows/screen-reader.yaml
+index 07bf5a7..5382615 100644
+--- a/.github/workflows/screen-reader.yaml
++++ b/.github/workflows/screen-reader.yaml
+@@ -26,6 +26,9 @@ jobs:
+     timeout-minutes: 30
+ 
+     env:
++      EMAIL_ADDRESS: "acdh@example.org"
++      EMAIL_SMTP_PORT: "1025"
++      EMAIL_SMTP_SERVER: "localhost"
+       PUBLIC_APP_BASE_URL: "http://localhost:3000"
+       PUBLIC_APP_BOTS: "disabled"
+       PUBLIC_APP_IMPRINT_CUSTOM_CONFIG: "disabled"
 diff --git a/.github/workflows/validate.yaml b/.github/workflows/validate.yaml
-index 36e2e08..0ba9798 100644
+index deeca07..f7410ab 100644
 --- a/.github/workflows/validate.yaml
 +++ b/.github/workflows/validate.yaml
-@@ -46,6 +46,9 @@ jobs:
+@@ -47,6 +47,9 @@ jobs:
      timeout-minutes: 60
  
      env:
@@ -42,7 +56,7 @@ index 36e2e08..0ba9798 100644
        PUBLIC_APP_BOTS: "disabled"
        PUBLIC_APP_IMPRINT_CUSTOM_CONFIG: "disabled"
 diff --git a/e2e/docker/compose.yaml b/e2e/docker/compose.yaml
-index b00fa48..d573cf0 100644
+index f41561f..f58dba9 100644
 --- a/e2e/docker/compose.yaml
 +++ b/e2e/docker/compose.yaml
 @@ -1,6 +1,9 @@

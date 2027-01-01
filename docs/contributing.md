@@ -122,6 +122,25 @@ the real one. a server which is already running on port 3000 is reused, and must
 the settings in [`e2e/lib/environment.ts`](../e2e/lib/environment.ts). set `PORT` to use a different
 port.
 
+## screen reader tests
+
+the [screen reader tests](../e2e/screen-reader/) check what [nvda](https://www.nvaccess.org) says in chrome,
+like if a menu is open, with [guidepup](https://www.guidepup.dev). they don't cover other screen readers, so
+also try new components with voiceover.
+
+nvda only runs on windows, so the tests have their own [workflow](../.github/workflows/screen-reader.yaml). it
+is not a required check, because screen readers sometimes miss a key press. when a test fails, look at
+`spoken-phrases.txt` in its report, which has everything that nvda said. on windows, run the tests with:
+
+```bash
+pnpm dlx @guidepup/setup setup
+pnpm dlx @guidepup/setup install nvda
+pnpm run test:e2e:screen-reader
+```
+
+the setup changes settings of windows, and the tests need the keyboard and the focused window, so don't use
+the computer while they run.
+
 ## unit tests
 
 run unit tests with `pnpm test`. they also check that the
