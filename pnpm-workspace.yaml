@@ -15,8 +15,8 @@ lockfile:
 minimumReleaseAge: 1440
 
 minimumReleaseAgeExclude:
-  # Can be removed after 2026-12-31.
-  - '@acdh-oeaw/color-schemes@0.2.0'
+  # Can be removed after 2027-01-02.
+  - '@acdh-oeaw/lib@2.0.0'
 
 shellEmulator: true
 
