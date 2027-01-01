@@ -1,0 +1,223 @@
+diff --git a/.env.local.example b/.env.local.example
+index a668a8e..8656bfe 100644
+--- a/.env.local.example
++++ b/.env.local.example
+@@ -20,6 +20,18 @@ PUBLIC_APP_BOTS="disabled"
+ # validate environment variables
+ ENV_VALIDATION="enabled"
+ 
++# =================================================================================================
++# search
++# =================================================================================================
++
++# the server in `docker-compose.search.yaml`, see `docs/typesense-search.md`.
++PUBLIC_TYPESENSE_COLLECTION="template-website-astro"
++# sent to browsers, so it must only be able to search.
++PUBLIC_TYPESENSE_SEARCH_API_KEY="local-development"
++PUBLIC_TYPESENSE_URL="http://localhost:8108"
++# only for `pnpm run search:index`
++TYPESENSE_INDEX_API_KEY="local-development"
++
+ # =================================================================================================
+ # analytics
+ # =================================================================================================
+diff --git a/.github/workflows/build-deploy.yaml b/.github/workflows/build-deploy.yaml
+index 3790a69..351dbef 100644
+--- a/.github/workflows/build-deploy.yaml
++++ b/.github/workflows/build-deploy.yaml
+@@ -160,6 +160,9 @@ jobs:
+             "PUBLIC_KEYSTATIC_GITHUB_REPO_NAME=${{ vars.PUBLIC_KEYSTATIC_GITHUB_REPO_NAME }}"
+             "PUBLIC_KEYSTATIC_GITHUB_REPO_OWNER=${{ vars.PUBLIC_KEYSTATIC_GITHUB_REPO_OWNER }}"
+             "PUBLIC_KEYSTATIC_MODE=${{ vars.PUBLIC_KEYSTATIC_MODE }}"
++            "PUBLIC_TYPESENSE_COLLECTION=${{ vars.PUBLIC_TYPESENSE_COLLECTION }}"
++            "PUBLIC_TYPESENSE_SEARCH_API_KEY=${{ vars.PUBLIC_TYPESENSE_SEARCH_API_KEY }}"
++            "PUBLIC_TYPESENSE_URL=${{ vars.PUBLIC_TYPESENSE_URL }}"
+           secrets: |
+             "KEYSTATIC_GITHUB_CLIENT_ID=${{ secrets.K8S_SECRET_KEYSTATIC_GITHUB_CLIENT_ID }}"
+             "KEYSTATIC_GITHUB_CLIENT_SECRET=${{ secrets.K8S_SECRET_KEYSTATIC_GITHUB_CLIENT_SECRET }}"
+diff --git a/.github/workflows/screen-reader.yaml b/.github/workflows/screen-reader.yaml
+index 07bf5a7..3248b01 100644
+--- a/.github/workflows/screen-reader.yaml
++++ b/.github/workflows/screen-reader.yaml
+@@ -31,6 +31,9 @@ jobs:
+       PUBLIC_APP_IMPRINT_CUSTOM_CONFIG: "disabled"
+       PUBLIC_APP_IMPRINT_SERVICE_BASE_URL: "${{ vars.PUBLIC_APP_IMPRINT_SERVICE_BASE_URL }}"
+       PUBLIC_APP_SERVICE_ID: "${{ vars.SERVICE_ID }}"
++      PUBLIC_TYPESENSE_COLLECTION: "e2e"
++      PUBLIC_TYPESENSE_SEARCH_API_KEY: "local-development"
++      PUBLIC_TYPESENSE_URL: "http://localhost:8108"
+ 
+     steps:
+       - name: Checkout repository
+diff --git a/.github/workflows/validate.yaml b/.github/workflows/validate.yaml
+index deeca07..81b5fce 100644
+--- a/.github/workflows/validate.yaml
++++ b/.github/workflows/validate.yaml
+@@ -52,6 +52,9 @@ jobs:
+       PUBLIC_APP_IMPRINT_CUSTOM_CONFIG: "disabled"
+       PUBLIC_APP_IMPRINT_SERVICE_BASE_URL: "${{ vars.PUBLIC_APP_IMPRINT_SERVICE_BASE_URL }}"
+       PUBLIC_APP_SERVICE_ID: "${{ vars.SERVICE_ID }}"
++      PUBLIC_TYPESENSE_COLLECTION: "e2e"
++      PUBLIC_TYPESENSE_SEARCH_API_KEY: "local-development"
++      PUBLIC_TYPESENSE_URL: "http://localhost:8108"
+ 
+     strategy:
+       fail-fast: false
+diff --git a/Dockerfile b/Dockerfile
+index c6c1511..5cbd13b 100644
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -56,6 +56,9 @@ ARG PUBLIC_KEYSTATIC_GITHUB_APP_SLUG
+ ARG PUBLIC_KEYSTATIC_GITHUB_REPO_NAME
+ ARG PUBLIC_KEYSTATIC_GITHUB_REPO_OWNER
+ ARG PUBLIC_KEYSTATIC_MODE
++ARG PUBLIC_TYPESENSE_COLLECTION
++ARG PUBLIC_TYPESENSE_SEARCH_API_KEY
++ARG PUBLIC_TYPESENSE_URL
+ 
+ # disable validation for runtime environment variables
+ ENV ENV_VALIDATION=public
+diff --git a/astro.config.ts b/astro.config.ts
+index 3aa57d0..fe10b92 100644
+--- a/astro.config.ts
++++ b/astro.config.ts
+@@ -84,7 +84,18 @@ export default defineConfig({
+ 			/** @see https://www.astroicon.dev/reference/configuration/#include */
+ 			include: {
+ 				/** `x` is only used by features which can be added. */
+-				lucide: ["chevron-down", "globe", "mail", "menu", "monitor", "moon", "rss", "sun", "x"],
++				lucide: [
++					"chevron-down",
++					"globe",
++					"mail",
++					"menu",
++					"monitor",
++					"moon",
++					"rss",
++					"search",
++					"sun",
++					"x",
++				],
+ 				"simple-icons": [
+ 					"bluesky",
+ 					"facebook",
+diff --git a/e2e/docker/compose.yaml b/e2e/docker/compose.yaml
+index f41561f..701f705 100644
+--- a/e2e/docker/compose.yaml
++++ b/e2e/docker/compose.yaml
+@@ -22,6 +22,7 @@ services:
+       # forwarded from the shell when set, and read from `.env.local` otherwise.
+       PUBLIC_APP_IMPRINT_SERVICE_BASE_URL:
+       PUBLIC_APP_SERVICE_ID:
++      E2E_TYPESENSE_URL: http://typesense:8108
+     volumes:
+       - ../..:/source:ro
+       - ../snapshots:/snapshots
+@@ -30,3 +31,9 @@ services:
+       - ../../playwright-report:/playwright-report
+       - ../../test-results:/test-results
+     entrypoint: ["sh", "/source/e2e/docker/run.sh"]
++
++  typesense:
++    image: typesense/typesense:30.2
++    command: --data-dir /data --api-key local-development --enable-cors
++    tmpfs:
++      - /data
+diff --git a/e2e/lib/environment.ts b/e2e/lib/environment.ts
+index 8b96800..e684aa8 100644
+--- a/e2e/lib/environment.ts
++++ b/e2e/lib/environment.ts
+@@ -35,5 +35,10 @@ if (!isRemote) {
+ 		PUBLIC_APP_GOOGLE_SITE_VERIFICATION: "e2e-google-site-verification",
+ 		PUBLIC_APP_MATOMO_BASE_URL: matomoBaseUrl,
+ 		PUBLIC_APP_MATOMO_ID: "1",
++		/** Separate from the collection for local development. */
++		PUBLIC_TYPESENSE_COLLECTION: "e2e",
++		PUBLIC_TYPESENSE_SEARCH_API_KEY: "local-development",
++		PUBLIC_TYPESENSE_URL: process.env.E2E_TYPESENSE_URL ?? "http://localhost:8108",
++		TYPESENSE_INDEX_API_KEY: "local-development",
+ 	});
+ }
+diff --git a/e2e/playwright.config.ts b/e2e/playwright.config.ts
+index 78f30e8..90b935c 100644
+--- a/e2e/playwright.config.ts
++++ b/e2e/playwright.config.ts
+@@ -9,6 +9,7 @@ const projectRoot = join(import.meta.dirname, "..");
+ 
+ export default defineConfig({
+ 	testDir: "../e2e",
++	...(isRemote ? {} : { globalSetup: "./lib/index-records.ts" }),
+ 	/** Need a screen reader, see `screen-reader.config.ts`. */
+ 	testIgnore: "screen-reader/**",
+ 	snapshotDir: "../e2e/snapshots",
+diff --git a/scripts/e2e/run-in-docker.ts b/scripts/e2e/run-in-docker.ts
+index 51e0c72..e6f3908 100644
+--- a/scripts/e2e/run-in-docker.ts
++++ b/scripts/e2e/run-in-docker.ts
+@@ -47,6 +47,8 @@ function compose(args: Array<string>): number {
+ }
+ 
+ try {
++	/** The tests wait until it is ready. */
++	compose(["up", "--detach", "typesense"]);
+ 	process.exitCode = compose(["run", "--build", "--rm", "e2e", ...process.argv.slice(2)]);
+ } finally {
+ 	/** Stops other services, and removes the network. */
+diff --git a/src/components/default-header.astro b/src/components/default-header.astro
+index 2cd3748..7e4d65d 100644
+--- a/src/components/default-header.astro
++++ b/src/components/default-header.astro
+@@ -21,6 +21,11 @@ const links = {
+ 		href: "/",
+ 		label: t("navigation.items.home"),
+ 	},
++	search: {
++		type: "link",
++		href: "/search",
++		label: t("navigation.items.search"),
++	},
+ } satisfies Record<string, NavigationLink>;
+ 
+ const mobileNavigationMenuId = "mobile-navigation-menu";
+@@ -120,6 +125,13 @@ const navigation = await client.singletons.navigation.get();
+ 			</nav>
+ 
+ 			<div class="-mr-2 ml-auto hidden items-center gap-x-4 lg:flex">
++				<NavLink
++					class="touch-target inline-flex items-center gap-x-2 text-control"
++					href={links.search.href}
++				>
++					<Icon aria-hidden={true} class="size-4 shrink-0" name="lucide:search" />
++					{links.search.label}
++				</NavLink>
+ 				<LocaleSwitcher />
+ 			</div>
+ 		</div>
+@@ -132,6 +144,13 @@ const navigation = await client.singletons.navigation.get();
+ 			<MobileNavigationLinks />
+ 
+ 			<div class="flex items-center justify-between">
++				<NavLink
++					class="touch-target inline-flex items-center gap-x-2 text-control"
++					href={links.search.href}
++				>
++					<Icon aria-hidden={true} class="size-4 shrink-0" name="lucide:search" />
++					{links.search.label}
++				</NavLink>
+ 				<LocaleSwitcher />
+ 			</div>
+ 		</div>
+diff --git a/src/config/env.config.ts b/src/config/env.config.ts
+index 597b171..fbd311e 100644
+--- a/src/config/env.config.ts
++++ b/src/config/env.config.ts
+@@ -89,6 +89,9 @@ export const env = createEnv({
+ 				PUBLIC_KEYSTATIC_GITHUB_REPO_NAME: v.optional(v.pipe(v.string(), v.nonEmpty())),
+ 				PUBLIC_KEYSTATIC_GITHUB_REPO_OWNER: v.optional(v.pipe(v.string(), v.nonEmpty())),
+ 				PUBLIC_KEYSTATIC_MODE: v.optional(v.picklist(["github", "local"]), "local"),
++				PUBLIC_TYPESENSE_COLLECTION: v.pipe(v.string(), v.nonEmpty()),
++				PUBLIC_TYPESENSE_SEARCH_API_KEY: v.pipe(v.string(), v.nonEmpty()),
++				PUBLIC_TYPESENSE_URL: v.pipe(v.string(), v.url()),
+ 			});
+ 
+ 			return validate(schema, environment);

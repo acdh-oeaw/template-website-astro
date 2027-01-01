@@ -1,0 +1,88 @@
+{
+	"description": "Search page for records, like those of a database, with Typesense, filters and a range of years, and a script to index the records. A starting point, with sample records. Needs a search server.",
+	"steps": [
+		"Replace the sample records in `scripts/search/index-records.ts`, and the fields in `src/lib/search/collection.ts`, with the data of the website, see `docs/typesense-search.md`. Change the filters, and the records of the tests in `e2e/lib/index-records.ts`, as well.",
+		"Set `PUBLIC_TYPESENSE_COLLECTION` in `.env.local.example` and `.env.local` to the name of the repository.",
+		"Before deploying, ask an administrator of the Typesense server for the API keys, and set the variables in `docs/typesense-search.md`. They are required.",
+		"For GitHub Pages, add the variables to the workflow which builds the website.",
+		"Run `pnpm run test:e2e:update-snapshots`, because the header has a new link, and review the images."
+	],
+	"conflicts": ["site-search"],
+	"dependencies": ["@acdh-oeaw/typesense-lib@^0.3.1"],
+	"devDependencies": [],
+	"scripts": {
+		"dev:services:search:down": "docker compose --file docker-compose.search.yaml down --volumes",
+		"dev:services:search:up": "docker compose --file docker-compose.search.yaml up --detach",
+		"search:index": "node --env-file-if-exists=.env.local --import tsx ./scripts/search/index-records.ts"
+	},
+	"messages": {
+		"de": {
+			"DefaultHeader": {
+				"navigation": {
+					"items": {
+						"search": "Suche"
+					}
+				}
+			},
+			"SearchPage": {
+				"apply-filters": "Filter anwenden",
+				"clear-filters": "Filter entfernen",
+				"error": "Die Suche ist derzeit nicht verfügbar.",
+				"facets": {
+					"kind": "Art",
+					"places": "Orte"
+				},
+				"filters": "Filter",
+				"from": "Von",
+				"meta": {
+					"title": "Suche"
+				},
+				"next-page": "Nächste Seite",
+				"no-javascript": "Die Suche benötigt JavaScript.",
+				"no-results": "Keine Ergebnisse",
+				"pagination": "Ergebnisseiten",
+				"previous-page": "Vorherige Seite",
+				"results": "Ergebnisse: {count}",
+				"search": "Suchen",
+				"search-term": "Suchbegriff",
+				"title": "Suche",
+				"to": "Bis",
+				"years": "Jahre"
+			}
+		},
+		"en": {
+			"DefaultHeader": {
+				"navigation": {
+					"items": {
+						"search": "Search"
+					}
+				}
+			},
+			"SearchPage": {
+				"apply-filters": "Apply filters",
+				"clear-filters": "Clear filters",
+				"error": "The search is currently not available.",
+				"facets": {
+					"kind": "Kind",
+					"places": "Places"
+				},
+				"filters": "Filters",
+				"from": "From",
+				"meta": {
+					"title": "Search"
+				},
+				"next-page": "Next page",
+				"no-javascript": "The search needs JavaScript.",
+				"no-results": "No results",
+				"pagination": "Pages of results",
+				"previous-page": "Previous page",
+				"results": "Results: {count}",
+				"search": "Search",
+				"search-term": "Search term",
+				"title": "Search",
+				"to": "To",
+				"years": "Years"
+			}
+		}
+	}
+}

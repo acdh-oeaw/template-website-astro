@@ -5,6 +5,7 @@
 		"For a static site, change `./dist/client/` to `./dist/` in the `generate:search-index` script.",
 		"Run `pnpm run test:e2e:update-snapshots`, because the header has a new link, and review the images."
 	],
+	"conflicts": ["typesense-search"],
 	"dependencies": ["pagefind@^1.6.0"],
 	"devDependencies": [],
 	"scripts": {

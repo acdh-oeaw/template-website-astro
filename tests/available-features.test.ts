@@ -36,10 +36,42 @@ void test("ci runs without features, and with each one", { skip }, () => {
 	assert.deepEqual(JSON.parse(matrix), ["none", ...names]);
 });
 
-void test("all features can be added together", { skip }, () => {
+function readConflicts(name: string): Array<string> {
+	return v.parse(featureSchema, JSON.parse(read(`features/${name}/feature.json`))).conflicts;
+}
+
+void test("all features can be added together, except for those with conflicts", { skip }, () => {
 	/** In ci, one was already added. */
-	if (added.length === 0) {
-		assert.match(render("HEAD", names), /^[0-9a-f]{40}$/);
+	if (added.length > 0) {
+		return;
+	}
+
+	for (const name of names) {
+		const combined = [name];
+
+		for (const other of names) {
+			const conflicts = readConflicts(other);
+
+			if (
+				!combined.includes(other) &&
+				!combined.some((added) => {
+					return conflicts.includes(added);
+				})
+			) {
+				combined.push(other);
+			}
+		}
+
+		assert.match(render("HEAD", combined), /^[0-9a-f]{40}$/);
+	}
+});
+
+void test("conflicts are listed by both features", { skip }, () => {
+	for (const name of names) {
+		for (const other of readConflicts(name)) {
+			assert.ok(names.includes(other), `${name} conflicts with ${other}, which does not exist`);
+			assert.ok(readConflicts(other).includes(name), `${other} does not list ${name}`);
+		}
 	}
 });
 

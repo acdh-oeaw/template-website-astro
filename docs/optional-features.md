@@ -10,7 +10,10 @@ runs all checks and end-to-end tests with each one:
 
 - `contact-form`: contact page, which sends messages by email
 - `navigation-drawer`: side panel for the navigation on small screens, instead of the menu below the header
-- `site-search`: page with full-text search of all pages
+- `site-search`: page with full-text search of all pages. needs no search server
+- `typesense-search`: page to search and filter records, like those of a database, in typesense
+
+`site-search` and `typesense-search` cannot be combined, because both add the search page.
 
 ```bash
 pnpm run feature list
@@ -37,7 +40,8 @@ environment variables they use, and how to remove them.
 
 this is only for the template, where each feature is a folder in `features/`:
 
-- `feature.json`: the description, and the steps which are left to do after adding it, are written by hand.
+- `feature.json`: the description, the steps which are left to do after adding it, and the names of features
+  which it cannot be combined with, in `conflicts` of both, are written by hand.
   the dependencies, with the version range the feature was tested with, the scripts and the messages are not
 - `files/`: the new files, at their real paths
 - `changes.patch`: the edits of files which exist without the feature. keep them small, because each can
