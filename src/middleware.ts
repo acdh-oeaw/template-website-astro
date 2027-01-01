@@ -3,6 +3,7 @@ import { defineMiddleware } from "astro:middleware";
 import { env } from "@/config/env.config";
 import { defaultLocale, type IntlLocale } from "@/lib/i18n/locales";
 import { prefixToLocale } from "@/lib/i18n/routing";
+import { logger } from "@/lib/log/logger";
 import { normalizeBasePath } from "@/lib/navigation/prefix-href";
 
 declare global {
@@ -36,5 +37,18 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		context.locals.locale = defaultLocale;
 	}
 
-	return next();
+	if (context.isPrerendered) {
+		return next();
+	}
+
+	try {
+		return await next();
+	} catch (error) {
+		/** Astro only logs the stack, without the cause, and without the request. */
+		logger.error("Request failed.", error, {
+			method: context.request.method,
+			path: context.url.pathname,
+		});
+		throw error;
+	}
 });
