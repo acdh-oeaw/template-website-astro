@@ -10,7 +10,7 @@ runs all checks and end-to-end tests with each one:
 
 - `contact-form`: contact page, which sends messages by email
 - `navigation-drawer`: side panel for the navigation on small screens, instead of the menu below the header
-- `site-search`: full-text search of all pages, in a dialog in the header
+- `site-search`: page with full-text search of all pages
 
 ```bash
 pnpm run feature list
