@@ -1,11 +1,11 @@
 {
-	"description": "Full-text search of prerendered pages with Pagefind, in a dialog in the header.",
+	"description": "Search page for the full text of prerendered pages, with Pagefind, which needs no search server.",
 	"steps": [
 		"Pages are only searchable when they are prerendered, and use the default layout, see `docs/site-search.md`. Check that this includes all pages with content.",
 		"For a static site, change `./dist/client/` to `./dist/` in the `generate:search-index` script.",
-		"Run `pnpm run test:e2e:update-snapshots`, because the header has a new button, and review the images."
+		"Run `pnpm run test:e2e:update-snapshots`, because the header has a new link, and review the images."
 	],
-	"dependencies": ["@pagefind/default-ui@^1.6.0", "pagefind@^1.6.0"],
+	"dependencies": ["pagefind@^1.6.0"],
 	"devDependencies": [],
 	"scripts": {
 		"generate:search-index": "pagefind --site ./dist/client/",
@@ -13,15 +13,51 @@
 	},
 	"messages": {
 		"de": {
-			"SearchDialog": {
-				"close": "Dialog schließen",
-				"trigger": "Suchen"
+			"DefaultHeader": {
+				"navigation": {
+					"items": {
+						"search": "Suche"
+					}
+				}
+			},
+			"SearchPage": {
+				"error": "Die Suche ist derzeit nicht verfügbar.",
+				"meta": {
+					"title": "Suche"
+				},
+				"next-page": "Nächste Seite",
+				"no-javascript": "Die Suche benötigt JavaScript.",
+				"no-results": "Keine Ergebnisse",
+				"pagination": "Ergebnisseiten",
+				"previous-page": "Vorherige Seite",
+				"results": "Ergebnisse: {count}",
+				"search": "Suchen",
+				"search-term": "Suchbegriff",
+				"title": "Suche"
 			}
 		},
 		"en": {
-			"SearchDialog": {
-				"close": "Close dialog",
-				"trigger": "Search"
+			"DefaultHeader": {
+				"navigation": {
+					"items": {
+						"search": "Search"
+					}
+				}
+			},
+			"SearchPage": {
+				"error": "The search is currently not available.",
+				"meta": {
+					"title": "Search"
+				},
+				"next-page": "Next page",
+				"no-javascript": "The search needs JavaScript.",
+				"no-results": "No results",
+				"pagination": "Pages of results",
+				"previous-page": "Previous page",
+				"results": "Results: {count}",
+				"search": "Search",
+				"search-term": "Search term",
+				"title": "Search"
 			}
 		}
 	}

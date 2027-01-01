@@ -1,0 +1,39 @@
+---
+import type { GetStaticPathsResult } from "astro";
+
+import DefaultLayout from "@/components/default-layout.astro";
+import DocumentBody from "@/components/document-body.astro";
+import DocumentHead from "@/components/document-head.astro";
+import DocumentMetadata from "@/components/document-metadata.astro";
+import HtmlDocument from "@/components/html-document.astro";
+import SearchResults from "@/components/search-results.astro";
+import { getTranslations } from "@/lib/i18n/get-translations";
+import { locales } from "@/lib/i18n/locales";
+import { localeToPrefix } from "@/lib/i18n/routing";
+
+export function getStaticPaths() {
+	const paths = locales.map((locale) => {
+		return { params: { locale: localeToPrefix[locale] } };
+	});
+
+	return paths satisfies GetStaticPathsResult;
+}
+
+const { locale } = Astro.locals;
+const t = await getTranslations(locale, "SearchPage");
+---
+
+<HtmlDocument>
+	<DocumentHead>
+		<DocumentMetadata title={t("meta.title")} />
+	</DocumentHead>
+
+	<DocumentBody>
+		<DefaultLayout>
+			<section class="flex max-w-(--breakpoint-md) flex-col gap-y-8">
+				<h1 class="text-4xl font-extrabold text-text-strong">{t("title")}</h1>
+				<SearchResults />
+			</section>
+		</DefaultLayout>
+	</DocumentBody>
+</HtmlDocument>

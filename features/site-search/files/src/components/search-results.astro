@@ -1,0 +1,212 @@
+---
+import { getTranslations } from "@/lib/i18n/get-translations";
+
+const { locale } = Astro.locals;
+const t = await getTranslations(locale, "SearchPage");
+
+const linkClass =
+	"touch-target inline-block font-medium underline underline-offset-4 focus-outline";
+---
+
+{/* Shows the results for the search params of the page, so results can be linked to, and the back button works. */}
+<search-results
+	class="flex flex-col gap-y-8"
+	data-error={t("error")}
+	data-no-results={t("no-results")}
+	data-results={t("results", { count: "{count}" })}
+>
+	<form class="flex flex-wrap items-end gap-4 noscript:hidden" role="search">
+		<label class="flex min-w-0 flex-1 basis-60 flex-col gap-y-1">
+			<span class="text-sm font-medium">{t("search-term")}</span>
+			<input
+				autocomplete="off"
+				class="w-full rounded-sm border border-stroke-strong px-4 py-1.5 focus-outline"
+				maxlength={200}
+				name="q"
+				type="search"
+			/>
+		</label>
+		<button
+			class="touch-target inline-flex justify-center rounded-sm border border-transparent bg-background-inverse px-6 py-1.5 font-medium text-text-inverse-strong focus-outline transition hover:brightness-120 dark:hover:brightness-90"
+			type="submit"
+		>
+			{t("search")}
+		</button>
+	</form>
+
+	<p class="hidden noscript:block">{t("no-javascript")}</p>
+
+	<p class="text-sm text-text-weak empty:hidden" data-status role="status"></p>
+
+	<ol class="flex flex-col gap-y-8 empty:hidden" data-list role="list"></ol>
+
+	<nav aria-label={t("pagination")} class="flex gap-x-6" data-pagination hidden>
+		<a class={linkClass} data-previous rel="prev">
+			{t("previous-page")}
+		</a>
+		<a class={linkClass} data-next rel="next">
+			{t("next-page")}
+		</a>
+	</nav>
+
+	<template data-result>
+		<li class="flex flex-col gap-y-2">
+			<h2 class="text-lg font-semibold">
+				<a class="rounded-xs underline-offset-4 focus-outline hover:underline" data-link></a>
+			</h2>
+			<p class="text-text-weak" data-excerpt></p>
+			<ul
+				class="flex flex-col gap-y-3 border-l border-stroke-weak pl-4"
+				data-sections
+				role="list"
+			></ul>
+		</li>
+	</template>
+
+	<template data-section>
+		<li class="flex flex-col gap-y-1">
+			<h3 class="font-medium">
+				<a class="rounded-xs underline-offset-4 focus-outline hover:underline" data-link></a>
+			</h3>
+			<p class="text-sm text-text-weak" data-excerpt></p>
+		</li>
+	</template>
+</search-results>
+
+<style>
+	search-results :global(mark) {
+		background-color: transparent;
+		color: var(--color-text-strong);
+		font-weight: 600;
+	}
+</style>
+
+<script>
+	import { assert } from "@acdh-oeaw/lib";
+
+	import { loadPagefind, type PagefindSection } from "@/lib/search/pagefind";
+
+	const pageSize = 10;
+	const maxSections = 3;
+
+	class SearchResults extends HTMLElement {
+		connectedCallback() {
+			const searchParams = new URLSearchParams(window.location.search);
+			const query = searchParams.get("q")?.trim() ?? "";
+			const page = Number(searchParams.get("page") ?? 1);
+
+			this.#query("input[name='q']", HTMLInputElement).value = query;
+
+			if (query === "") {
+				return;
+			}
+
+			document.title = [query, document.title].join(" | ");
+
+			void this.#search(query, Number.isInteger(page) && page > 0 ? page : 1);
+		}
+
+		async #search(query: string, page: number) {
+			const status = this.#query("[data-status]", HTMLElement);
+
+			try {
+				const { search } = await loadPagefind();
+				const { results } = await search(query);
+
+				const start = (page - 1) * pageSize;
+				const items = await Promise.all(
+					results.slice(start, start + pageSize).map((result) => {
+						return result.data();
+					}),
+				);
+
+				this.#query("[data-list]", HTMLElement).replaceChildren(
+					...items.map((item) => {
+						const sections = item.sub_results
+							.filter((section) => {
+								/** The text before the first heading is a section with the url of the page. */
+								return section.url !== item.url;
+							})
+							.slice(0, maxSections);
+
+						const element = this.#createItem("template[data-result]", {
+							title: item.meta.title ?? item.url,
+							url: item.url,
+							excerpt: item.excerpt,
+						});
+						const list = element.querySelector("[data-sections]");
+						assert(list);
+
+						if (sections.length > 0) {
+							list.append(
+								...sections.map((section) => {
+									return this.#createItem("template[data-section]", section);
+								}),
+							);
+						} else {
+							list.remove();
+						}
+
+						return element;
+					}),
+				);
+
+				this.#showPagination(query, page, Math.ceil(results.length / pageSize));
+
+				status.textContent =
+					results.length > 0
+						? this.dataset.results!.replace("{count}", String(results.length))
+						: this.dataset.noResults!;
+			} catch (error) {
+				console.error(error);
+				status.textContent = this.dataset.error!;
+			}
+		}
+
+		#createItem(selector: string, section: PagefindSection) {
+			const template = this.#query(selector, HTMLTemplateElement);
+			const element = document.importNode(template.content, true);
+			const link = element.querySelector<HTMLAnchorElement>("[data-link]");
+			const excerpt = element.querySelector("[data-excerpt]");
+			assert(link);
+			assert(excerpt);
+
+			link.href = section.url;
+			link.textContent = section.title;
+			/** Escaped by pagefind, which only adds `<mark>`. */
+			excerpt.innerHTML = section.excerpt;
+
+			return element;
+		}
+
+		#showPagination(query: string, page: number, pageCount: number) {
+			const links = [
+				{ selector: "[data-previous]", target: page - 1 },
+				{ selector: "[data-next]", target: page + 1 },
+			];
+
+			for (const { selector, target } of links) {
+				const link = this.#query(selector, HTMLAnchorElement);
+				const searchParams = new URLSearchParams({ q: query });
+
+				if (target > 1) {
+					searchParams.set("page", String(target));
+				}
+
+				link.href = `?${String(searchParams)}`;
+				link.hidden = target < 1 || target > pageCount;
+			}
+
+			this.#query("[data-pagination]", HTMLElement).hidden = pageCount <= 1;
+		}
+
+		#query<T extends Element>(selector: string, type: new () => T): T {
+			const element = this.querySelector(selector);
+			assert(element instanceof type);
+
+			return element;
+		}
+	}
+
+	customElements.define("search-results", SearchResults);
+</script>
