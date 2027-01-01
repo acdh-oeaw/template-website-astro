@@ -196,8 +196,8 @@ importers:
         specifier: ^0.8.2
         version: 0.8.2(@keystar/ui@0.10.2(react-aria@3.50.0(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react-dom@19.2.4(react@19.2.4))(react-stately@3.48.0(@types/react@19.2.14)(react@19.2.4))(react@19.2.4))(@keystatic/core@0.6.10(@keystar/ui@0.10.2(react-aria@3.50.0(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react-dom@19.2.4(react@19.2.4))(react-stately@3.48.0(@types/react@19.2.14)(react@19.2.4))(react@19.2.4))(react-aria@3.50.0(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react-dom@19.2.4(react@19.2.4))(react-stately@3.48.0(@types/react@19.2.14)(react@19.2.4))(react@19.2.4)(supports-color@8.1.1))(react@19.2.4)
       '@acdh-oeaw/lib':
-        specifier: ^0.3.5
-        version: 0.3.7
+        specifier: ^2.0.0
+        version: 2.0.0
       '@acdh-oeaw/mdx-lib':
         specifier: ^0.2.0
         version: 0.2.0(supports-color@8.1.1)
@@ -430,6 +430,10 @@ packages:
   '@acdh-oeaw/lib@0.3.7':
     resolution: {integrity: sha512-ayIAgoslwm60grK0H2g5D2rust5PS3+35gMqNILmQN3AT4Vr4MGepSTxu9nko8It8E8wcN+OG8DTkfiKz9vrPg==}
     engines: {node: '>=22'}
+
+  '@acdh-oeaw/lib@2.0.0':
+    resolution: {integrity: sha512-IF90KyxXSkzaLwt2hOk8CijncKCtMOW0FN0YcF0Gsz+xLw6gJaIamaD22GmcUEoi0/8ycZW5yVwU+X6qCpgqag==}
+    engines: {node: '>=26.12.0'}
 
   '@acdh-oeaw/mdx-lib@0.2.0':
     resolution: {integrity: sha512-fg45dZsghDsFLNdHMT/gNGakYHi56v4Kk6Uj+xLuEut55Mzuk0LayJy6xZa+EHvR4FhayFBMCOqos3mcjWNfPw==}
@@ -2001,6 +2005,9 @@ packages:
   '@sindresorhus/transliterate@1.6.0':
     resolution: {integrity: sha512-doH1gimEu3A46VX6aVxpHTeHrytJAG6HgdxntYnCFiIFHEM/ZGpG8KiZGBChchjQmG0XFIBL552kBTjVcMZXwQ==}
     engines: {node: '>=12'}
+
+  '@standard-schema/spec@1.1.0':
+    resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
 
   '@swc/helpers@0.5.21':
     resolution: {integrity: sha512-jI/VAmtdjB/RnI8GTnokyX7Ug8c+g+ffD6QRLa6XQewtnGyukKkKSk3wLTM3b5cjt1jNh9x0jfVlagdN2gDKQg==}
@@ -4783,6 +4790,10 @@ snapshots:
 
   '@acdh-oeaw/lib@0.3.7': {}
 
+  '@acdh-oeaw/lib@2.0.0':
+    dependencies:
+      '@standard-schema/spec': 1.1.0
+
   '@acdh-oeaw/mdx-lib@0.2.0(supports-color@8.1.1)':
     dependencies:
       '@acdh-oeaw/lib': 0.3.7
@@ -6161,6 +6172,8 @@ snapshots:
   '@sindresorhus/transliterate@1.6.0':
     dependencies:
       escape-string-regexp: 5.0.0
+
+  '@standard-schema/spec@1.1.0': {}
 
   '@swc/helpers@0.5.21':
     dependencies:

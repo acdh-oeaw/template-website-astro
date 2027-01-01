@@ -38,7 +38,7 @@
 	"dependencies": {
 		"@acdh-oeaw/color-schemes": "^0.2.0",
 		"@acdh-oeaw/keystatic-lib": "^0.8.2",
-		"@acdh-oeaw/lib": "^0.3.5",
+		"@acdh-oeaw/lib": "^2.0.0",
 		"@acdh-oeaw/mdx-lib": "^0.2.0",
 		"@acdh-oeaw/validate-env": "^0.4.0",
 		"@astrojs/node": "^11.2.2",

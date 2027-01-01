@@ -11,7 +11,6 @@ import { env } from "@/config/env.config";
 import { getTranslations } from "@/lib/i18n/get-translations";
 import { locales } from "@/lib/i18n/locales";
 import { localeToPrefix } from "@/lib/i18n/routing";
-import { retry } from "@/lib/utils/retry";
 
 export function getStaticPaths() {
 	const paths = locales.map((locale) => {
@@ -33,15 +32,11 @@ const imprintUrl = createUrl({
 	}),
 });
 /** Builds fail without the imprint, so short outages of the service should not matter. */
-const imprintHtml = await retry(() => {
-	return request(imprintUrl, {
-		responseType: "text",
-		retries: {
-			shouldRetry() {
-				return false;
-			},
-		},
-	});
+const { data: imprintHtml } = await request(imprintUrl, {
+	attemptTimeout: 10_000,
+	responseType: "text",
+	retries: 5,
+	timeout: 60_000,
 });
 ---
 
