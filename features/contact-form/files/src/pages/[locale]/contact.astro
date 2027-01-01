@@ -1,5 +1,4 @@
 ---
-import { log } from "@acdh-oeaw/lib";
 import * as v from "valibot";
 
 import DefaultLayout from "@/components/default-layout.astro";
@@ -10,6 +9,7 @@ import HtmlDocument from "@/components/html-document.astro";
 import { isSubmissionAllowed } from "@/lib/email/is-submission-allowed";
 import { sendEmail } from "@/lib/email/send-email";
 import { getTranslations } from "@/lib/i18n/get-translations";
+import { logger } from "@/lib/log/logger";
 
 export const prerender = false;
 
@@ -57,14 +57,16 @@ if (Astro.request.method === "POST") {
 
 		if (getValue(honeypotName) !== "") {
 			/** Don't tell bots that the message was discarded. */
-			log.warn("Discarded contact form submission, because the honeypot field was filled in.");
+			logger.warn("Discarded contact form submission, because the honeypot field was filled in.");
 			status = { kind: "success", message: t("form.status.success") };
 			values = { name: "", email: "", subject: "", message: "" };
 		} else if (!result.success) {
 			Astro.response.status = 400;
 			status = { kind: "error", message: t("form.status.invalid-input") };
 		} else if (!isSubmissionAllowed(Astro.request)) {
-			log.warn("Rejected contact form submission, because of too many messages from one address.");
+			logger.warn(
+				"Rejected contact form submission, because of too many messages from one address.",
+			);
 			Astro.response.status = 429;
 			status = { kind: "error", message: t("form.status.too-many-messages") };
 		} else {
@@ -81,7 +83,7 @@ if (Astro.request.method === "POST") {
 			values = { name: "", email: "", subject: "", message: "" };
 		}
 	} catch (error) {
-		log.error(error);
+		logger.error("Failed to send contact form message.", error);
 		/** Not 500, because `astro` would replace the response with the error page. */
 		Astro.response.status = 502;
 		status = { kind: "error", message: t("form.status.unknown-error") };

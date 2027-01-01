@@ -97,6 +97,23 @@ conventions for custom elements:
 - interactive elements must be at least 24px wide and high, which the accessibility tests check. on
   touchscreens, use the `touch-target` utility to extend the tap area of standalone controls to 44px.
 
+## logging
+
+in code which runs on the server, log with `logger` from [`src/lib/log/logger.ts`](../src/lib/log/logger.ts),
+not with `console`:
+
+```ts
+logger.warn("Record not found.", { id });
+logger.error("Failed to load record.", error, { id });
+```
+
+in production, each record is one line of json, because the cluster would collect each line of a stack trace
+as a separate record. errors include their `cause`. messages from astro have the same format.
+
+when a page or endpoint fails, the [middleware](../src/middleware.ts) already logs the error. astro logs it
+a second time, without the cause. only astro logs errors in components which render after the response has
+started.
+
 ## e2e tests
 
 run end-to-end tests in the same docker container as in ci, so screenshots match:

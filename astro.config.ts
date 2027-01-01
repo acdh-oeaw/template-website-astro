@@ -121,6 +121,9 @@ export default defineConfig({
 			},
 		}),
 	],
+	logger: {
+		entrypoint: "./src/lib/log/astro-log-handler.ts",
+	},
 	prefetch: {
 		prefetchAll: true,
 	},
