@@ -1,6 +1,4 @@
-# syntax=docker/dockerfile:1-labs
-# labs version is needed for `COPY --exclude`.
-# @see https://docs.docker.com/reference/dockerfile/#copy---exclude
+# syntax=docker/dockerfile:1
 
 # using alpine base image to avoid `sharp` memory leaks.
 # @see https://sharp.pixelplumbing.com/install#linux-memory-allocator
@@ -63,7 +61,6 @@ ARG PUBLIC_APP_BASE_PATH
 ENV PUBLIC_APP_BASE_PATH=$PUBLIC_APP_BASE_PATH
 
 COPY Caddyfile /etc/caddy/Caddyfile
-# exclude assets which should have been optimized with `astro:assets`.
-COPY --from=build --exclude=assets/content/assets/ /app/dist /usr/share/caddy
+COPY --from=build /app/dist /usr/share/caddy
 
 EXPOSE 3000

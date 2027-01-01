@@ -1,7 +1,5 @@
-import * as path from "node:path";
-
+import { cms } from "@acdh-oeaw/cms/astro";
 import { createUrl } from "@acdh-oeaw/lib";
-import mdx from "@astrojs/mdx";
 import node from "@astrojs/node";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
@@ -29,6 +27,9 @@ for (const [key, value] of Object.entries(env)) {
 	}
 }
 /* oxlint-enable no-restricted-properties */
+
+/** Editors can upload files of this size. */
+const maxUploadSize = 20 * 1024 * 1024;
 
 const adminUrl = String(
 	createUrl({
@@ -66,6 +67,7 @@ const lightningcssTargets = Object.fromEntries(
 
 export default defineConfig({
 	adapter: node({
+		bodySizeLimit: maxUploadSize,
 		mode: "standalone",
 	}),
 	base: env.PUBLIC_APP_BASE_PATH,
@@ -102,18 +104,18 @@ export default defineConfig({
 				plugins: [{ name: "preset-default", params: { overrides: { removeViewBox: false } } }],
 			},
 		}),
-		/**
-		 * Even though we are using our own mdx processing pipeline, the astro mdx integration is
-		 * required. Not entirely sure why, but probably because it disables the built-in astro-jsx
-		 * plugin.
-		 */
-		mdx(),
-		react({
-			include: ["**/keystatic/**"],
+		/** Only used by the admin ui of the cms. */
+		react(),
+		cms({
+			config: "./src/cms/config.ts",
+			server: "./src/cms/server.ts",
+			brand: { name: "ACDH Website", logo: "/icon.svg", icon: "/icon.svg" },
+			/** Called in `src/middleware.ts`. */
+			middleware: false,
 		}),
 		sitemap({
 			filter(page) {
-				return page !== adminUrl;
+				return !page.startsWith(adminUrl);
 			},
 			i18n: {
 				locales: localeToPrefix,
@@ -137,8 +139,6 @@ export default defineConfig({
 		allowedDomains: [{ hostname: new URL(env.PUBLIC_APP_BASE_URL!).hostname }],
 	},
 	server: {
-		/** Required by `keystatic`. */
-		host: "127.0.0.1",
 		port: 3000,
 	},
 	site: env.PUBLIC_APP_BASE_URL!,
@@ -165,15 +165,5 @@ export default defineConfig({
 				},
 			},
 		],
-		resolve: {
-			alias: {
-				"@content": path.resolve(".content/generated"),
-			},
-		},
-		server: {
-			watch: {
-				ignored: ["content/**"],
-			},
-		},
 	},
 });

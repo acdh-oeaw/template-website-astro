@@ -47,5 +47,5 @@ dist/
 /playwright-report/
 /test-results/
 
-# generated content
-.content/
+# drafts and comments of the cms in local mode
+.cms/

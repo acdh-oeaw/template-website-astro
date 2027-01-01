@@ -1,5 +1,5 @@
 ---
-import type { TableOfContents as Toc } from "@acdh-oeaw/mdx-lib";
+import type { TableOfContents as Toc } from "@/lib/rich-text/transform-rich-text";
 
 interface Props {
 	headings: Toc;
@@ -13,17 +13,13 @@ const { depth = 0, headings } = Astro.props;
 	{headings.map((heading) => {
 		return (
 			<li class="flex flex-col gap-y-0.5">
-				{heading.id != null ? (
-					<a
-						class="-mx-1 inline-flex rounded-xs px-1 underline decoration-dotted focus-outline transition hover:text-text-strong hover:decoration-solid focus-visible:text-text-strong"
-						href={`#${heading.id}`}
-					>
-						{heading.value}
-					</a>
-				) : (
-					<span>{heading.value}</span>
-				)}
-				{Array.isArray(heading.children) && heading.children.length > 0 ? (
+				<a
+					class="-mx-1 inline-flex rounded-xs px-1 underline decoration-dotted focus-outline transition hover:text-text-strong hover:decoration-solid focus-visible:text-text-strong"
+					href={`#${heading.id}`}
+				>
+					{heading.value}
+				</a>
+				{heading.children.length > 0 ? (
 					<Astro.self depth={depth + 1} headings={heading.children} />
 				) : null}
 			</li>

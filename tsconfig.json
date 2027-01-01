@@ -5,15 +5,13 @@
 		"jsx": "react-jsx",
 		"paths": {
 			"@/*": ["./src/*"],
-			"~/*": ["./*"],
-			"@content/*": ["./.content/generated/*"]
+			"~/*": ["./*"]
 		},
 		"plugins": [{ "name": "@astrojs/ts-plugin" }],
 		"types": ["node"]
 	},
 	"include": ["./.astro/types.d.ts", "./**/*", "./src/types/**/*.d.ts"],
 	"exclude": [
-		".content",
 		"content",
 		"dist",
 		"features",
@@ -21,9 +19,5 @@
 		"playwright-report",
 		"public",
 		"test-results"
-	],
-	"mdx": {
-		"checkMdx": false,
-		"plugins": ["remark-frontmatter", "remark-gfm"]
-	}
+	]
 }

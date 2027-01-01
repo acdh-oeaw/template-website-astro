@@ -299,8 +299,8 @@
 	}
 
 	/** @see https://shiki.matsu.io/guide/dual-themes */
-	.shiki,
-	.shiki span {
+	.astro-code,
+	.astro-code span {
 		@variant dark {
 			font-weight: var(--shiki-dark-font-weight) !important;
 			font-style: var(--shiki-dark-font-style) !important;

@@ -157,42 +157,6 @@
 	},
 	"overrides": [
 		{
-			"files": ["src/**/keystatic/**/*.tsx"],
-			"plugins": ["react", "jsx-a11y"],
-			"rules": {
-				"react/jsx-no-literals": [
-					"error",
-					{
-						"allowedStrings": [
-							"&amp;",
-							"&apos;",
-							"&bull;",
-							"&copy;",
-							"&gt;",
-							"&lt;",
-							"&nbsp;",
-							"&quot;",
-							"&rarr;",
-							"&larr;",
-							"&mdash;",
-							"&ndash;",
-							".",
-							"!",
-							":",
-							";",
-							",",
-							"-",
-							"(",
-							")",
-							"|",
-							"/"
-						]
-					}
-				],
-				"jsx-a11y/iframe-has-title": "error"
-			}
-		},
-		{
 			"files": ["e2e/**/*.ts"],
 			"rules": {
 				"playwright/consistent-spacing-between-blocks": "error",

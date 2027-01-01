@@ -75,9 +75,10 @@
 		},
 		"title": "Page not found"
 	},
-	"mdx": {
+	"RichText": {
+		"footnote": "Footnote {number}",
 		"footnote-back-label": "Back to reference {reference}",
 		"footnotes": "Footnotes",
-		"tableOfContents": "Table of contents"
+		"table-of-contents": "Table of contents"
 	}
 }

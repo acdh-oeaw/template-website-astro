@@ -1,16 +1,16 @@
 import type { Page } from "@playwright/test";
 import { createFormatter, createTranslator } from "use-intl";
 
-import type { SocialMediaLinks } from "@/lib/content/options";
 import { defaultLocale, getIntlLanguage, type IntlLocale } from "@/lib/i18n/locales";
 import type { IntlMessages } from "@/lib/i18n/messages";
-import type metadata from "~/content/en/metadata/index.json";
+import metadata from "~/content/metadata/index.json" with { type: "json" };
 import type messages from "~/messages/en.json";
 
 export interface I18n {
 	t: ReturnType<typeof createTranslator<IntlMessages>>;
 	format: ReturnType<typeof createFormatter>;
 	messages: IntlMessages;
+	metadata: Metadata;
 }
 
 export async function createI18n(_page: Page, locale = defaultLocale): Promise<I18n> {
@@ -20,6 +20,7 @@ export async function createI18n(_page: Page, locale = defaultLocale): Promise<I
 		t: createTranslator({ locale, messages }),
 		format: createFormatter({ locale }),
 		messages,
+		metadata: metadata.translations[locale],
 	};
 }
 
@@ -31,25 +32,14 @@ export type WithI18n<T> = T & { i18n: I18n };
  */
 
 type Messages = typeof messages;
-type Metadata = typeof metadata;
+type Metadata = (typeof metadata)["translations"][IntlLocale];
 
 async function getIntlMessages(locale: IntlLocale) {
 	const language = getIntlLanguage(locale);
 
-	const { default: _messages } = (await import(`~/messages/${language}.json`, {
+	const { default: messages } = (await import(`~/messages/${language}.json`, {
 		with: { type: "json" },
 	})) as { default: Messages };
-	const { default: _metadata } = (await import(`~/content/${language}/metadata/index.json`, {
-		with: { type: "json" },
-	})) as { default: Metadata };
-
-	const messages = {
-		..._messages,
-		metadata: {
-			..._metadata,
-			social: _metadata.social as SocialMediaLinks,
-		},
-	};
 
 	return messages;
 }

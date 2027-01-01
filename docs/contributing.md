@@ -1,7 +1,7 @@
 # website template
 
 template repository for project websites, built with [`astro`](https://astro.build) and
-[`keystatic cms`](https://keystatic.com).
+[`@acdh-oeaw/cms`](https://github.com/acdh-oeaw/cms).
 
 ## prerequisites
 
@@ -22,9 +22,14 @@ cp .env.local.example .env.local
 
 | environment variable                | required | default    | description                    |
 | ----------------------------------- | -------- | ---------- | ------------------------------ |
-| KEYSTATIC_GITHUB_CLIENT_ID          | false    |            | github oauth2 client id        |
-| KEYSTATIC_GITHUB_CLIENT_SECRET      | false    |            | github oauth2 client secret    |
-| KEYSTATIC_SECRET                    | false    |            |                                |
+| CMS_GITHUB_APP_ID                   | false    |            | github app id                  |
+| CMS_GITHUB_APP_INSTALLATION_ID      | false    |            | github app installation id     |
+| CMS_GITHUB_APP_PRIVATE_KEY          | false    |            | github app private key         |
+| CMS_GITHUB_CLIENT_ID                | false    |            | github app client id           |
+| CMS_GITHUB_CLIENT_SECRET            | false    |            | github app client secret       |
+| CMS_GITHUB_REPOSITORY               | false    |            | "owner/name" of the repository |
+| CMS_MODE                            | false    | "local"    | set to "github" in production  |
+| CMS_SESSION_SECRET                  | false    |            | at least 32 characters         |
 | PUBLIC_APP_BASE_PATH                | false    | "/"        | optional base path             |
 | PUBLIC_APP_BASE_URL                 | true     |            | deployment base url            |
 | PUBLIC_APP_BOTS                     | false    | "disabled" | indexing by web crawlers       |
@@ -34,14 +39,11 @@ cp .env.local.example .env.local
 | PUBLIC_APP_MATOMO_BASE_URL          | false    |            | acdh matomo analytics base url |
 | PUBLIC_APP_MATOMO_ID                | false    |            | acdh matomo analytics id       |
 | PUBLIC_APP_SERVICE_ID               | true     |            | acdh service id                |
-| PUBLIC_KEYSTATIC_GITHUB_APP_SLUG    | false    |            | github app for oauth2          |
-| PUBLIC_KEYSTATIC_GITHUB_REPO_NAME   | false    |            | github repository              |
-| PUBLIC_KEYSTATIC_GITHUB_REPO_OWNER  | false    |            | github organisation            |
-| PUBLIC_KEYSTATIC_MODE               | false    | "local"    | set to "github" in production  |
 
-in "local" mode, the keystatic cms (`/admin`, `/keystatic`, `/api/keystatic`) is only available in
-the development server, because the local-mode api is unauthenticated and writes directly to the
-file system. production builds only serve these routes when "github" mode is configured.
+in "local" mode, the cms (`/admin`, `/preview`, `/api/cms`) is only available in the development server,
+because it signs in anyone, and writes directly to the file system. production builds only serve these
+routes when "github" mode is configured. then, all `CMS_*` variables are required. they are only needed at
+runtime, and not to build the website, which always uses the content of the commit that is built.
 
 environment variables are validated in [`src/config/env.config.ts`](../src/config/env.config.ts). when adding
 new environment variables, don't forget to add them to [`.env.local.example`](../.env.local.example)
@@ -164,29 +166,29 @@ run unit tests with `pnpm test`. they also check that the
 [list of built-in features](../config/built-in-features.ts) matches the repository, and test the script
 which adds and removes [optional features](./optional-features.md).
 
-## content processing pipeline
+## content
 
-content is stored as `json` and `mdx` files in `content/<language>/`, and images and downloads in
-`public/assets/content/`. these can be edited in the cms, or by hand.
+content is stored as `json` files in `content/`, and images and downloads in `content/media/`. each entry has
+the translations to all languages. edit them in the cms, or by hand, except for files, which should be
+uploaded in the cms.
 
-- the [keystatic config](../src/lib/content/keystatic/config.ts) defines the schema for all
-  collections and singletons. it is used by the cms, and to validate content when it is read.
-- `pnpm run content:build` transforms content, for example compiles `mdx` to javascript, and writes the
-  result to `.content/generated/`. how each collection is transformed is defined in
-  [`src/lib/content/collections/`](../src/lib/content/collections/) and
-  [`src/lib/content/singletons/`](../src/lib/content/singletons/). `pnpm run dev` does this whenever
-  content changes.
-- pages read the generated content with [`createClient`](../src/lib/content/create-client.ts).
-
-metadata, like the title of the website, is an exception: it is not transformed, but imported directly
-in [`src/lib/i18n/messages.ts`](../src/lib/i18n/messages.ts).
+- the [cms config](../src/cms/config.ts) defines the schema for all collections and singletons. after changing
+  it, run `pnpm run content:check`, which also runs in ci.
+- pages read content with `Astro.locals.content`, and `getStaticPaths` with `cms.createReader()`. see
+  `node_modules/@acdh-oeaw/cms/docs/content.md`.
+- pages are pre-rendered, so published changes are visible after the next deployment, which every publish
+  starts. uploads don't, they are deployed with the next change.
+- drafts are only visible in `/preview/`, which needs a page for each pre-rendered page with content. both render
+  the same component in [`src/components/pages/`](../src/components/pages/).
+- [`<RichText>`](../src/components/content/rich-text.astro) renders rich text, with ids for headings, a table of
+  contents, footnotes, syntax highlighting, and typographic quotes.
 
 social media links in the metadata are separate lists for the project and its publisher, whose name is
 the `creator` field. both are shown in the footer, and added to the json-ld metadata as `sameAs`.
 
-to add a collection, add its schema to the keystatic config, its transformation to
-[`src/lib/content/config.ts`](../src/lib/content/config.ts), and a client to
-[`src/lib/content/client/`](../src/lib/content/client/).
+> [!IMPORTANT]
+>
+> the cms does not support `PUBLIC_APP_BASE_PATH` [yet](https://github.com/acdh-oeaw/cms/issues/132).
 
 ## deployment
 
@@ -250,7 +252,8 @@ a working setup.
       console settings.
 - [ ] ensure [`src/pages/[locale]/rss.xml.ts`](../src/pages/[locale]/rss.xml.ts) generates feed
       entries.
-- [ ] set up keystatic cms by following [the official guide](https://keystatic.com/docs/github-mode)
-      and provide the generated github app configuration via github (
-      [secrets](https://github.com/acdh-oeaw/template-website-astro/settings/secrets/actions) and
-      [variables](https://github.com/acdh-oeaw/template-website-astro/settings/variables/actions)).
+- [ ] set up the cms by [creating a github app](https://github.com/acdh-oeaw/cms/blob/main/packages/cms/docs/layers.md#setting-up-github),
+      without webhook, and set the `CMS_*` environment variables as
+      [github secrets](https://github.com/acdh-oeaw/template-website-astro/settings/secrets/actions) with the
+      prefix `K8S_SECRET_`, for example `K8S_SECRET_CMS_MODE`. everyone with write access to the repository can
+      save drafts, and maintainers can publish.

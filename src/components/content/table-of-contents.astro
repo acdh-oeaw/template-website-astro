@@ -1,8 +1,7 @@
 ---
-import type { TableOfContents as Toc } from "@acdh-oeaw/mdx-lib";
-
 import TableOfContentsLevel from "@/components/content/table-of-contents-level.astro";
 import { getTranslations } from "@/lib/i18n/get-translations";
+import type { TableOfContents as Toc } from "@/lib/rich-text/transform-rich-text";
 import { generateUniqueId } from "@/lib/utils/generate-unique-id";
 
 interface Props {
@@ -14,14 +13,14 @@ const { locale } = Astro.locals;
 
 const { tableOfContents, title } = Astro.props;
 
-const t = await getTranslations(locale, "mdx");
+const t = await getTranslations(locale, "RichText");
 
 const id = generateUniqueId();
 ---
 
-{Array.isArray(tableOfContents) && tableOfContents.length > 0 ? (
+{tableOfContents.length > 0 ? (
 	<nav
-		aria-label={title != null ? undefined : t("tableOfContents")}
+		aria-label={title != null ? undefined : t("table-of-contents")}
 		aria-labelledby={title != null ? id : undefined}
 	>
 		{title != null ? (

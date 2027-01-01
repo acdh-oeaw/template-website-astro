@@ -8,7 +8,7 @@ test.describe("index page", () => {
 			await indexPage.goto();
 
 			await expect(indexPage.page).toHaveTitle(
-				[i18n.t("IndexPage.meta.title"), i18n.messages.metadata.title].join(" | "),
+				[i18n.t("IndexPage.meta.title"), i18n.metadata.title].join(" | "),
 			);
 		}
 	});

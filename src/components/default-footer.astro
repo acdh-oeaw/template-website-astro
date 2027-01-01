@@ -8,9 +8,9 @@ import { getMetadata } from "@/lib/i18n/get-metadata";
 import { getTranslations } from "@/lib/i18n/get-translations";
 import type { NavigationLink } from "@/lib/navigation/navigation";
 
-const { locale } = Astro.locals;
+const { content, locale } = Astro.locals;
 const t = await getTranslations(locale, "DefaultFooter");
-const meta = await getMetadata(locale);
+const meta = await getMetadata(content, locale);
 
 const links = {
 	home: {

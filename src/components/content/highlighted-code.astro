@@ -1,0 +1,21 @@
+---
+import type { ComponentProps } from "astro/types";
+import { Code } from "astro:components";
+
+interface Props {
+	code: string;
+	language?: string;
+}
+
+const { code, language } = Astro.props;
+
+/** Editors can enter any language, unknown ones are rendered as plain text. */
+const lang = (language ?? "text") as ComponentProps<typeof Code>["lang"];
+---
+
+<Code
+	code={code}
+	defaultColor="light"
+	lang={lang}
+	themes={{ dark: "github-dark", light: "github-light" }}
+/>

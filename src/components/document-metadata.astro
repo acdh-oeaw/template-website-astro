@@ -17,8 +17,8 @@ interface Props {
 	title: string;
 }
 
-const { locale } = Astro.locals;
-const meta = await getMetadata(locale);
+const { content, locale } = Astro.locals;
+const meta = await getMetadata(content, locale);
 
 /**
  * Disallowing crawlers in `robots.txt` does not prevent indexing, so a `noindex` directive is needed

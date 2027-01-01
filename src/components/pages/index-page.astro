@@ -1,0 +1,69 @@
+---
+import CmsImage from "@acdh-oeaw/cms/astro/components/cms-image.astro";
+
+import ContentLink from "@/components/content/content-link.astro";
+import RichText from "@/components/content/rich-text.astro";
+import DefaultLayout from "@/components/default-layout.astro";
+import DocumentBody from "@/components/document-body.astro";
+import DocumentHead from "@/components/document-head.astro";
+import DocumentMetadata from "@/components/document-metadata.astro";
+import HtmlDocument from "@/components/html-document.astro";
+import { getSingleton } from "@/lib/content/get-singleton";
+import { getTranslations } from "@/lib/i18n/get-translations";
+
+/** Used by the prerendered page, and by its preview. */
+
+const { content, locale } = Astro.locals;
+const t = await getTranslations(locale, "IndexPage");
+
+const page = await getSingleton(content, locale, "index-page");
+---
+
+<HtmlDocument>
+	<DocumentHead>
+		<DocumentMetadata title={t("meta.title")} />
+	</DocumentHead>
+
+	<DocumentBody>
+		<DefaultLayout>
+			<section class="relative mb-8 w-full overflow-hidden rounded-sm border border-stroke-weak px-8 py-12 xs:pt-64 xs:pb-48">
+				<div class="absolute inset-0 -z-10 size-full">
+					<CmsImage
+						alt=""
+						class="size-full object-cover dark:brightness-75"
+						id={page.image}
+						loading="eager"
+						locale={locale}
+					/>
+				</div>
+
+				<div class="mx-auto flex max-w-(--breakpoint-md) flex-col items-center gap-y-6">
+					<h1 class="text-center font-heading text-3xl font-extrabold tracking-tight xs:text-6xl">
+						{page.title}
+					</h1>
+
+					<p class="text-center text-lg font-medium xs:text-xl">{page.subtitle}</p>
+
+					{page.links.length > 0 ? (
+						<div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2.5">
+							{page.links.map((link) => {
+								return (
+									<ContentLink
+										class="relative inline-flex min-w-42 justify-center rounded-sm bg-background-inverse px-6 py-3.5 text-center text-sm font-semibold text-text-inverse-strong no-underline shadow-sm focus-outline transition hover:brightness-120 focus-visible:outline-offset-4 dark:hover:brightness-90"
+										item={link}
+									/>
+								);
+							})}
+						</div>
+					) : null}
+				</div>
+			</section>
+
+			<section class="mx-auto richtext w-full max-w-(--breakpoint-md)">
+				<div class="lead">{page.lead}</div>
+
+				<RichText value={page.content} />
+			</section>
+		</DefaultLayout>
+	</DocumentBody>
+</HtmlDocument>

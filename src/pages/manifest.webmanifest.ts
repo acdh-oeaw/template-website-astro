@@ -4,8 +4,8 @@ import { getMetadata } from "@/lib/i18n/get-metadata";
 import { createHref } from "@/lib/navigation/create-href";
 
 export async function GET(context: APIContext): Promise<Response> {
-	const { locale } = context.locals;
-	const meta = await getMetadata(locale);
+	const { content, locale } = context.locals;
+	const meta = await getMetadata(content, locale);
 
 	const manifest = {
 		name: meta.manifest.name,

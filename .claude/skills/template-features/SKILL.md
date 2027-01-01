@@ -1,6 +1,6 @@
 ---
 name: template-features
-description: Add or remove optional features of the website, like the contact form, the cms, site search, the rss feed, or analytics. Use when the user wants to add, remove, drop, or opt in or out of a feature of the template.
+description: Add or remove optional features of the website, like the contact form, the cms, site search, or analytics. Use when the user wants to add, remove, drop, or opt in or out of a feature of the template.
 ---
 
 # Add or remove a feature

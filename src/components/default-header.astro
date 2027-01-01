@@ -7,12 +7,11 @@ import MobileNavigationLinks from "@/components/mobile-navigation-links.astro";
 import MobileNavigationMenu from "@/components/mobile-navigation-menu.astro";
 import NavLink from "@/components/nav-link.astro";
 import NavigationMenu from "@/components/navigation-menu.astro";
-import { createClient } from "@/lib/content/create-client";
+import { getNavigation } from "@/lib/content/get-navigation";
 import { getTranslations } from "@/lib/i18n/get-translations";
-import { getIntlLanguage } from "@/lib/i18n/locales";
 import type { NavigationLink } from "@/lib/navigation/navigation";
 
-const { locale } = Astro.locals;
+const { content, locale } = Astro.locals;
 const t = await getTranslations(locale, "DefaultHeader");
 
 const links = {
@@ -25,9 +24,7 @@ const links = {
 
 const mobileNavigationMenuId = "mobile-navigation-menu";
 
-const client = await createClient(getIntlLanguage(locale));
-
-const navigation = await client.singletons.navigation.get();
+const navigation = await getNavigation(content, locale);
 ---
 
 <header class="border-b border-stroke-weak">

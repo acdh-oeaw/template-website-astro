@@ -1,0 +1,72 @@
+{
+	"translations": {
+		"en-GB": {
+			"links": [
+				{
+					"id": "item-1",
+					"type": "page",
+					"data": {
+						"label": "About the project",
+						"page": "about-the-project"
+					}
+				},
+				{
+					"id": "item-2",
+					"type": "separator",
+					"data": {}
+				},
+				{
+					"id": "item-3",
+					"type": "menu",
+					"data": {
+						"label": "Info",
+						"items": [
+							{
+								"id": "item-1",
+								"type": "url",
+								"data": {
+									"label": "Imprint",
+									"href": "/imprint"
+								}
+							}
+						]
+					}
+				}
+			]
+		},
+		"de-AT": {
+			"links": [
+				{
+					"id": "item-1",
+					"type": "page",
+					"data": {
+						"label": "Über das Projekt",
+						"page": "about-the-project"
+					}
+				},
+				{
+					"id": "item-2",
+					"type": "separator",
+					"data": {}
+				},
+				{
+					"id": "item-3",
+					"type": "menu",
+					"data": {
+						"label": "Info",
+						"items": [
+							{
+								"id": "item-1",
+								"type": "url",
+								"data": {
+									"label": "Impressum",
+									"href": "/imprint"
+								}
+							}
+						]
+					}
+				}
+			]
+		}
+	}
+}

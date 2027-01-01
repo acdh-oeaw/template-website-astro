@@ -1,17 +1,13 @@
-import type { SocialMediaLinks } from "@/lib/content/options";
 import { getIntlLanguage, type IntlLocale } from "@/lib/i18n/locales";
-import type metadata from "~/content/en/metadata/index.json";
 import type messages from "~/messages/en.json";
 
 type Messages = typeof messages;
-type Metadata = typeof metadata;
 
 // oxlint-disable-next-line typescript/explicit-module-boundary-types
 export async function getIntlMessages(locale: IntlLocale) {
 	const language = getIntlLanguage(locale);
 
-	const _messages = (await import(`../../../messages/${language}.json`)) as Messages;
-	const _metadata = (await import(`../../../content/${language}/metadata/index.json`)) as Metadata;
+	const messages = (await import(`../../../messages/${language}.json`)) as Messages;
 
 	switch (language) {
 		case "de": {
@@ -24,14 +20,6 @@ export async function getIntlMessages(locale: IntlLocale) {
 			break;
 		}
 	}
-
-	const messages = {
-		..._messages,
-		metadata: {
-			..._metadata,
-			social: _metadata.social as SocialMediaLinks,
-		},
-	};
 
 	return messages;
 }

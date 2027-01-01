@@ -109,8 +109,8 @@ jobs:
       - name: Format
         run: pnpm run format:check
 
-      - name: Transform content
-        run: pnpm run content:build
+      - name: Check content
+        run: pnpm run content:check
 
       - name: Lint
         run: pnpm run lint:check

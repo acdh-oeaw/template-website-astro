@@ -32,7 +32,7 @@ with `pnpm run feature pick <hash>...`, which also applies what they change in t
 
 ## built-in features
 
-the cms, the rss feed and analytics are part of the template.
+the cms, with the rss feed, and analytics are part of the template.
 [`config/built-in-features.ts`](../config/built-in-features.ts) lists them, with the files, dependencies and
 environment variables they use, and how to remove them.
 
