@@ -73,7 +73,7 @@ export const features: Record<string, Feature> = {
 			"In `astro.config.ts`, remove the `react` and `cms` integrations, the `/admin/` filter of `sitemap`, and `bodySizeLimit`.",
 			"In `src/middleware.ts`, remove `contentMiddleware`, and export `appMiddleware` as `onRequest`.",
 			"In `src/lib/i18n/get-unprefixed-pathname.ts`, don't remove `/preview` from the pathname.",
-			"Remove the `content:check` script from `package.json`, and its step from `.github/workflows/validate.yaml`. Remove `content` from `Dockerfile`, and `.cms/` from `.gitignore` and `.dockerignore`.",
+			"Remove the `content:check` script from `package.json`, and the `content` job from `.github/workflows/validate.yaml`, also in `needs` of `build-deploy`. Remove `content` from `Dockerfile`, and `.cms/` from `.gitignore` and `.dockerignore`.",
 			"Remove the link to the feed from `src/components/document-metadata.astro`, and `rss` from the social media icons in `src/components/social-media-links.astro`, the options in `src/lib/content/options.ts`, the icons in `astro.config.ts`, and `messages/`.",
 			"Remove the feed test from `e2e/tests/metadata.test.ts`, and import the metadata from its new place in `e2e/lib/fixtures/i18n.ts`.",
 			"Remove the section about editing content in the cms from `readme.md`, and the one about content from `docs/contributing.md`.",

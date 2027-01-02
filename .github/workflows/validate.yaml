@@ -39,6 +39,30 @@ jobs:
             src:
               - '!(content|public)/**'
 
+  content:
+    name: Check content
+    # not skipped when only `content/` has changed, unlike `validate`.
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm and node.js
+        uses: pnpm/setup@v3
+        with:
+          cache: true
+          install: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --no-runtime --ignore-scripts
+
+      - name: Check content
+        run: pnpm run content:check
+
   validate:
     name: ${{ matrix.feature == 'none' && 'Validate' || format('Validate with {0}', matrix.feature) }}
     needs: [changes]
@@ -109,9 +133,6 @@ jobs:
       - name: Format
         run: pnpm run format:check
 
-      - name: Check content
-        run: pnpm run content:check
-
       - name: Lint
         run: pnpm run lint:check
 
@@ -134,7 +155,7 @@ jobs:
 
   build-deploy:
     name: Build and deploy
-    needs: [validate]
+    needs: [content, validate]
     # @see https://github.com/orgs/community/discussions/45058
     if: ${{ github.event_name == 'push' && !failure() && !cancelled() }}
     uses: ./.github/workflows/build-deploy.yaml
