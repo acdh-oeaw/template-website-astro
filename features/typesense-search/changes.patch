@@ -1,5 +1,5 @@
 diff --git a/.env.local.example b/.env.local.example
-index a668a8e..8656bfe 100644
+index 697b051..6ef9b9a 100644
 --- a/.env.local.example
 +++ b/.env.local.example
 @@ -20,6 +20,18 @@ PUBLIC_APP_BOTS="disabled"
@@ -22,19 +22,19 @@ index a668a8e..8656bfe 100644
  # analytics
  # =================================================================================================
 diff --git a/.github/workflows/build-deploy.yaml b/.github/workflows/build-deploy.yaml
-index 3790a69..351dbef 100644
+index 9656d2c..315a0b8 100644
 --- a/.github/workflows/build-deploy.yaml
 +++ b/.github/workflows/build-deploy.yaml
-@@ -160,6 +160,9 @@ jobs:
-             "PUBLIC_KEYSTATIC_GITHUB_REPO_NAME=${{ vars.PUBLIC_KEYSTATIC_GITHUB_REPO_NAME }}"
-             "PUBLIC_KEYSTATIC_GITHUB_REPO_OWNER=${{ vars.PUBLIC_KEYSTATIC_GITHUB_REPO_OWNER }}"
-             "PUBLIC_KEYSTATIC_MODE=${{ vars.PUBLIC_KEYSTATIC_MODE }}"
+@@ -156,6 +156,9 @@ jobs:
+             "PUBLIC_APP_MATOMO_BASE_URL=${{ vars.PUBLIC_APP_MATOMO_BASE_URL }}"
+             "PUBLIC_APP_MATOMO_ID=${{ vars.PUBLIC_APP_MATOMO_ID }}"
+             "PUBLIC_APP_SERVICE_ID=${{ vars.SERVICE_ID }}"
 +            "PUBLIC_TYPESENSE_COLLECTION=${{ vars.PUBLIC_TYPESENSE_COLLECTION }}"
 +            "PUBLIC_TYPESENSE_SEARCH_API_KEY=${{ vars.PUBLIC_TYPESENSE_SEARCH_API_KEY }}"
 +            "PUBLIC_TYPESENSE_URL=${{ vars.PUBLIC_TYPESENSE_URL }}"
-           secrets: |
-             "KEYSTATIC_GITHUB_CLIENT_ID=${{ secrets.K8S_SECRET_KEYSTATIC_GITHUB_CLIENT_ID }}"
-             "KEYSTATIC_GITHUB_CLIENT_SECRET=${{ secrets.K8S_SECRET_KEYSTATIC_GITHUB_CLIENT_SECRET }}"
+           cache-from: type=gha
+           cache-to: type=gha,mode=max
+ 
 diff --git a/.github/workflows/screen-reader.yaml b/.github/workflows/screen-reader.yaml
 index 07bf5a7..3248b01 100644
 --- a/.github/workflows/screen-reader.yaml
@@ -50,7 +50,7 @@ index 07bf5a7..3248b01 100644
      steps:
        - name: Checkout repository
 diff --git a/.github/workflows/validate.yaml b/.github/workflows/validate.yaml
-index deeca07..81b5fce 100644
+index 4be6f07..2767e01 100644
 --- a/.github/workflows/validate.yaml
 +++ b/.github/workflows/validate.yaml
 @@ -52,6 +52,9 @@ jobs:
@@ -64,13 +64,13 @@ index deeca07..81b5fce 100644
      strategy:
        fail-fast: false
 diff --git a/Dockerfile b/Dockerfile
-index c6c1511..5cbd13b 100644
+index 377657d..3086083 100644
 --- a/Dockerfile
 +++ b/Dockerfile
-@@ -56,6 +56,9 @@ ARG PUBLIC_KEYSTATIC_GITHUB_APP_SLUG
- ARG PUBLIC_KEYSTATIC_GITHUB_REPO_NAME
- ARG PUBLIC_KEYSTATIC_GITHUB_REPO_OWNER
- ARG PUBLIC_KEYSTATIC_MODE
+@@ -50,6 +50,9 @@ ARG PUBLIC_APP_IMPRINT_SERVICE_BASE_URL
+ ARG PUBLIC_APP_MATOMO_BASE_URL
+ ARG PUBLIC_APP_MATOMO_ID
+ ARG PUBLIC_APP_SERVICE_ID
 +ARG PUBLIC_TYPESENSE_COLLECTION
 +ARG PUBLIC_TYPESENSE_SEARCH_API_KEY
 +ARG PUBLIC_TYPESENSE_URL
@@ -78,10 +78,10 @@ index c6c1511..5cbd13b 100644
  # disable validation for runtime environment variables
  ENV ENV_VALIDATION=public
 diff --git a/astro.config.ts b/astro.config.ts
-index 3aa57d0..fe10b92 100644
+index dcf1da5..847fc2f 100644
 --- a/astro.config.ts
 +++ b/astro.config.ts
-@@ -84,7 +84,18 @@ export default defineConfig({
+@@ -86,7 +86,18 @@ export default defineConfig({
  			/** @see https://www.astroicon.dev/reference/configuration/#include */
  			include: {
  				/** `x` is only used by features which can be added. */
@@ -164,10 +164,10 @@ index 51e0c72..e6f3908 100644
  } finally {
  	/** Stops other services, and removes the network. */
 diff --git a/src/components/default-header.astro b/src/components/default-header.astro
-index 2cd3748..7e4d65d 100644
+index c371084..791d6cb 100644
 --- a/src/components/default-header.astro
 +++ b/src/components/default-header.astro
-@@ -21,6 +21,11 @@ const links = {
+@@ -20,6 +20,11 @@ const links = {
  		href: "/",
  		label: t("navigation.items.home"),
  	},
@@ -179,7 +179,7 @@ index 2cd3748..7e4d65d 100644
  } satisfies Record<string, NavigationLink>;
  
  const mobileNavigationMenuId = "mobile-navigation-menu";
-@@ -120,6 +125,13 @@ const navigation = await client.singletons.navigation.get();
+@@ -117,6 +122,13 @@ const navigation = await getNavigation(content, locale);
  			</nav>
  
  			<div class="-mr-2 ml-auto hidden items-center gap-x-4 lg:flex">
@@ -193,7 +193,7 @@ index 2cd3748..7e4d65d 100644
  				<LocaleSwitcher />
  			</div>
  		</div>
-@@ -132,6 +144,13 @@ const navigation = await client.singletons.navigation.get();
+@@ -129,6 +141,13 @@ const navigation = await getNavigation(content, locale);
  			<MobileNavigationLinks />
  
  			<div class="flex items-center justify-between">
@@ -208,13 +208,13 @@ index 2cd3748..7e4d65d 100644
  			</div>
  		</div>
 diff --git a/src/config/env.config.ts b/src/config/env.config.ts
-index 597b171..fbd311e 100644
+index 2b4024a..b117f06 100644
 --- a/src/config/env.config.ts
 +++ b/src/config/env.config.ts
-@@ -89,6 +89,9 @@ export const env = createEnv({
- 				PUBLIC_KEYSTATIC_GITHUB_REPO_NAME: v.optional(v.pipe(v.string(), v.nonEmpty())),
- 				PUBLIC_KEYSTATIC_GITHUB_REPO_OWNER: v.optional(v.pipe(v.string(), v.nonEmpty())),
- 				PUBLIC_KEYSTATIC_MODE: v.optional(v.picklist(["github", "local"]), "local"),
+@@ -90,6 +90,9 @@ export const env = createEnv({
+ 					v.integer(),
+ 					v.minValue(1),
+ 				),
 +				PUBLIC_TYPESENSE_COLLECTION: v.pipe(v.string(), v.nonEmpty()),
 +				PUBLIC_TYPESENSE_SEARCH_API_KEY: v.pipe(v.string(), v.nonEmpty()),
 +				PUBLIC_TYPESENSE_URL: v.pipe(v.string(), v.url()),

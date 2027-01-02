@@ -4,7 +4,7 @@
 		"Ask which address receives the messages. Set `K8S_SECRET_EMAIL_ADDRESS`, `K8S_SECRET_EMAIL_SMTP_PORT` and `K8S_SECRET_EMAIL_SMTP_SERVER` before deploying, see `docs/contact-form.md`. They are required.",
 		"To limit how many messages each address can send, ask a sysadmin to approve the ingress class `traefik-proxy-protocol` for the website, and then turn on the limit, see `docs/contact-form.md`. Without it, only the hidden field protects against spam.",
 		"Set `subjectPrefix` in `src/config/email.config.ts` to the name of the website.",
-		"Offer to add links to `/contact` in `content/*/navigation/`, and in `content/*/index-page/`. The footer already has one.",
+		"Offer to add links to `/contact` to the navigation, and the home page, in the cms, or in `content/navigation/` and `content/index-page/`. The footer already has one.",
 		"Check that the privacy policy of the website covers the names, email addresses and messages which people send.",
 		"Run `pnpm run test:e2e:update-snapshots`, because the footer has a new link, and review the images."
 	],

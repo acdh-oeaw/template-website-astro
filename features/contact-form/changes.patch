@@ -1,11 +1,11 @@
 diff --git a/.env.local.example b/.env.local.example
-index a668a8e..d3fda70 100644
+index 697b051..51423a7 100644
 --- a/.env.local.example
 +++ b/.env.local.example
-@@ -39,3 +39,24 @@ PUBLIC_APP_MATOMO_BASE_URL="https://matomo.acdh.oeaw.ac.at"
- # PUBLIC_KEYSTATIC_GITHUB_REPO_NAME=
- # PUBLIC_KEYSTATIC_GITHUB_REPO_OWNER="acdh-oeaw"
- # PUBLIC_KEYSTATIC_MODE="github"
+@@ -43,3 +43,24 @@ PUBLIC_APP_MATOMO_BASE_URL="https://matomo.acdh.oeaw.ac.at"
+ # CMS_GITHUB_CLIENT_SECRET=
+ # `openssl rand --hex 32`
+ # CMS_SESSION_SECRET=
 +
 +# =================================================================================================
 +# email
@@ -42,7 +42,7 @@ index 07bf5a7..5382615 100644
        PUBLIC_APP_BOTS: "disabled"
        PUBLIC_APP_IMPRINT_CUSTOM_CONFIG: "disabled"
 diff --git a/.github/workflows/validate.yaml b/.github/workflows/validate.yaml
-index deeca07..f7410ab 100644
+index 4be6f07..2418bfe 100644
 --- a/.github/workflows/validate.yaml
 +++ b/.github/workflows/validate.yaml
 @@ -47,6 +47,9 @@ jobs:
@@ -144,7 +144,7 @@ index adc9579..9d2c427 100644
  		async function createImprintPage(locale = defaultLocale) {
  			const i18n = await createI18n(page, locale);
 diff --git a/src/components/default-footer.astro b/src/components/default-footer.astro
-index 594bc8c..8224eaa 100644
+index 44eba6f..5c0b675 100644
 --- a/src/components/default-footer.astro
 +++ b/src/components/default-footer.astro
 @@ -18,6 +18,11 @@ const links = {
@@ -160,13 +160,13 @@ index 594bc8c..8224eaa 100644
  		type: "link",
  		href: "/imprint",
 diff --git a/src/config/env.config.ts b/src/config/env.config.ts
-index 597b171..148819d 100644
+index 2b4024a..9e23296 100644
 --- a/src/config/env.config.ts
 +++ b/src/config/env.config.ts
-@@ -50,6 +50,22 @@ export const env = createEnv({
- 		private(environment) {
- 			const schema = v.object({
- 				CI: v.optional(v.pipe(v.unknown(), v.transform(Boolean), v.boolean())),
+@@ -58,6 +58,22 @@ export const env = createEnv({
+ 				CMS_GITHUB_REPOSITORY: v.optional(v.pipe(v.string(), v.regex(/^[^/]+\/[^/]+$/))),
+ 				CMS_MODE: v.optional(v.picklist(["github", "local"]), "local"),
+ 				CMS_SESSION_SECRET: v.optional(v.pipe(v.string(), v.minLength(32))),
 +				CONTACT_FORM_TRUSTED_PROXY_COUNT: v.optional(
 +					v.pipe(v.string(), v.transform(Number), v.number(), v.integer(), v.minValue(0)),
 +					"0",
@@ -183,6 +183,6 @@ index 597b171..148819d 100644
 +				),
 +				EMAIL_SMTP_SERVER: v.pipe(v.string(), v.nonEmpty()),
 +				EMAIL_SMTP_USERNAME: v.optional(v.pipe(v.string(), v.nonEmpty())),
- 				KEYSTATIC_GITHUB_CLIENT_ID: v.optional(v.pipe(v.string(), v.nonEmpty())),
- 				KEYSTATIC_GITHUB_CLIENT_SECRET: v.optional(v.pipe(v.string(), v.nonEmpty())),
- 				KEYSTATIC_SECRET: v.optional(v.pipe(v.string(), v.nonEmpty())),
+ 			});
+ 
+ 			return validate(schema, environment);

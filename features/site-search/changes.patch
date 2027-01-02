@@ -1,8 +1,8 @@
 diff --git a/astro.config.ts b/astro.config.ts
-index b42a57b..8507942 100644
+index dcf1da5..847fc2f 100644
 --- a/astro.config.ts
 +++ b/astro.config.ts
-@@ -84,7 +84,18 @@ export default defineConfig({
+@@ -86,7 +86,18 @@ export default defineConfig({
  			/** @see https://www.astroicon.dev/reference/configuration/#include */
  			include: {
  				/** `x` is only used by features which can be added. */
@@ -23,10 +23,10 @@ index b42a57b..8507942 100644
  					"bluesky",
  					"facebook",
 diff --git a/src/components/default-header.astro b/src/components/default-header.astro
-index 2cd3748..7e4d65d 100644
+index c371084..791d6cb 100644
 --- a/src/components/default-header.astro
 +++ b/src/components/default-header.astro
-@@ -21,6 +21,11 @@ const links = {
+@@ -20,6 +20,11 @@ const links = {
  		href: "/",
  		label: t("navigation.items.home"),
  	},
@@ -38,7 +38,7 @@ index 2cd3748..7e4d65d 100644
  } satisfies Record<string, NavigationLink>;
  
  const mobileNavigationMenuId = "mobile-navigation-menu";
-@@ -120,6 +125,13 @@ const navigation = await client.singletons.navigation.get();
+@@ -117,6 +122,13 @@ const navigation = await getNavigation(content, locale);
  			</nav>
  
  			<div class="-mr-2 ml-auto hidden items-center gap-x-4 lg:flex">
@@ -52,7 +52,7 @@ index 2cd3748..7e4d65d 100644
  				<LocaleSwitcher />
  			</div>
  		</div>
-@@ -132,6 +144,13 @@ const navigation = await client.singletons.navigation.get();
+@@ -129,6 +141,13 @@ const navigation = await getNavigation(content, locale);
  			<MobileNavigationLinks />
  
  			<div class="flex items-center justify-between">

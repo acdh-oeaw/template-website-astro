@@ -25,7 +25,7 @@ test.describe("contact page", () => {
 			await contactPage.goto();
 
 			await expect(contactPage.page).toHaveTitle(
-				[i18n.t("ContactPage.meta.title"), i18n.messages.metadata.title].join(" | "),
+				[i18n.t("ContactPage.meta.title"), i18n.metadata.title].join(" | "),
 			);
 		}
 	});
