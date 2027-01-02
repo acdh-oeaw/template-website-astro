@@ -22,6 +22,7 @@ a static website has these limitations:
 - in `astro.config.ts`, add `static: true` to the options of `cms`.
 - remove `src/pages/preview/`, and `previewPath` from `src/cms/config.ts`. remove the `CMS_*` variables, and in
   `src/cms/server.ts`, everything which is only needed in "github" mode.
+- remove `scripts/prune-assets.ts`. astro only keeps the originals of images when there is a server.
 - remove `src/pages/api/`, which only has the health checks at this point.
 - remove `export const prerender = false` from `src/pages/404.astro`.
 - replace `src/pages/index.astro` with a redirect to the default language, and uninstall

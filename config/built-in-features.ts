@@ -32,6 +32,7 @@ export const features: Record<string, Feature> = {
 		paths: [
 			"content/",
 			"public/assets/images/logo-rss.svg",
+			"scripts/prune-assets.ts",
 			"src/cms/",
 			"src/components/content/",
 			"src/components/pages/content-page.astro",
@@ -73,7 +74,7 @@ export const features: Record<string, Feature> = {
 			"In `astro.config.ts`, remove the `react` and `cms` integrations, the `/admin/` filter of `sitemap`, `bodySizeLimit`, and the constants which are only used by these.",
 			"In `src/middleware.ts`, remove `contentMiddleware`, and export `appMiddleware` as `onRequest`.",
 			"In `src/lib/i18n/get-unprefixed-pathname.ts`, don't remove `/preview` from the pathname.",
-			"Remove the `content:check` script from `package.json`, and the `content` job from `.github/workflows/validate.yaml`, also in `needs` of `build-deploy`. Remove `content` from `Dockerfile`, `.oxfmtrc.json` and `.oxlintrc.json`, and `content` and `.cms/` from `.gitignore` and `.dockerignore`. After uninstalling the dependencies, remove `@acdh-oeaw/cms` from `pnpm-workspace.yaml`, if it is there, and `jsx` from `tsconfig.json`.",
+			"Remove the `content:check` script from `package.json`, and the `content` job from `.github/workflows/validate.yaml`, also in `needs` of `build-deploy`. Remove `content`, and `scripts/prune-assets.ts`, from `Dockerfile`, and `content` from `.oxfmtrc.json` and `.oxlintrc.json`, and `content` and `.cms/` from `.gitignore` and `.dockerignore`. After uninstalling the dependencies, remove `@acdh-oeaw/cms` from `pnpm-workspace.yaml`, if it is there, and `jsx` from `tsconfig.json`.",
 			"Remove the link to the feed from `src/components/document-metadata.astro`, and `rss` from the social media links in `src/components/social-media-links.astro`, `src/lib/content/options.ts`, `astro.config.ts`, `messages/`, and `e2e/tests/metadata.test.ts`, along with the test of the feed.",
 			"Remove `figureAlignments` from `src/lib/content/options.ts`, `RichText` from `messages/`, and the styles for `.astro-code` from `src/styles/index.css`.",
 			"Import the metadata from its new place in `e2e/lib/fixtures/i18n.ts`.",
