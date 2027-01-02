@@ -190,8 +190,8 @@ importers:
   .:
     dependencies:
       '@acdh-oeaw/cms':
-        specifier: ^0.9.0
-        version: 0.9.0(@astrojs/react@7.1.11(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(astro@7.5.3(@types/node@26.6.12)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1)))(@tiptap/react@3.35.3(@floating-ui/dom@1.8.1)(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(astro@7.5.3(@types/node@26.6.12)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))(lucide-react@1.98.0(@types/react@19.2.14)(react@19.3.1))(react-aria-components@1.23.0(@types/react@19.2.14)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sharp@0.35.6(@types/node@26.6.12))(valibot@1.6.0(typescript@6.0.3))
+        specifier: ^0.10.0
+        version: 0.10.0(@astrojs/react@7.1.11(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(astro@7.5.3(@types/node@26.6.12)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1)))(@tiptap/react@3.35.3(@floating-ui/dom@1.8.1)(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(astro@7.5.3(@types/node@26.6.12)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))(lucide-react@1.98.0(@types/react@19.2.14)(react@19.3.1))(react-aria-components@1.23.0(@types/react@19.2.14)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sharp@0.35.6(@types/node@26.6.12))(valibot@1.6.0(typescript@6.0.3))
       '@acdh-oeaw/color-schemes':
         specifier: ^0.2.0
         version: 0.2.0
@@ -364,8 +364,8 @@ importers:
 
 packages:
 
-  '@acdh-oeaw/cms@0.9.0':
-    resolution: {integrity: sha512-KIOkRZQdITDZzOjn5u3pX9zHWk4l4lg9sDk670uBXXbFT9kcW6WtGfwMwdg6sQ2hHT0rVmDiDFWLdafkCvz4SA==}
+  '@acdh-oeaw/cms@0.10.0':
+    resolution: {integrity: sha512-RZnpEDaJ3qFSLl7HIgiXnEqmraZvNGxb4Dnb58/+gIalVygLkdn/p7hyXJH7mC2a2Gy9VCBJ36J/jpU7P7Ir9Q==}
     hasBin: true
     peerDependencies:
       '@astrojs/react': ^7.1.10
@@ -4125,7 +4125,7 @@ packages:
 
 snapshots:
 
-  '@acdh-oeaw/cms@0.9.0(@astrojs/react@7.1.11(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(astro@7.5.3(@types/node@26.6.12)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1)))(@tiptap/react@3.35.3(@floating-ui/dom@1.8.1)(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(astro@7.5.3(@types/node@26.6.12)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))(lucide-react@1.98.0(@types/react@19.2.14)(react@19.3.1))(react-aria-components@1.23.0(@types/react@19.2.14)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sharp@0.35.6(@types/node@26.6.12))(valibot@1.6.0(typescript@6.0.3))':
+  '@acdh-oeaw/cms@0.10.0(@astrojs/react@7.1.11(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(astro@7.5.3(@types/node@26.6.12)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1)))(@tiptap/react@3.35.3(@floating-ui/dom@1.8.1)(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(astro@7.5.3(@types/node@26.6.12)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))(lucide-react@1.98.0(@types/react@19.2.14)(react@19.3.1))(react-aria-components@1.23.0(@types/react@19.2.14)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sharp@0.35.6(@types/node@26.6.12))(valibot@1.6.0(typescript@6.0.3))':
     dependencies:
       '@acdh-oeaw/typesense-lib': 0.3.1(valibot@1.6.0(typescript@6.0.3))
       '@internationalized/date': 3.12.4

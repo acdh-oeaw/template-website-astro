@@ -15,8 +15,8 @@ lockfile:
 minimumReleaseAge: 1440
 
 minimumReleaseAgeExclude:
-  # Can be removed after 2027-01-02.
-  - '@acdh-oeaw/cms@0.9.0'
+  # Can be removed after 2027-01-03.
+  - '@acdh-oeaw/cms@0.10.0'
   # Can be removed after 2027-01-02.
   - '@acdh-oeaw/lib@2.0.0'
 

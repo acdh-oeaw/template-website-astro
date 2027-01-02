@@ -25,14 +25,6 @@ declare module "@acdh-oeaw/cms/schema" {
 	}
 }
 
-/**
- * With `v.minLength(1)`, the type of blocks is not inferred.
- *
- * @see {@link https://github.com/acdh-oeaw/cms/issues/138}
- */
-// oxlint-disable-next-line typescript/no-explicit-any
-const hasBlocks = v.minLength<Array<any>, 1>(1);
-
 const urlFragment = optional(
 	fields.text({
 		label: "URL fragment",
@@ -79,7 +71,7 @@ const menu = block({
 		items: fields.blocks({
 			label: "Items",
 			blocks: { page: pageLink, url: urlLink, separator },
-			validation: [hasBlocks],
+			validation: [v.minLength(1)],
 		}),
 	},
 });
@@ -220,7 +212,7 @@ export const config = defineConfig({
 				links: fields.blocks({
 					label: "Links",
 					blocks: { page: pageLink, url: urlLink, separator, menu },
-					validation: [hasBlocks],
+					validation: [v.minLength(1)],
 				}),
 			},
 		}),

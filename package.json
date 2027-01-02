@@ -33,7 +33,7 @@
 		"types:prepare": "ENV_VALIDATION=\"disabled\" run-s i18n:prepare sync"
 	},
 	"dependencies": {
-		"@acdh-oeaw/cms": "^0.9.0",
+		"@acdh-oeaw/cms": "^0.10.0",
 		"@acdh-oeaw/color-schemes": "^0.2.0",
 		"@acdh-oeaw/lib": "^2.0.0",
 		"@acdh-oeaw/validate-env": "^0.4.0",
