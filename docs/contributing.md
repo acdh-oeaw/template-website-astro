@@ -185,6 +185,33 @@ uploaded in the cms.
 - [`<RichText>`](../src/components/content/rich-text.astro) renders rich text, with ids for headings, a table of
   contents, footnotes, syntax highlighting, and typographic quotes.
 
+### when to render pages
+
+by default, pages are pre-rendered. published changes are visible after a few minutes, and the cms shows when.
+previews show drafts right away. this fits most project websites, whose content rarely changes: pages stay
+online when github is not available, mistakes in the content can fail the build instead of a page, and
+static hosting and the `site-search` feature need it.
+
+render pages on request instead when editors publish several times a day, when changes must be visible right
+away, or when building all pages takes too long. then pages are cached, and publishing removes those which
+show the changed content from the cache. see
+[this pull request](https://github.com/atrium-research/atrium-research-eu-website/pull/69) for an example, and
+the [cms documentation](https://github.com/acdh-oeaw/cms/blob/main/packages/cms/docs/astro.md#caching):
+
+- add `export const prerender = false` to the pages with content, and replace `getStaticPaths` with a 404
+  response for unknown ids. the header and footer have content as well, so the imprint needs it too.
+- in `astro.config.ts`, add a `cache` provider with `cacheKeyQueryParams`, and `routeRules` with a `maxAge`.
+  the cache in memory only works with a single replica.
+- remove `src/pages/preview/`, and `previewPath` from `src/cms/config.ts`. previews use `?preview` instead.
+- add `[skip ci]` to all commit messages in `src/cms/config.ts`, and remove `deployments` from
+  `src/cms/server.ts`. to also show content which is pushed with git right away, set up the
+  [github webhook](https://github.com/acdh-oeaw/cms/blob/main/packages/cms/docs/layers.md#setting-up-github).
+- `@astrojs/sitemap` only lists pre-rendered pages, so generate the sitemap from the content.
+- the server then depends on github. see [these suggestions](https://github.com/acdh-oeaw/cms/issues/158) for
+  outages, and for the first visits after a deployment.
+
+### metadata
+
 social media links in the metadata are separate lists for the project and its publisher, whose name is
 the `creator` field. both are shown in the footer, and added to the json-ld metadata as `sameAs`.
 
