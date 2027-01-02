@@ -54,6 +54,11 @@ ENV NODE_ENV=production
 
 RUN pnpm run build
 
+# astro assets cache, which ci exports to reuse resized images in the next build.
+FROM scratch AS astro-cache
+
+COPY --from=build /app/node_modules/.astro /
+
 # serve
 FROM caddy:2-alpine AS serve
 

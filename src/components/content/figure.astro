@@ -1,8 +1,8 @@
 ---
-import CmsImage from "@acdh-oeaw/cms/astro/components/cms-image.astro";
 import RichText from "@acdh-oeaw/cms/astro/components/rich-text.astro";
 import { hasRichTextContent, type RichTextDocument } from "@acdh-oeaw/cms/schema";
 
+import MediaImage from "@/components/content/media-image.astro";
 import type { FigureAlignment } from "@/lib/content/options";
 
 interface Props {
@@ -11,7 +11,6 @@ interface Props {
 	image: string;
 }
 
-const { locale } = Astro.locals;
 const { alignment, caption, image } = Astro.props;
 ---
 
@@ -19,10 +18,9 @@ const { alignment, caption, image } = Astro.props;
 	class="grid content-start"
 	class:list={alignment === "center" ? "justify-center" : undefined}
 >
-	<CmsImage
+	<MediaImage
 		class={`overflow-hidden rounded-sm border border-stroke-weak ${alignment === "center" ? "h-auto max-w-full" : "w-full"}`}
 		id={image}
-		locale={locale}
 		sizes="(min-width: 48rem) 48rem, 100vw"
 	/>
 	{hasRichTextContent(caption) ? (

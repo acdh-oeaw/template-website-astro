@@ -178,6 +178,8 @@ uploaded in the cms.
   `node_modules/@acdh-oeaw/cms/docs/content.md`.
 - pages are pre-rendered, so published changes are visible after the next deployment, which every publish
   starts. uploads don't, they are deployed with the next change.
+- add images with [`<MediaImage>`](../src/components/content/media-image.astro). pre-rendered pages then have
+  images which are resized at build time, and previews the ones which the cms resizes on request.
 - new pages are only found after restarting the development server, see
   [this issue](https://github.com/acdh-oeaw/cms/issues/164).
 - drafts are only visible in `/preview/`, which needs a page for each pre-rendered page with content. both render

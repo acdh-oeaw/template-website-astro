@@ -1,7 +1,6 @@
 ---
-import CmsImage from "@acdh-oeaw/cms/astro/components/cms-image.astro";
-
 import ContentLink from "@/components/content/content-link.astro";
+import MediaImage from "@/components/content/media-image.astro";
 import RichText from "@/components/content/rich-text.astro";
 import DefaultLayout from "@/components/default-layout.astro";
 import DocumentBody from "@/components/document-body.astro";
@@ -28,12 +27,11 @@ const page = await getSingleton(content, locale, "index-page");
 		<DefaultLayout>
 			<section class="relative mb-8 w-full overflow-hidden rounded-sm border border-stroke-weak px-8 py-12 xs:pt-64 xs:pb-48">
 				<div class="absolute inset-0 -z-10 size-full">
-					<CmsImage
+					<MediaImage
 						alt=""
 						class="size-full object-cover dark:brightness-75"
 						id={page.image}
 						loading="eager"
-						locale={locale}
 					/>
 				</div>
 

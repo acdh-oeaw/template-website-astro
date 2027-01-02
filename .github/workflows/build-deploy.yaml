@@ -115,8 +115,11 @@ jobs:
         uses: actions/cache@v6
         with:
           path: node_modules/.astro/
-          key: ${{ runner.os }}-astro-26.x-${{ github.run_id }}
-          restore-keys: ${{ runner.os }}-astro-26.x
+          # not the same as in the validate workflow, which is part of the same run, because caches are never replaced.
+          key: ${{ runner.os }}-astro-26.x-build-${{ github.run_id }}
+          restore-keys: |
+            ${{ runner.os }}-astro-26.x-build-
+            ${{ runner.os }}-astro-26.x
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
@@ -144,7 +147,7 @@ jobs:
           push: true
           tags: "${{ steps.meta.outputs.tags }}"
           labels: "${{ steps.meta.outputs.labels }}"
-          build-args: |
+          build-args: &build-args |
             "NODE_VERSION=${{ steps.versions.outputs.node }}"
             "PNPM_VERSION=${{ steps.versions.outputs.pnpm }}"
             "PUBLIC_APP_BASE_PATH=${{ vars.PUBLIC_APP_BASE_PATH }}"
@@ -158,6 +161,20 @@ jobs:
             "PUBLIC_APP_SERVICE_ID=${{ vars.SERVICE_ID }}"
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      # only copies files, because all layers are cached from the previous step.
+      - name: Export astro build artefacts
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: astro-cache
+          outputs: type=local,dest=${{ runner.temp }}/astro-cache
+          build-args: *build-args
+
+      - name: Replace astro build artefacts
+        run: |
+          rm -rf node_modules/.astro
+          mv "$RUNNER_TEMP/astro-cache" node_modules/.astro
 
   deploy:
     name: Deploy docker image
