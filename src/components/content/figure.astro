@@ -1,27 +1,31 @@
 ---
-import type { ImageMetadata } from "astro";
+import RichText from "@acdh-oeaw/cms/astro/components/rich-text.astro";
+import { hasRichTextContent, type RichTextDocument } from "@acdh-oeaw/cms/schema";
 
-import Image from "@/components/content/img.astro";
+import MediaImage from "@/components/content/media-image.astro";
 import type { FigureAlignment } from "@/lib/content/options";
 
 interface Props {
-	/** @default "stretch" */
-	alignment?: FigureAlignment;
-	alt?: string;
-	src: ImageMetadata;
+	alignment: FigureAlignment;
+	caption: RichTextDocument;
+	image: string;
 }
 
-const { alignment = "stretch", alt = "", src } = Astro.props;
+const { alignment, caption, image } = Astro.props;
 ---
 
 <figure
 	class="grid content-start"
 	class:list={alignment === "center" ? "justify-center" : undefined}
 >
-	<Image alt={alt} src={src} />
-	{Astro.slots.has("default") ? (
+	<MediaImage
+		class={`overflow-hidden rounded-sm border border-stroke-weak ${alignment === "center" ? "h-auto max-w-full" : "w-full"}`}
+		id={image}
+		sizes="(min-width: 48rem) 48rem, 100vw"
+	/>
+	{hasRichTextContent(caption) ? (
 		<figcaption>
-			<slot />
+			<RichText value={caption} />
 		</figcaption>
 	) : null}
 </figure>

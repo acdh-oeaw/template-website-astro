@@ -1,6 +1,4 @@
-# syntax=docker/dockerfile:1-labs
-# labs version is needed for `COPY --exclude`.
-# @see https://docs.docker.com/reference/dockerfile/#copy---exclude
+# syntax=docker/dockerfile:1
 
 # using alpine base image to avoid `sharp` memory leaks.
 # @see https://sharp.pixelplumbing.com/install#linux-memory-allocator
@@ -52,10 +50,6 @@ ARG PUBLIC_APP_IMPRINT_SERVICE_BASE_URL
 ARG PUBLIC_APP_MATOMO_BASE_URL
 ARG PUBLIC_APP_MATOMO_ID
 ARG PUBLIC_APP_SERVICE_ID
-ARG PUBLIC_KEYSTATIC_GITHUB_APP_SLUG
-ARG PUBLIC_KEYSTATIC_GITHUB_REPO_NAME
-ARG PUBLIC_KEYSTATIC_GITHUB_REPO_OWNER
-ARG PUBLIC_KEYSTATIC_MODE
 
 # disable validation for runtime environment variables
 ENV ENV_VALIDATION=public
@@ -66,13 +60,14 @@ ENV NODE_ENV=production
 
 # to mount secrets which need to be available at build time
 # @see https://docs.docker.com/build/building/secrets/
-RUN --mount=type=secret,id=KEYSTATIC_GITHUB_CLIENT_ID,uid=1000 \
-		--mount=type=secret,id=KEYSTATIC_GITHUB_CLIENT_SECRET,uid=1000 \
-		--mount=type=secret,id=KEYSTATIC_SECRET,uid=1000 \
-			KEYSTATIC_GITHUB_CLIENT_ID=$(cat /run/secrets/KEYSTATIC_GITHUB_CLIENT_ID) \
-			KEYSTATIC_GITHUB_CLIENT_SECRET=$(cat /run/secrets/KEYSTATIC_GITHUB_CLIENT_SECRET) \
-			KEYSTATIC_SECRET=$(cat /run/secrets/KEYSTATIC_SECRET) \
-		pnpm run build
+RUN pnpm run build
+
+RUN node ./scripts/prune-assets.ts
+
+# astro assets cache, which ci exports to reuse resized images in the next build.
+FROM scratch AS astro-cache
+
+COPY --from=build /app/node_modules/.astro /
 
 # serve
 FROM node:${NODE_VERSION}-alpine AS serve
@@ -83,8 +78,9 @@ WORKDIR /app
 USER node
 
 COPY --from=base --chown=node:node /app/node_modules ./node_modules
-# exclude assets which should have been optimized with `astro:assets`.
-COPY --from=build --chown=node:node --exclude=client/assets/content/assets/ /app/dist ./
+COPY --from=build --chown=node:node /app/dist ./
+# the server reads files in `/media/`, and content for pages which are not pre-rendered, unless the cms is in "github" mode.
+COPY --from=build --chown=node:node /app/content ./content
 
 ENV NODE_ENV=production
 ENV HOST=0.0.0.0

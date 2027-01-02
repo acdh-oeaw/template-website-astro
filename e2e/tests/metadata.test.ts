@@ -1,7 +1,6 @@
 import { addTrailingSlash, createUrl } from "@acdh-oeaw/lib";
 
 import { env } from "@/config/env.config";
-import type { SocialMediaLink } from "@/lib/content/options";
 import { defaultLocale, type IntlLocale, locales } from "@/lib/i18n/locales";
 import { localeToPrefix } from "@/lib/i18n/routing";
 import { serializeJsonLd } from "@/lib/utils/serialize-json-ld";
@@ -15,7 +14,7 @@ function getPathname({ href, locale }: { href: { pathname: string }; locale: Int
 }
 
 /** Feeds and email addresses are not profiles. */
-function getProfiles(links: Array<SocialMediaLink>): Array<string> {
+function getProfiles(links: Array<{ href: string; kind: string }>): Array<string> {
 	return links
 		.filter(({ kind }) => {
 			return !["email", "rss"].includes(kind);
@@ -50,13 +49,13 @@ test.describe("metadata", () => {
 		const en = await createI18n(defaultLocale);
 		await page.goto("/unknown/");
 		await expect(page).toHaveTitle(
-			[en.t("NotFoundPage.meta.title"), en.messages.metadata.title].join(" | "),
+			[en.t("NotFoundPage.meta.title"), en.metadata.title].join(" | "),
 		);
 
 		const de = await createI18n("de-AT");
 		await page.goto("/de/unknown/");
 		await expect(page).toHaveTitle(
-			[de.t("NotFoundPage.meta.title"), de.messages.metadata.title].join(" | "),
+			[de.t("NotFoundPage.meta.title"), de.metadata.title].join(" | "),
 		);
 	});
 
@@ -102,7 +101,7 @@ test.describe("metadata", () => {
 			await indexPage.goto();
 			const { page } = indexPage;
 
-			const metadata = i18n.messages.metadata;
+			const metadata = i18n.metadata;
 
 			const title = metadata.title;
 			const description = metadata.description;
@@ -147,7 +146,7 @@ test.describe("metadata", () => {
 			const { indexPage, i18n } = await createIndexPage(locale);
 			await indexPage.goto();
 
-			const metadata = i18n.messages.metadata;
+			const metadata = i18n.metadata;
 
 			const json = await indexPage.page.locator('script[type="application/ld+json"]').textContent();
 
@@ -196,7 +195,7 @@ test.describe("metadata", () => {
 
 	test("should serve an rss feed", async ({ createI18n, request }) => {
 		for (const locale of locales) {
-			const { t } = await createI18n(locale);
+			const { metadata } = await createI18n(locale);
 
 			const prefix = localeToPrefix[locale];
 			const feedResponse = await request.get(`/${prefix}/rss.xml`);
@@ -207,7 +206,7 @@ test.describe("metadata", () => {
 					'<?xml version="1.0" encoding="UTF-8"?>',
 					'<rss version="2.0">',
 					"<channel>",
-					`<title>${t("metadata.title")}</title>`,
+					`<title>${metadata.title}</title>`,
 				].join(""),
 			);
 

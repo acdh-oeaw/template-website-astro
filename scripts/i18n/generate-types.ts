@@ -4,7 +4,7 @@ import * as path from "node:path";
 import { log } from "@acdh-oeaw/lib";
 
 async function generate() {
-	for (const filePath of ["./content/en/metadata/index.json", "./messages/en.json"]) {
+	for (const filePath of ["./messages/en.json"]) {
 		const messagesPath = path.join(process.cwd(), filePath);
 		const declarationPath = messagesPath.replace(/\.json$/, ".d.json.ts");
 

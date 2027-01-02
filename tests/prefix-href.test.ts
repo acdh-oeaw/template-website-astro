@@ -38,7 +38,7 @@ void test("adds base path with or without slashes", () => {
 });
 
 void test("does not add a trailing slash without locale", () => {
-	assert.equal(prefixHref("/keystatic", {}), "/keystatic");
+	assert.equal(prefixHref("/icon.svg", {}), "/icon.svg");
 	assert.equal(prefixHref("/", {}), "/");
 });
 

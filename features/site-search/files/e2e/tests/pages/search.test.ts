@@ -34,7 +34,7 @@ test.describe("search page", () => {
 			await page.goto(`/${localeToPrefix[locale]}/search/`);
 
 			await expect(page).toHaveTitle(
-				[i18n.t("SearchPage.meta.title"), i18n.messages.metadata.title].join(" | "),
+				[i18n.t("SearchPage.meta.title"), i18n.metadata.title].join(" | "),
 			);
 		}
 	});

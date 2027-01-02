@@ -1,0 +1,32 @@
+---
+import { cms } from "@/cms/server";
+import AppLink from "@/components/link.astro";
+import { getLinkProps, type PageLink, type UrlLink } from "@/lib/content/get-link-props";
+
+interface Props {
+	class?: string;
+	item: PageLink | UrlLink | { type: "download"; data: { file: string; label: string } };
+}
+
+const { content } = Astro.locals;
+
+const { item, ...rest } = Astro.props;
+
+async function getProps() {
+	if (item.type !== "download") {
+		return getLinkProps(item);
+	}
+
+	const file = await content.entry("media", item.data.file);
+
+	return file != null ? { download: true, href: cms.getMediaUrl(file.id, file.data) } : undefined;
+}
+
+const linkProps = await getProps();
+---
+
+{linkProps != null ? (
+	<AppLink {...rest} {...linkProps}>
+		{item.data.label}
+	</AppLink>
+) : null}

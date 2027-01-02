@@ -61,9 +61,7 @@ test.describe("i18n", () => {
 
 		await expect(page).toHaveURL("/de/imprint");
 		await expect(page.getByRole("heading", { name: de.t("ImprintPage.title") })).toBeVisible();
-		await expect(page).toHaveTitle(
-			[de.t("ImprintPage.title"), de.messages.metadata.title].join(" | "),
-		);
+		await expect(page).toHaveTitle([de.t("ImprintPage.title"), de.metadata.title].join(" | "));
 
 		const switcherDe = page.getByRole("navigation", { name: de.t("LocaleSwitcher.label") });
 		await expect(switcherDe.getByRole("link", { name: "DE Deutsch" })).toHaveAttribute(
@@ -79,9 +77,7 @@ test.describe("i18n", () => {
 
 		await expect(page).toHaveURL("/en/imprint/");
 		await expect(page.getByRole("heading", { name: en.t("ImprintPage.title") })).toBeVisible();
-		await expect(page).toHaveTitle(
-			[en.t("ImprintPage.title"), en.messages.metadata.title].join(" | "),
-		);
+		await expect(page).toHaveTitle([en.t("ImprintPage.title"), en.metadata.title].join(" | "));
 	});
 
 	test("should set `lang` attribute on `html` element", async ({ createIndexPage }) => {

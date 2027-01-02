@@ -1,10 +1,17 @@
 ---
+import RichText from "@acdh-oeaw/cms/astro/components/rich-text.astro";
+import { hasRichTextContent, type RichTextDocument } from "@acdh-oeaw/cms/schema";
+
+import { getText } from "@/lib/rich-text/get-text";
+
 interface Props {
+	caption: RichTextDocument;
 	src: string;
-	title?: string;
 }
 
-const { src, title } = Astro.props;
+const { caption, src } = Astro.props;
+
+const hasCaption = hasRichTextContent(caption);
 ---
 
 <figure class="flex flex-col">
@@ -22,11 +29,11 @@ const { src, title } = Astro.props;
 		class="aspect-video w-full overflow-hidden rounded-sm"
 		loading="lazy"
 		src={src}
-		title={title ?? "Iframe"}
+		title={hasCaption ? getText(caption.content) : "Iframe"}
 	></iframe>
-	{Astro.slots.has("default") ? (
+	{hasCaption ? (
 		<figcaption>
-			<slot />
+			<RichText value={caption} />
 		</figcaption>
 	) : null}
 </figure>

@@ -1,0 +1,17 @@
+---
+import ContentPage from "@/components/pages/content-page.astro";
+import { getPage } from "@/lib/content/get-page";
+
+export const prerender = false;
+
+const { content, locale } = Astro.locals;
+
+const page = await getPage(content, locale, Astro.params.id!);
+
+if (page == null) {
+	// oxlint-disable-next-line unicorn/prefer-module
+	return new Response(null, { status: 404 });
+}
+---
+
+<ContentPage page={page} />

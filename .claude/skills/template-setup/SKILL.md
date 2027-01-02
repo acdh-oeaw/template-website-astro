@@ -9,7 +9,7 @@ Run this once, in a new repository created from the template. Ask before anythin
 nothing until the user has answered.
 
 1. Check that this is a fresh copy: the `name` in `package.json` is `@acdh-oeaw/website`, and the
-   title in `content/*/metadata/` is the template's. Otherwise ask whether to continue.
+   title in `content/metadata/` is the template's. Otherwise ask whether to continue.
 2. Ask in one round, and leave out what the user has already said:
    - which features in `config/built-in-features.ts` to keep, and which in `features/` to add, with their
      descriptions
@@ -28,11 +28,11 @@ nothing until the user has answered.
    commit of its own.
 5. For a static site, follow the `static-hosting` skill.
 6. Set the languages in `src/lib/i18n/locales.ts` and `src/lib/i18n/routing.ts`, and update
-   `messages/`, `content/`, `src/lib/content/keystatic/config.ts`, and the tests, if they differ from
+   `messages/`, `content/`, `src/cms/config.ts`, and the tests, if they differ from
    the template's.
 7. Name the site: `name` in `package.json`, `app_name` in `.github/workflows/build-deploy.yaml`,
-   `content/*/metadata/`, the brand name in
-   `src/lib/content/keystatic/config.ts`, `name` in `e2e/docker/compose.yaml`, and the heading and
+   `content/metadata/`, the brand name in
+   `astro.config.ts`, `name` in `e2e/docker/compose.yaml`, and the heading and
    links in `readme.md` and `docs/`. Replace logos and icons in `public/` when the user provides them.
 8. Create `.env.local` from `.env.local.example` if it is missing, and set `PUBLIC_APP_SERVICE_ID`.
    Don't use a placeholder: ask for the service id.

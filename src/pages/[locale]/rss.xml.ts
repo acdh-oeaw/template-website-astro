@@ -14,14 +14,18 @@ export function getStaticPaths() {
 }
 
 export async function GET(context: APIContext): Promise<Response> {
-	const { locale } = context.locals;
-	const meta = await getMetadata(locale);
+	const { content, locale } = context.locals;
+	const meta = await getMetadata(content, locale);
 
 	return rss({
 		title: meta.title,
 		description: meta.description,
 		site: context.site!,
-		/** @see https://docs.astro.build/en/guides/rss/#generating-items */
+		/**
+		 * Add entries of a collection with a date, for example news, with `content.withLocale(locale).list("news")`.
+		 *
+		 * @see https://docs.astro.build/en/guides/rss/#generating-items
+		 */
 		items: [],
 		customData: `<language>${getIntlLanguage(locale)}</language>`,
 	});

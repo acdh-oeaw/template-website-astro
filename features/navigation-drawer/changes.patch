@@ -1,8 +1,8 @@
 diff --git a/docs/contributing.md b/docs/contributing.md
-index 544d9e7..0da3e52 100644
+index 0162dd6..572fc88 100644
 --- a/docs/contributing.md
 +++ b/docs/contributing.md
-@@ -91,9 +91,9 @@ conventions for custom elements:
+@@ -93,9 +93,9 @@ conventions for custom elements:
    `noscript` variant, like `noscript:hidden`.
  - follow the [aria authoring practices guide](https://www.w3.org/WAI/ARIA/apg/patterns/), and add an
    accessibility test for each state of the component, for example when a menu is open.
@@ -126,7 +126,7 @@ index 1f6eb1e..0000000
 -	});
 -});
 diff --git a/src/components/default-header.astro b/src/components/default-header.astro
-index 2cd3748..54af8ee 100644
+index c371084..ab53249 100644
 --- a/src/components/default-header.astro
 +++ b/src/components/default-header.astro
 @@ -3,8 +3,8 @@ import { Icon } from "astro-icon/components";
@@ -138,8 +138,8 @@ index 2cd3748..54af8ee 100644
 -import MobileNavigationMenu from "@/components/mobile-navigation-menu.astro";
  import NavLink from "@/components/nav-link.astro";
  import NavigationMenu from "@/components/navigation-menu.astro";
- import { createClient } from "@/lib/content/create-client";
-@@ -31,7 +31,7 @@ const navigation = await client.singletons.navigation.get();
+ import { getNavigation } from "@/lib/content/get-navigation";
+@@ -28,7 +28,7 @@ const navigation = await getNavigation(content, locale);
  ---
  
  <header class="border-b border-stroke-weak">
@@ -148,7 +148,7 @@ index 2cd3748..54af8ee 100644
  		<div class="container flex flex-wrap items-center justify-between gap-x-6 p-4 sm:px-8">
  			<nav aria-label={t("navigation.label")} class="flex flex-1 items-center gap-x-6">
  				<NavLink
-@@ -107,7 +107,7 @@ const navigation = await client.singletons.navigation.get();
+@@ -104,7 +104,7 @@ const navigation = await getNavigation(content, locale);
  
  				<div class="ml-auto flex items-center lg:hidden">
  					<button
@@ -157,7 +157,7 @@ index 2cd3748..54af8ee 100644
  						class="touch-target flex text-control font-medium noscript:hidden"
  						aria-controls={mobileNavigationMenuId}
  						data-toggle
-@@ -124,16 +124,24 @@ const navigation = await client.singletons.navigation.get();
+@@ -121,16 +121,24 @@ const navigation = await getNavigation(content, locale);
  			</div>
  		</div>
  

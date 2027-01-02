@@ -1,0 +1,39 @@
+---
+import assert from "node:assert/strict";
+
+import type { GetStaticPathsResult } from "astro";
+
+import { cms } from "@/cms/server";
+import ContentPage from "@/components/pages/content-page.astro";
+import { getPage } from "@/lib/content/get-page";
+import { locales } from "@/lib/i18n/locales";
+import { localeToPrefix } from "@/lib/i18n/routing";
+
+/** Has no access to `Astro.locals`, so it needs a reader of its own. */
+export async function getStaticPaths() {
+	const content = cms.createReader();
+
+	const paths = (
+		await Promise.all(
+			locales.map(async (locale) => {
+				const pages = await content.withLocale(locale).list("pages");
+
+				return pages.map(({ id }) => {
+					return { params: { id, locale: localeToPrefix[locale] } };
+				});
+			}),
+		)
+	).flat();
+
+	return paths satisfies GetStaticPathsResult;
+}
+
+const { content, locale } = Astro.locals;
+const { id } = Astro.params;
+
+const page = await getPage(content, locale, id);
+
+assert(page != null, `Failed to prerender page "${id}".`);
+---
+
+<ContentPage page={page} />

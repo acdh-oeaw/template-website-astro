@@ -1,0 +1,20 @@
+---
+import RichText from "@acdh-oeaw/cms/astro/components/rich-text.astro";
+import type { RichTextNode } from "@acdh-oeaw/cms/schema";
+
+import FootnoteReference from "@/components/content/footnote-reference.astro";
+
+interface Props {
+	content: Array<RichTextNode>;
+	id: string;
+	level: number;
+}
+
+const { content, id, level } = Astro.props;
+
+const Heading = `h${String(level)}` as "h2";
+---
+
+<Heading id={id}>
+	<RichText blocks={{ footnote: FootnoteReference }} value={content} />
+</Heading>

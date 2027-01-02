@@ -2,16 +2,13 @@
 import { Icon } from "astro-icon/components";
 
 import NavLink from "@/components/nav-link.astro";
-import { createClient } from "@/lib/content/create-client";
+import { getNavigation } from "@/lib/content/get-navigation";
 import { getTranslations } from "@/lib/i18n/get-translations";
-import { getIntlLanguage } from "@/lib/i18n/locales";
 
-const { locale } = Astro.locals;
+const { content, locale } = Astro.locals;
 const t = await getTranslations(locale, "DefaultHeader");
 
-const client = await createClient(getIntlLanguage(locale));
-
-const navigation = await client.singletons.navigation.get();
+const navigation = await getNavigation(content, locale);
 ---
 
 <nav aria-label={t("navigation.menu.label")}>

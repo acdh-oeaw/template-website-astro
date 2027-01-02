@@ -1,5 +1,7 @@
-import { defineMiddleware } from "astro:middleware";
+import { onRequest as cmsMiddleware } from "@acdh-oeaw/cms/astro/middleware";
+import { defineMiddleware, sequence } from "astro:middleware";
 
+import { isCmsEnabled } from "@/cms/is-cms-enabled";
 import { env } from "@/config/env.config";
 import { defaultLocale, type IntlLocale } from "@/lib/i18n/locales";
 import { prefixToLocale } from "@/lib/i18n/routing";
@@ -18,7 +20,7 @@ function isValidPrefix(prefix: string): prefix is keyof typeof prefixToLocale {
 	return Object.hasOwn(prefixToLocale, prefix);
 }
 
-export const onRequest = defineMiddleware(async (context, next) => {
+const appMiddleware = defineMiddleware(async (context, next) => {
 	const prefix = context.params.locale;
 
 	if (prefix != null && isValidPrefix(prefix)) {
@@ -52,3 +54,29 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		throw error;
 	}
 });
+
+/** Only for signed-in editors. Files in `/media/` are public. */
+const cmsPaths = ["/admin", "/api/cms", "/api/webhooks", "/preview"];
+
+const contentMiddleware = defineMiddleware((context, next) => {
+	const { pathname } = context.url;
+
+	/** Health checks should not depend on the configuration of the cms. */
+	if (pathname.startsWith("/api/health/")) {
+		return next();
+	}
+
+	if (
+		!isCmsEnabled &&
+		(context.url.searchParams.has("preview") ||
+			cmsPaths.some((path) => {
+				return pathname === path || pathname.startsWith(`${path}/`);
+			}))
+	) {
+		return new Response(null, { status: 404 });
+	}
+
+	return cmsMiddleware(context, next);
+});
+
+export const onRequest = sequence(appMiddleware, contentMiddleware);

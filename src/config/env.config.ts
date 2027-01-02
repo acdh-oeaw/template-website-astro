@@ -50,9 +50,14 @@ export const env = createEnv({
 		private(environment) {
 			const schema = v.object({
 				CI: v.optional(v.pipe(v.unknown(), v.transform(Boolean), v.boolean())),
-				KEYSTATIC_GITHUB_CLIENT_ID: v.optional(v.pipe(v.string(), v.nonEmpty())),
-				KEYSTATIC_GITHUB_CLIENT_SECRET: v.optional(v.pipe(v.string(), v.nonEmpty())),
-				KEYSTATIC_SECRET: v.optional(v.pipe(v.string(), v.nonEmpty())),
+				CMS_GITHUB_APP_ID: v.optional(v.pipe(v.string(), v.nonEmpty())),
+				CMS_GITHUB_APP_INSTALLATION_ID: v.optional(v.pipe(v.string(), v.nonEmpty())),
+				CMS_GITHUB_APP_PRIVATE_KEY: v.optional(v.pipe(v.string(), v.nonEmpty())),
+				CMS_GITHUB_CLIENT_ID: v.optional(v.pipe(v.string(), v.nonEmpty())),
+				CMS_GITHUB_CLIENT_SECRET: v.optional(v.pipe(v.string(), v.nonEmpty())),
+				CMS_GITHUB_REPOSITORY: v.optional(v.pipe(v.string(), v.regex(/^[^/]+\/[^/]+$/))),
+				CMS_MODE: v.optional(v.picklist(["github", "local"]), "local"),
+				CMS_SESSION_SECRET: v.optional(v.pipe(v.string(), v.minLength(32))),
 			});
 
 			return validate(schema, environment);
@@ -85,10 +90,6 @@ export const env = createEnv({
 					v.integer(),
 					v.minValue(1),
 				),
-				PUBLIC_KEYSTATIC_GITHUB_APP_SLUG: v.optional(v.pipe(v.string(), v.nonEmpty())),
-				PUBLIC_KEYSTATIC_GITHUB_REPO_NAME: v.optional(v.pipe(v.string(), v.nonEmpty())),
-				PUBLIC_KEYSTATIC_GITHUB_REPO_OWNER: v.optional(v.pipe(v.string(), v.nonEmpty())),
-				PUBLIC_KEYSTATIC_MODE: v.optional(v.picklist(["github", "local"]), "local"),
 			});
 
 			return validate(schema, environment);

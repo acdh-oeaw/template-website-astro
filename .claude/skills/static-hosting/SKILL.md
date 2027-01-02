@@ -9,8 +9,9 @@ Follow [`docs/static-hosting/readme.md`](../../../docs/static-hosting/readme.md)
 
 1. Ask whether the site should be served with caddy in the acdh cluster, or with github pages, unless
    the user has said so.
-2. The contact form and the cms need a server. Tell the user that they will be removed, and remove
-   those which the website has with the `template-features` skill, each in its own commit.
+2. The contact form needs a server. When the website has it, tell the user that it will be removed, and
+   remove it with the `template-features` skill, in its own commit. Tell the user that content can then only be
+   edited in the cms when running the website locally.
 3. Do the steps in "generate a static build", then the ones for the chosen host.
 4. Run the checks listed at the end of the page, and commit the change as one commit.
 5. Tell the user what is left to do, like enabling github pages in the repository settings.

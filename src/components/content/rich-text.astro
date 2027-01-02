@@ -1,0 +1,75 @@
+---
+import CmsRichText from "@acdh-oeaw/cms/astro/components/rich-text.astro";
+import { numberBlocks, type RichTextDocument } from "@acdh-oeaw/cms/schema";
+
+import { footnote } from "@/cms/config";
+import Embed from "@/components/content/embed.astro";
+import Figure from "@/components/content/figure.astro";
+import FootnoteReference from "@/components/content/footnote-reference.astro";
+import HeadingWithId from "@/components/content/heading-with-id.astro";
+import HighlightedCode from "@/components/content/highlighted-code.astro";
+import TableOfContents from "@/components/content/table-of-contents.astro";
+import { getTranslations } from "@/lib/i18n/get-translations";
+import { getIntlLanguage } from "@/lib/i18n/locales";
+import { createHref } from "@/lib/navigation/create-href";
+import { prefixLinks } from "@/lib/rich-text/prefix-links";
+import { transformRichText } from "@/lib/rich-text/transform-rich-text";
+
+interface Props {
+	/** @default false */
+	hasTableOfContents?: boolean;
+	value: RichTextDocument;
+}
+
+const { content, locale } = Astro.locals;
+const t = await getTranslations(locale, "RichText");
+
+const { hasTableOfContents = false, value } = Astro.props;
+
+const resolved = await content.withLocale(locale).resolveLinks(
+	prefixLinks(value, (href) => {
+		return createHref(href, locale);
+	}),
+);
+const numbered = numberBlocks(resolved, { footnote });
+const { tableOfContents, value: document } = transformRichText(
+	numbered.value,
+	getIntlLanguage(locale),
+);
+
+const blocks = {
+	embed: Embed,
+	figure: Figure,
+	footnote: FootnoteReference,
+	headingWithId: HeadingWithId,
+	highlightedCode: HighlightedCode,
+};
+---
+
+{hasTableOfContents ? (
+	<TableOfContents tableOfContents={tableOfContents} title={t("table-of-contents")} />
+) : null}
+
+<div>
+	<CmsRichText blocks={blocks} value={document} />
+
+	{numbered.blocks.length > 0 ? (
+		<section aria-label={t("footnotes")}>
+			<ol>
+				{numbered.blocks.map(({ number, text }) => {
+					return (
+						<li id={`footnote-${String(number)}`}>
+							<CmsRichText value={transformRichText(text, getIntlLanguage(locale)).value} />
+							<a
+								aria-label={t("footnote-back-label", { reference: String(number) })}
+								href={`#footnote-reference-${String(number)}`}
+							>
+								↩
+							</a>
+						</li>
+					);
+				})}
+			</ol>
+		</section>
+	) : null}
+</div>

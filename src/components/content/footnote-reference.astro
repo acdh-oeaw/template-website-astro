@@ -1,0 +1,23 @@
+---
+import { getTranslations } from "@/lib/i18n/get-translations";
+
+interface Props {
+	/** Added by `numberBlocks()`. */
+	number: number;
+}
+
+const { locale } = Astro.locals;
+const t = await getTranslations(locale, "RichText");
+
+const { number } = Astro.props;
+---
+
+<sup>
+	<a
+		aria-label={t("footnote", { number: String(number) })}
+		href={`#footnote-${String(number)}`}
+		id={`footnote-reference-${String(number)}`}
+	>
+		{number}
+	</a>
+</sup>

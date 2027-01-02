@@ -1,0 +1,45 @@
+---
+import MediaImage from "@/components/content/media-image.astro";
+import RichText from "@/components/content/rich-text.astro";
+import DefaultLayout from "@/components/default-layout.astro";
+import DocumentBody from "@/components/document-body.astro";
+import DocumentHead from "@/components/document-head.astro";
+import DocumentMetadata from "@/components/document-metadata.astro";
+import HtmlDocument from "@/components/html-document.astro";
+import type { Page } from "@/lib/content/get-page";
+
+/** Used by the prerendered page, and by its preview. */
+
+interface Props {
+	page: Page;
+}
+
+const { content, image, lead, title } = Astro.props.page;
+---
+
+<HtmlDocument>
+	<DocumentHead>
+		<DocumentMetadata title={title} />
+	</DocumentHead>
+
+	<DocumentBody>
+		<DefaultLayout>
+			<section class="richtext max-w-(--breakpoint-md)">
+				<h1>{title}</h1>
+				<div class="lead">{lead}</div>
+				{image != null ? (
+					<div>
+						<MediaImage
+							alt=""
+							class="rounded-sm"
+							id={image}
+							loading="eager"
+							sizes="(min-width: 48rem) 48rem, 100vw"
+						/>
+					</div>
+				) : null}
+				<RichText hasTableOfContents={true} value={content} />
+			</section>
+		</DefaultLayout>
+	</DocumentBody>
+</HtmlDocument>

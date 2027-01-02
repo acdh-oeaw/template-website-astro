@@ -1,15 +1,17 @@
 # static hosting
 
 by default, the website is deployed as a node.js server, which serves pre-rendered pages, and renders
-the contact form, the cms and the root redirect on request. a website which needs none of these can be
-deployed as static files, either with [caddy](https://caddyserver.com/) in the acdh cluster, or with
+the contact form, the cms and the root redirect on request. a website which needs none of these on the
+server can be deployed as static files, either with [caddy](https://caddyserver.com/) in the acdh cluster, or with
 github pages.
 
 a static website has these limitations:
 
-- no contact form and no cms. remove both first, with the
-  [`template-features` skill](../../.claude/skills/template-features/SKILL.md). content is edited as files
-  in the repository.
+- no contact form. remove it first, with the
+  [`template-features` skill](../../.claude/skills/template-features/SKILL.md).
+- the cms is only available in the development server. run `pnpm run dev`, and commit the changes in
+  `content/`. there are no previews.
+- the cms does not support `PUBLIC_APP_BASE_PATH` yet, so github pages needs a custom domain.
 - the not-found page is always in the default language.
 - with github pages, the root page always redirects to the default language, and http headers cannot
   be configured.
@@ -17,6 +19,10 @@ a static website has these limitations:
 ## generate a static build
 
 - remove `adapter` and `security` from `astro.config.ts`, and uninstall `@astrojs/node`.
+- in `astro.config.ts`, add `static: true` to the options of `cms`.
+- remove `src/pages/preview/`, and `previewPath` from `src/cms/config.ts`. remove the `CMS_*` variables, and in
+  `src/cms/server.ts`, everything which is only needed in "github" mode.
+- remove `scripts/prune-assets.ts`. astro only keeps the originals of images when there is a server.
 - remove `src/pages/api/`, which only has the health checks at this point.
 - remove `export const prerender = false` from `src/pages/404.astro`.
 - replace `src/pages/index.astro` with a redirect to the default language, and uninstall
