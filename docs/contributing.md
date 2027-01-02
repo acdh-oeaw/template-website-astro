@@ -253,7 +253,8 @@ a working setup.
 - [ ] ensure [`src/pages/[locale]/rss.xml.ts`](../src/pages/[locale]/rss.xml.ts) generates feed
       entries.
 - [ ] set up the cms by [creating a github app](https://github.com/acdh-oeaw/cms/blob/main/packages/cms/docs/layers.md#setting-up-github),
-      without webhook, and set the `CMS_*` environment variables as
+      without webhook. it also needs the repository permission "actions: read-only", to show in the editor when
+      published changes are deployed. set the `CMS_*` environment variables as
       [github secrets](https://github.com/acdh-oeaw/template-website-astro/settings/secrets/actions) with the
       prefix `K8S_SECRET_`, for example `K8S_SECRET_CMS_MODE`. everyone with write access to the repository can
       save drafts, and maintainers can publish.

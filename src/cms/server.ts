@@ -7,6 +7,7 @@ import {
 } from "@acdh-oeaw/cms/auth";
 import { createDevelopmentAuthProvider } from "@acdh-oeaw/cms/auth/development";
 import { createGitHubAuthProvider } from "@acdh-oeaw/cms/auth/github";
+import { createGitHubActionsDeployments } from "@acdh-oeaw/cms/deployments/github";
 import { createFilesystemStorage } from "@acdh-oeaw/cms/storage/filesystem";
 import {
 	createAppTokenProvider,
@@ -78,6 +79,11 @@ export const cms = createCms({
 			? createGitHubStorage({ client })
 			: createFilesystemStorage({ root: process.cwd() }),
 	auth: createAuth,
+	/** Pages are prerendered, so the editor shows when published changes are deployed. The workflow calls `build-deploy.yaml`. */
+	deployments:
+		client != null
+			? createGitHubActionsDeployments({ client, workflow: "validate.yaml" })
+			: undefined,
 	logger: {
 		error(message, error) {
 			logger.error(message, error);
