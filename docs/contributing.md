@@ -178,6 +178,8 @@ uploaded in the cms.
   `node_modules/@acdh-oeaw/cms/docs/content.md`.
 - pages are pre-rendered, so published changes are visible after the next deployment, which every publish
   starts. uploads don't, they are deployed with the next change.
+- new pages are only found after restarting the development server, see
+  [this issue](https://github.com/acdh-oeaw/cms/issues/164).
 - drafts are only visible in `/preview/`, which needs a page for each pre-rendered page with content. both render
   the same component in [`src/components/pages/`](../src/components/pages/).
 - [`<RichText>`](../src/components/content/rich-text.astro) renders rich text, with ids for headings, a table of
